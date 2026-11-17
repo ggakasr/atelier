@@ -23,6 +23,9 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
   41-char acceptance example. Wide EN+VN safety markers win over give-up phrases.
 - Global rule "Proactive thinking (no premature give-up)", `reframe` routing row and skill-router keywords.
 
+### Changed
+- `global/CLAUDE.md` shortened (~1,570 to ~1,120 words) to cut per-session tokens; rules and routing rows unchanged.
+
 ## [0.1.0] - baseline
 
 ### Added
