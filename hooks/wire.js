@@ -80,6 +80,7 @@ function wireSettings() {
   for (const g of s.hooks.PreToolUse || []) if (g.matcher === 'Bash' && (g.hooks || []).some(h => (h.command || '').includes('git-guard.sh'))) g.matcher = 'Bash|PowerShell';
   migrate('PreToolUse', 'git-guard.sh', 'node ~/.claude/hooks/git-guard.js');
   add('PreToolUse', 'Bash|PowerShell', 'node ~/.claude/hooks/git-guard.js');
+  add('PreToolUse', 'Bash|PowerShell', 'node ~/.claude/hooks/danger-guard.js'); // catastrophic rm/format/dd; add() skips it when already registered
   add('Stop', null, 'sh ~/.claude/hooks/giveup-guard.sh');
   backup(target);
   fs.writeFileSync(target, JSON.stringify(s, null, 2) + '\n');

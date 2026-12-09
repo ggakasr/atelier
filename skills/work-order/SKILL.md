@@ -40,8 +40,15 @@ Use [templates/work-order.md](templates/work-order.md). Fields:
 | **Risk tier** | GREEN / YELLOW / RED, with the reason. RED parts list the one question that was asked and its answer. |
 | **Open questions / Assumptions** | Anything investigation could not settle. Never invent an answer. |
 
-The builder's report must include the proof for each "Done when" check (command output or
-file:line). A missing proof counts as a weak run (see atelier-core "Weak run and escalation").
+The builder follows the verify-before-done rule (agents/builder.md): proof per "Done when"
+line, else "unverified". Missing proof counts as a weak run (see atelier-core "Weak run and
+escalation").
+
+**UI work:** verify in the running app with the browser tools the session has (Claude in
+Chrome for the user's real browser, or the built-in browser pane for localhost). Prefer page
+text / accessibility tree and console/network messages over screenshots; screenshot only for
+visual defects, one per state, scaled down (e.g. 0.5) unless detail matters. Localhost dev
+servers only unless the user names another site; never enter real credentials.
 
 Ready means actionable, ordered, testable, complete (no TBD) and coherent. Size: usually one
 to two pages. Shorter invites guessing; much longer rots in the builder's context, so move
@@ -84,7 +91,7 @@ the cap of 3 amendments; never renumber existing tasks or the frozen Intent.
 ## 6. Close
 
 Set the work order status to `done`, append an `event` line to the decision log, and report:
-outcome, files changed, verification run, assumptions (YELLOW), deferred items, and anything
+outcome, files changed, verification run (unverified items marked as such), assumptions (YELLOW), deferred items, and anything
 that needs the user's decision. Don't commit unless the user asked.
 
 Inspired by BMAD-METHOD's build routing, review depth and spec-kernel handoff; rewritten for atelier.

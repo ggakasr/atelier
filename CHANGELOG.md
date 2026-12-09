@@ -5,6 +5,13 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 ## [Unreleased]
 
 ### Added
+- `hooks/danger-guard.js` (PreToolUse, Bash and PowerShell): denies recursive deletes of drive roots, `/`, home
+  directories and system folders, mkfs/format/dd on disks, diskpart clean, Clear-Disk, Format-Volume, the fork bomb and
+  `chmod -R 777 /`. Project folders (node_modules, build, dist) stay allowed. Registered by `wire.js` (idempotent),
+  `hooks.json` and CI.
+- Verify-before-done rule in `agents/builder.md`, referenced from `work-order` (unproven claims are reported as
+  "unverified"). Browser verification guidance with token discipline (text over screenshots, localhost only, no real
+  credentials) in `work-order` and `ui-ux-triage`.
 - Plugin packaging (additive; `install.sh` / `install.ps1` unchanged): `.claude-plugin/plugin.json` and
   `.claude-plugin/marketplace.json` (marketplace `atelier-marketplace`, plugin `atelier`, source `./`), skills and
   agents from their default folders, hooks in `hooks/hooks.json` through `${CLAUDE_PLUGIN_ROOT}` (exec form for the

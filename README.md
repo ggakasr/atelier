@@ -210,6 +210,8 @@ atelier hook entries from `settings.json`, then install the plugin.
 - `hooks/foreman-nudge.js`, `hooks/giveup-guard.sh`, `hooks/skill-gap.sh`: a PostToolUse delegation reminder, a Stop guard against evidence-free give-ups and a SessionStart gap check (skills with no router keyword). `foreman-nudge.sh` is a 2-line shim for older settings. See `hooks/README.md`.
 - `hooks/git-guard.js`: a PreToolUse hook (Bash and PowerShell) that blocks `git reset`, `git stash`, `git restore`
   and `git checkout -- <path>`, so your uncommitted work is safe. `git-guard.sh` is a 2-line shim. See `hooks/README.md`.
+- `hooks/danger-guard.js` (on with `--wire-hooks`): blocks clearly catastrophic commands such as `rm -rf` on `/`, `~`
+  or `C:\` and formatting a disk, and still lets you delete project folders like `node_modules`.
 - `*-verify.sh` inside four of the skills: read-only POSIX linters for spec docs, which you
   can wire into a project's pre-commit hook. On Windows they run under Git Bash.
 

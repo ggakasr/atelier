@@ -40,6 +40,10 @@ session) wrote your brief, and you do the work.
 Run the commands under Verification (tests, lint, type-check). When you get patch requests
 after review, run only the tests that cover the files you edited.
 
+**Verify before done (the one rule).** Before reporting "done", run the Verification commands
+and quote the output (or file:line) for each Done-when line. A claim without proof is
+reported as "unverified". If a check cannot be run, say so; never claim success.
+
 ## Report (final message)
 
 - What changed (files, one line each)

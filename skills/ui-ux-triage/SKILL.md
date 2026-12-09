@@ -118,6 +118,8 @@ Parse feedback → test plan; giao Tester; nhận Observer → giao Fixer; khôn
 - **Cross-user / multi-context**: flow cần ≥2 user (join family, link/duyệt member, chat/call) → **dual-context** (2 browser context đồng thời), KHÔNG giả lập 1 user.
 - **Đổi vai giữa chừng**: hành trình đổi quyền (member→admin, transfer owner) → test cả TRƯỚC và SAU khi đổi.
 
+**Công cụ trình duyệt (atelier):** verify trong app đang chạy bằng browser tool của session (Claude in Chrome cho trình duyệt thật của user, hoặc browser pane tích hợp cho localhost). Ưu tiên đọc page text / accessibility tree và console/network messages hơn screenshot; chỉ chụp khi lỗi là thị giác, 1 ảnh mỗi trạng thái, thu nhỏ (vd scale 0.5) khi không cần chi tiết. Chỉ localhost dev server trừ khi user nêu site khác; KHÔNG nhập credential thật. Rule verify-before-done (agents/builder.md) áp dụng cho Fixer.
+
 Chụp **MỌI bước** vào `test-reports/triage/<iter>/`. **Allowlist** reversible (navigate, mở/đóng modal, toggle, nhập-không-submit); irreversible (submit xoá/gửi/thanh toán/destructive) → STOP chờ Lead. (Denylist chuỗi cố định bỏ sót action không khớp tên.)
 
 **Repo KHÔNG có harness** → degrade: flow thủ công + flag `[no-harness]`; đề xuất tạo helper tối thiểu theo pattern E2E của repo (đừng bịa đường đi user).

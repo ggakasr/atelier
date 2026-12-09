@@ -3,7 +3,7 @@
 The installer copies these into `~/.claude/hooks/`. They only run once registered: pass
 `--wire-hooks` (`-WireHooks` on Windows) to the installer, which merges them into
 `~/.claude/settings.json` (backup made, safe to repeat). Or wire them yourself as shown below.
-`hooks.json` in this folder is for the plugin install only (it registers skill-router, git-guard, foreman-nudge and giveup-guard through `${CLAUDE_PLUGIN_ROOT}`; see the README); the installers do not copy it.
+`hooks.json` in this folder is for the plugin install only (it registers skill-router, git-guard, danger-guard, foreman-nudge and giveup-guard through `${CLAUDE_PLUGIN_ROOT}`; see the README); the installers do not copy it.
 
 ## skill-router.js (UserPromptSubmit)
 
@@ -71,6 +71,23 @@ Requirements: node (already required by the installer).
 
 Exit code 2 denies the call and shows the reason to the agent. Input it cannot parse is allowed
 through (fail-open). Compared with the old sh version it also catches a git call on a later line of a multi-line command, `git reset;` with a trailing semicolon and a tab between `git` and the subcommand (it never allows anything the old one denied).
+
+## danger-guard.js (PreToolUse, Bash and PowerShell)
+
+A security tightening next to git-guard. It blocks only clearly catastrophic filesystem and disk commands, so it can stay on all the time:
+
+- recursive delete (`rm -r/-rf/-fr`, `Remove-Item -Recurse`, `rd /s`, `rmdir /s`, `del /s`) whose target is a drive root (`C:\`), `/`, a home directory
+  (`~`, `$HOME`, `%USERPROFILE%`, `C:\Users\<name>`, `/home/<name>`) or a system folder (`C:\Windows`, `/etc`, `/usr`, ...), also as a bare wildcard (`/*`, `C:\*`, `~/*`);
+- `mkfs` on a block device, `format C:`, `dd of=/dev/sd*` (also nvme, vd, disk), `diskpart` with `clean`, `Clear-Disk`, `Format-Volume`;
+- the fork-bomb literal and `chmod -R 777 /`.
+
+Deleting a normal project folder (`rm -rf node_modules`, `Remove-Item -Recurse -Force .\build`, `rm -rf ./dist`, `$env:TEMP\x`) stays allowed. Piping a download into a shell (`curl | sh`, `iwr | iex`), `find / -delete` and `chown -R` are out of scope.
+
+Quoted text counts as data: only the command word of each segment is judged, so `echo "rm -rf /"` and `git commit -m "never rm -rf /"` pass (same idea as git-guard). `sudo`, `env`, `xargs` and similar wrappers are skipped, and the string given to `bash -c`, `cmd /c`, `powershell -Command` or `eval` is scanned too. The one exception is the fork bomb: it is a literal and is denied wherever it appears. Like git-guard it stops accidents, not deliberate workarounds (variables, aliases, helper scripts, `-EncodedCommand`).
+
+On a deny it exits 2 with a message that starts `atelier danger-guard DENY (rule:...)` and tells the agent to ask you to run the command yourself. Input it cannot parse is allowed through (fail-open).
+
+Install: `--wire-hooks` registers it (idempotent, no duplicate, re-runs are safe). By hand: copy `danger-guard.js` to `~/.claude/hooks/` and add a second `PreToolUse` group with matcher `Bash|PowerShell` and command `node ~/.claude/hooks/danger-guard.js` (same shape as the git-guard entry above). Test: `node hooks/danger-guard.js --self-test`.
 
 ## Quieter skill list (skillOverrides, user setting)
 
