@@ -16,7 +16,7 @@
 # thật hãy chụp 1 mẫu stdin thật (thêm `tee /tmp/pretooluse-sample.json` vào command) để đối chiếu.
 #
 # Wiring — user tự thêm vào .claude/settings.json của repo:
-#   {"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"sh .claude/pretooluse-git-guard.sh"}]}]}}
+#   {"hooks":{"PreToolUse":[{"matcher":"Bash|PowerShell","hooks":[{"type":"command","command":"sh .claude/pretooluse-git-guard.sh"}]}]}}
 set -u
 
 scan_cmd() { # $1 = chuỗi lệnh; in "deny:<lý do>" nếu phạm luật, im lặng nếu hợp lệ
@@ -46,7 +46,7 @@ if [ "${1:-}" != "--self-test" ]; then
   [ -z "$CMD" ] && exit 0
   V=$(scan_cmd "$CMD")
   if [ -n "$V" ]; then
-    echo "ai-simple git-guard DENY ($V): lệnh phá dirty user bị chặn — revert chỉ qua patch-file của chính loop (git apply -R), xem skills/ui-ux-triage/SKILL.md §4.4 (NT13/ADR-001)." >&2
+    echo "atelier git-guard DENY ($V): lệnh phá dirty user bị chặn — revert chỉ qua patch-file của chính loop (git apply -R), xem skills/ui-ux-triage/SKILL.md §4.4 (NT13/ADR-001)." >&2
     exit 2
   fi
   exit 0
@@ -69,6 +69,8 @@ run_case 'git -C . reset --hard (near-miss global-opt)' 'git -C . reset --hard' 
 run_case 'git checkout -- . (đè dirty)' 'git checkout -- .' deny
 run_case 'git stash' 'git stash' deny
 run_case 'git restore x' 'git restore x' deny
+printf '{"tool_name":"PowerShell","tool_input":{"command":"git reset --hard"}}' | sh "$SELF" >/dev/null 2>&1
+[ $? -eq 2 ] && echo "PASS: deny  — PowerShell git reset --hard" || { echo "FAIL: PowerShell git reset --hard phải DENY"; RC=1; }
 run_case 'git status' 'git status' allow
 run_case 'git checkout -b lot/x (kỷ luật branch riêng CẦN lệnh này)' 'git checkout -b lot/x' allow
 run_case 'git log --grep reset (từ cấm làm DỮ LIỆU)' 'git log --grep reset' allow

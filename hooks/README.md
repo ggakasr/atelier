@@ -11,7 +11,7 @@ model's context naming the skills that fit, so e.g. "the UI/UX needs improvement
 `ui-design-logic`. It only suggests, never blocks. It is a node script (needs only node, starts in a fraction of a second). Test:
 `node hooks/skill-router.js --self-test`. To add a keyword or skill, edit the `RULES` list in the
 script (one `['skill', /regex/i],` per line, most specific first; the hint is capped at 3 skills).
-Re-running the installer with `--wire-hooks` swaps an older `skill-router.sh` registration for this one.
+Re-running the installer with `--wire-hooks` swaps an older `skill-router.sh` registration for this one, and widens an older `Bash`-only git-guard matcher to `Bash|PowerShell`.
 
 ## foreman-nudge.sh (PostToolUse)
 
@@ -39,7 +39,7 @@ Lists skills installed in `~/.claude/skills` that have no row in the `CLAUDE.md`
 no keyword in `skill-router.js`, so a skill you just added gets wired in. Silent when nothing is
 missing. The model offers once to add the row and keywords in the repo, then you reinstall.
 
-## git-guard.sh (PreToolUse, Bash)
+## git-guard.sh (PreToolUse, Bash and PowerShell)
 
 This hook blocks the commands that destroy uncommitted user work: `git reset`, `git stash`,
 `git restore`, and `git checkout -- <path>`. It still allows `git checkout -b`,
@@ -58,7 +58,7 @@ provides it.
 {
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Bash",
+      { "matcher": "Bash|PowerShell",
         "hooks": [ { "type": "command", "command": "sh ~/.claude/hooks/git-guard.sh" } ] }
     ]
   }

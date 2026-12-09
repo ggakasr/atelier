@@ -2,7 +2,7 @@
 # atelier uninstaller (macOS / Linux / Git Bash on Windows). Reads ~/.claude/.atelier-manifest (written by install.sh or install.ps1).
 # Removes only files whose current SHA-256 equals the recorded one; files you edited are kept and listed. Empty folders are removed,
 # then the manifest and .atelier-version. Without a manifest it refuses (it never guesses what is atelier's).
-# The atelier block in CLAUDE.md / AGENTS.md and the hook wiring in settings.json stay unless you pass --remove-block (block only).
+# The atelier block in CLAUDE.md / .codex/AGENTS.md and the hook wiring in settings.json stay unless you pass --remove-block (block only).
 # Everything removed is first copied to ~/.claude/atelier-backups/<timestamp>/.
 #
 # Usage: ./uninstall.sh [--dry-run] [--remove-block] [--claude-home DIR]
@@ -17,7 +17,7 @@ usage() {
   echo "Options:"
   echo "  --dry-run          print what would happen; change nothing"
   echo "  --remove-block     also strip the atelier block from CLAUDE.md and AGENTS.md (backup first)"
-  echo "  --claude-home DIR  target instead of \$CLAUDE_HOME or ~/.claude (AGENTS.md is DIR/../AGENTS.md)"
+  echo "  --claude-home DIR  target instead of \$CLAUDE_HOME or ~/.claude (Codex AGENTS.md is DIR/../.codex/AGENTS.md; a legacy DIR/../AGENTS.md block is stripped too)"
 }
 
 while [ $# -gt 0 ]; do
@@ -119,10 +119,12 @@ strip_block() {
     cat "$TMPD/stripped" > "$f"
   fi
 }
-AGENTS_MD="$(dirname "$CLAUDE_HOME")/AGENTS.md"
+AGENTS_MD="$(dirname "$CLAUDE_HOME")/.codex/AGENTS.md"
+LEGACY_AGENTS="$(dirname "$CLAUDE_HOME")/AGENTS.md"
 if [ "$REMOVE_BLOCK" -eq 1 ]; then
   strip_block "$CLAUDE_HOME/CLAUDE.md"
   strip_block "$AGENTS_MD"
+  strip_block "$LEGACY_AGENTS"
 else
   echo "atelier: left in place - the atelier block in $CLAUDE_HOME/CLAUDE.md and $AGENTS_MD,"
   echo "         and the hook entries in $CLAUDE_HOME/settings.json (they point at ~/.claude/hooks/*, now gone)."

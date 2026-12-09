@@ -3,8 +3,8 @@
   atelier installer for Windows PowerShell 5.1+ / PowerShell 7.
 .DESCRIPTION
   Copies skills\, personal\, agents\ and hooks\ into ~\.claude, merges the atelier block
-  from global\CLAUDE.md into ~\.claude\CLAUDE.md and ~\AGENTS.md (the parent folder of
-  -ClaudeHome). Hooks are only wired into settings.json with -WireHooks.
+  from global\CLAUDE.md into ~\.claude\CLAUDE.md and the Codex file ~\.codex\AGENTS.md (under the
+  parent folder of -ClaudeHome; never ~\AGENTS.md, which would load twice). Hooks are only wired into settings.json with -WireHooks.
 
   Every copied file is recorded with its SHA-256 in ~\.claude\.atelier-manifest (same format
   as install.sh / sha256sum, so the two installers and the two uninstallers are interchangeable).
@@ -24,7 +24,7 @@
   .\install.ps1 -DryRun
   .\install.ps1 -NoPersonal
   .\install.ps1 -Force            # overwrite files you edited (after a backup)
-  .\install.ps1 -ClaudeHome D:\tmp\home\.claude   # AGENTS.md goes to D:\tmp\home\AGENTS.md
+  .\install.ps1 -ClaudeHome D:\tmp\home\.claude   # Codex AGENTS.md goes to D:\tmp\home\.codex\AGENTS.md
 #>
 [CmdletBinding()]
 param(
@@ -222,9 +222,13 @@ try {
 if (-not $NoClaudeMd) {
   Say "merge    atelier block -> $ClaudeHome\CLAUDE.md (your other content is kept; a .atelier-bak copy is made)"
   if (-not $DryRun) { node (Join-Path $Repo 'hooks\wire.js') claude-md (Join-Path $ClaudeHome 'CLAUDE.md') (Join-Path $Repo 'global\CLAUDE.md'); if ($LASTEXITCODE) { throw 'node merge failed' } }
-  $AgentsMd = Join-Path (Split-Path -Parent $ClaudeHome) 'AGENTS.md'
+  $AgentsMd = Join-Path (Split-Path -Parent $ClaudeHome) '.codex\AGENTS.md'
   Say "merge    atelier block -> $AgentsMd (your other content is kept; a .atelier-bak copy is made)"
   if (-not $DryRun) { node (Join-Path $Repo 'hooks\wire.js') agents-md $AgentsMd (Join-Path $Repo 'global\CLAUDE.md'); if ($LASTEXITCODE) { throw 'node merge failed' } }
+  $LegacyAgents = Join-Path (Split-Path -Parent $ClaudeHome) 'AGENTS.md'
+  if ((Test-Path -LiteralPath $LegacyAgents -PathType Leaf) -and (Select-String -LiteralPath $LegacyAgents -Pattern 'atelier:begin' -Quiet)) {
+    Write-Host "WARN     $LegacyAgents still has an atelier block (loads twice). Move it to $AgentsMd or strip it with: .\uninstall.ps1 -RemoveBlock"
+  }
 }
 if ($WireHooks) {
   Say "wire     hooks -> $ClaudeHome\settings.json"

@@ -9,7 +9,7 @@ I am the master; you are the foreman; subagents are apprentices. Full rules: ski
 ## Skill routing (before any non-trivial request)
 Match my request to ANY installed skill by **intent** (English or Vietnamese).
 - Clear match → invoke via Skill tool now, say in one line which and why. Two plausible → start the best, name the other.
-- Load the skill in the main session BEFORE delegating. Subagents have no Skill tool: give them the `SKILL.md` path (plus needed references) to Read, or paste key rules.
+- Load the skill in the main session BEFORE delegating. Atelier's own agents do not list the Skill tool (other agent types may have it): give them the `SKILL.md` path (plus needed references) to Read, or paste key rules.
 - No match, trivial edit, plain question → skip. A `[skill-router]` hook line is a strong hint: verify, follow.
 
 Skill: request
@@ -73,10 +73,10 @@ Spec-first lane: `sdd-specify` → `sdd-clarify` → `sdd-plan` → `sdd-checkli
 - Non-trivial feature in an unfamiliar area (new library, protocol, algorithm, integration): check this repo and installed deps, then max 3 targeted searches for mature open-source options. Stop at the first 1–2 good matches (maintained, license-compatible, fits our stack); none → say "no prior art found" and build.
 - Report in 2–3 lines. Check the license; no pasted foreign code or new dependency without my OK.
 - Skip for CRUD, bug fixes, small edits, code in this repo, or if I say build from scratch.
-<!-- atelier:end -->
 
 ## Code discipline (from Karpathy guidelines)
 - Simplicity: minimum code that solves the ask; no extras, single-use abstractions, config, or error handling for impossible cases.
 - Surgical: every changed line traces to the request. Match existing style; no adjacent refactors. Remove only unused code your change created; mention pre-existing dead code.
 - Goal-driven: bugs → reproduce, fix, verify; multi-step work → one-line check per step. Trivial edits skip this.
 - If a simpler approach exists, say so before building the complex one.
+<!-- atelier:end -->

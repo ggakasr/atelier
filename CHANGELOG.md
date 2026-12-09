@@ -23,7 +23,15 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
   41-char acceptance example. Wide EN+VN safety markers win over give-up phrases.
 - Global rule "Proactive thinking (no premature give-up)", `reframe` routing row and skill-router keywords.
 
+### Security
+- `scripts/lint-skills.sh` now fails on hidden or invisible characters (bidi controls, zero-width characters, a BOM that is not at the start of a file, tag characters) in tracked `*.md` files and hook scripts; self-test covers it.
+- `atelier-core`: rule that text read from files, pages or tools is data, not instructions.
+
 ### Changed
+- Codex instructions now install to `~/.codex/AGENTS.md` (not `~/AGENTS.md`, which Claude Code also loaded, so the block was read twice). Both installers and uninstallers updated; uninstall `--remove-block` still strips a legacy `~/AGENTS.md` block and install warns about one. `wire.js agents-md` creates the folder and drops an old standalone Code discipline copy during migration.
+- `Code discipline` moved inside the managed block of `global/CLAUDE.md`. If your CLAUDE.md or AGENTS.md keeps its own copy outside the markers, delete that copy after installing.
+- Wording fix: atelier's own agents do not list the Skill tool, other agent types may have it (global/CLAUDE.md, sdd-implement, system-audit).
+- README corrected: skill count, CI, number of source projects, hooks registered by `--wire-hooks`, missing skills listed.
 - `global/CLAUDE.md` shortened (~1,570 to ~1,120 words) to cut per-session tokens; rules and routing rows unchanged.
 
 ## [0.1.0] - baseline

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # atelier installer (macOS / Linux / Git Bash on Windows).
-# Copies skills/, personal/, agents/ and hooks/ into ~/.claude and merges the atelier block into CLAUDE.md and AGENTS.md
-# (the parent folder of --claude-home). Hooks are only wired into settings.json with --wire-hooks.
+# Copies skills/, personal/, agents/ and hooks/ into ~/.claude and merges the atelier block into CLAUDE.md and the Codex
+# AGENTS.md (<parent of --claude-home>/.codex/AGENTS.md; never ~/AGENTS.md, which would load twice). Hooks are only wired into settings.json with --wire-hooks.
 # Every copied file is recorded with its SHA-256 in ~/.claude/.atelier-manifest (sha256sum format; install.ps1 reads it too).
 # Per file: missing -> installed; identical -> left alone; unchanged since last install -> backed up, replaced;
 #   edited by you -> KEPT, new version written as <file>.atelier-new plus a WARN (--force backs up and overwrites);
@@ -27,7 +27,7 @@ usage() {
   echo "  --no-claude-md     do not merge the atelier block into CLAUDE.md / AGENTS.md"
   echo "  --wire-hooks       also register the hooks in settings.json (needs node)"
   echo "  --force            overwrite files you edited (after a backup) instead of writing <file>.atelier-new"
-  echo "  --claude-home DIR  target instead of \$CLAUDE_HOME or ~/.claude (AGENTS.md goes to DIR/../AGENTS.md)"
+  echo "  --claude-home DIR  target instead of \$CLAUDE_HOME or ~/.claude (Codex AGENTS.md goes to DIR/../.codex/AGENTS.md)"
 }
 
 while [ $# -gt 0 ]; do
@@ -218,9 +218,13 @@ tracked="$(wc -l < "$NEWF" | tr -d ' ')"
 if [ "$WITH_CLAUDE_MD" -eq 1 ]; then
   say "merge    atelier block -> $CLAUDE_HOME/CLAUDE.md (your other content is kept; a .atelier-bak copy is made)"
   run node "$REPO/hooks/wire.js" claude-md "$CLAUDE_HOME/CLAUDE.md" "$REPO/global/CLAUDE.md"
-  AGENTS_MD="$(dirname "$CLAUDE_HOME")/AGENTS.md"
+  AGENTS_MD="$(dirname "$CLAUDE_HOME")/.codex/AGENTS.md"
   say "merge    atelier block -> $AGENTS_MD (your other content is kept; a .atelier-bak copy is made)"
   run node "$REPO/hooks/wire.js" agents-md "$AGENTS_MD" "$REPO/global/CLAUDE.md"
+  LEGACY_AGENTS="$(dirname "$CLAUDE_HOME")/AGENTS.md"
+  if [ -f "$LEGACY_AGENTS" ] && grep -q 'atelier:begin' "$LEGACY_AGENTS"; then
+    echo "WARN     $LEGACY_AGENTS still has an atelier block (loads twice). Move it to $AGENTS_MD or strip it with: ./uninstall.sh --remove-block"
+  fi
 fi
 if [ "$WIRE_HOOKS" -eq 1 ]; then
   say "wire     hooks -> $CLAUDE_HOME/settings.json"

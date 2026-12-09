@@ -11,12 +11,12 @@ to a job that fits their skill. Atelier applies the same idea to Claude Code:
 - **Subagents are the apprentices.** Each gets a self-contained brief and runs at the
   cheapest model and effort that can do the job well.
 
-Atelier merges two upstream projects. From **ai-simple** it takes risk tiers, minimal context
+Atelier draws on four upstream projects (see NOTICE.md): ai-simple, BMAD-METHOD, mattpocock/skills and github/spec-kit. From **ai-simple** it takes risk tiers, minimal context
 routing, the ba-spec acceptance criteria used as the behaviour oracle, doc/code drift
 awareness, the BA → design → build → triage pipeline and the cross-cutting security review.
 From **BMAD-METHOD** it takes ideas only: review lenses, a per-task decision log, build
 routes, the spec as a handoff contract, course correction and elicitation. Everything is
-plain Markdown plus two small installers. There is no Node CLI and no CI.
+plain Markdown plus two small installers. There is no Node CLI. GitHub Actions CI lints the skills, runs the hook and script self-tests and an install/uninstall round trip on Ubuntu and Windows.
 
 ## Workflow
 
@@ -76,6 +76,8 @@ OK: installs, external messages, publish/deploy, push, or reading production dat
 | `decision-log` | new, inspired by BMAD-METHOD | Whoever does the work (no subagent) |
 | `course-correct` | new, inspired by BMAD-METHOD | `architect` (opus, high); main session asks you |
 | `elicit` | new, inspired by BMAD-METHOD | Main session inline; `architect` (opus, high) for heavy methods |
+| `diagnosing-bugs`, `tdd`, `pr`, `handoff` | adapted from mattpocock/skills (MIT), see NOTICE.md | Main session (inline) |
+| `reframe` | atelier | Main session inline; stops premature "can't do it" answers, paired with the `giveup-guard` Stop hook |
 | Spec-first lane (`sdd-specify`, `sdd-clarify`, `sdd-plan`, `sdd-checklist`, `sdd-tasks`, `sdd-analyze`, `sdd-implement`, `sdd-converge`, plus `sdd-constitution`, `sdd-bug`, `sdd-assess`) | adapted from github/spec-kit (MIT), see NOTICE.md | Main session leads; `sdd-implement` delegates coding to `builder` |
 | `mkn-xu-ly-task` (in `personal/`) | your own project skill, unchanged | As written in the skill |
 
@@ -112,10 +114,10 @@ atelier/
 ├── install.ps1 · install.sh        install into ~/.claude (hash manifest, timestamped backups)
 ├── uninstall.ps1 · uninstall.sh    remove what the installer recorded, keep files you edited
 ├── global/CLAUDE.md                atelier block (workflow + skill-routing table), merged into CLAUDE.md
-├── skills/<name>/SKILL.md          26 skills (+ references/, templates/, opt-in *-verify.sh)
+├── skills/<name>/SKILL.md          27 skills (+ references/, templates/, opt-in *-verify.sh)
 ├── personal/mkn-xu-ly-task/        project-specific skill, installed unless --no-personal
 ├── agents/*.md                     router, explorer, builder, reviewer, architect
-├── hooks/                          skill-router (UserPromptSubmit) + git-guard (PreToolUse) + wire.js
+├── hooks/                          skill-router, skill-gap, foreman-nudge, git-guard, giveup-guard + wire.js
 └── project-template/               drop into a new repo: CLAUDE.md (tiny) + docs/
     └── docs/ app-map/ · work-orders/ · decision-log/ · decisions/
 ```
@@ -148,11 +150,11 @@ Why this layout differs a little from the original plan:
 The installer copies `skills/*` and `personal/*` to `~/.claude/skills/<name>/`, `agents/*.md`
 to `~/.claude/agents/` and `hooks/*` to `~/.claude/hooks/`. `global/CLAUDE.md` is merged, not
 copied: only the block between the `atelier:begin/end` markers is replaced, the rest of your
-`CLAUDE.md` stays. The same block is merged into `~/AGENTS.md` (Codex copy; created if missing,
-one-time migration if it has no markers), skipped with `--no-claude-md` / `-NoClaudeMd`. Before it replaces anything, it copies the old version to
+`CLAUDE.md` stays. The same block is merged into `~/.codex/AGENTS.md` (Codex copy, never `~/AGENTS.md`, which Claude Code would load a second time; created if missing,
+one-time migration if it has no markers; a block left in a legacy `~/AGENTS.md` is reported, and `--remove-block` strips it), skipped with `--no-claude-md` / `-NoClaudeMd`. Before it replaces anything, it copies the old version to
 `~/.claude/atelier-backups/<yyyyMMdd-HHmmss>/`. It edits
-`settings.json` only with `--wire-hooks` / `-WireHooks`, which registers skill-router and
-git-guard (needs node). Restart Claude Code
+`settings.json` only with `--wire-hooks` / `-WireHooks`, which registers skill-router, skill-gap,
+foreman-nudge, git-guard and giveup-guard (needs node). Restart Claude Code
 afterwards so it picks up the new agents.
 
 Upgrade and uninstall are hash-safe. Every installed file is recorded with its SHA-256 in
@@ -163,7 +165,7 @@ and `--force` / `-Force` overwrites it after a backup. Files removed from the re
 the same way. So edit the repo copy, not the installed one. `./uninstall.sh` or
 `.\uninstall.ps1` (`--dry-run` / `-DryRun` first) removes only files still identical to the
 manifest, keeps your edited ones, and deletes empty folders. It leaves the `CLAUDE.md` /
-`AGENTS.md` block and the `settings.json` hooks alone unless you add `--remove-block` /
+`.codex/AGENTS.md` block and the `settings.json` hooks alone unless you add `--remove-block` /
 `-RemoveBlock` (block only). With no manifest it refuses.
 
 To start a project, copy `project-template/` into the repo root, fill the `{{...}}` blanks in
@@ -174,6 +176,7 @@ To start a project, copy `project-template/` into the repo root, fill the `{{...
 - `hooks/skill-router.js`: a UserPromptSubmit hook that spots what a request is about and tells the
   model which skill to invoke (e.g. "UI/UX needs improvement" -> `ui-design-logic`). The routing
   table in `global/CLAUDE.md` does the same from the model's side.
+- `hooks/skill-gap.sh`, `hooks/foreman-nudge.sh`, `hooks/giveup-guard.sh`: a SessionStart gap check, a PostToolUse delegation reminder and a Stop guard against evidence-free give-ups. See `hooks/README.md`.
 - `hooks/git-guard.sh`: a PreToolUse hook that blocks `git reset`, `git stash`, `git restore`
   and `git checkout -- <path>`, so your uncommitted work is safe. See `hooks/README.md`.
 - `*-verify.sh` inside four of the skills: read-only POSIX linters for spec docs, which you

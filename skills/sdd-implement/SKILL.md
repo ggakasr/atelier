@@ -32,7 +32,7 @@ Theo stack trong plan.md: là git repo thì tạo/kiểm `.gitignore`; có Docke
 
 Thứ tự: Setup -> Foundational -> story theo ưu tiên -> Polish. Xong phase này mới sang phase sau; dừng ở mỗi `Checkpoint` để kiểm chứng.
 
-- **Một phase = một `builder`** (sonnet, medium; high nếu đa module). Subagent **không có Skill tool**, nên brief phải tự đủ: dán đường dẫn tasks/plan/spec/data-model/contracts cần đọc, danh sách task của phase (nguyên văn), luật bên dưới, và điều kiện "Done when".
+- **Một phase = một `builder`** (sonnet, medium; high nếu đa module). Agent của atelier **không liệt kê Skill tool** (loại agent khác có thể có), nên brief phải tự đủ: dán đường dẫn tasks/plan/spec/data-model/contracts cần đọc, danh sách task của phase (nguyên văn), luật bên dưới, và điều kiện "Done when".
 - Task `[P]` khác file: giao song song (hoặc builder song song, mỗi người một worktree nếu có nguy cơ đụng file). Task cùng file hoặc không có `[P]`: tuần tự theo thứ tự.
 - Test-first: task test chạy trước task cài đặt tương ứng và phải fail trước (xem `tdd`).
 - Brief cho builder nhắc: không đụng file ngoài task; ràng buộc dữ liệu trong mô tả task là bắt buộc; không commit.

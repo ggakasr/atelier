@@ -5,13 +5,13 @@
   Reads ~\.claude\.atelier-manifest (written by install.ps1 or install.sh). Removes only files whose
   current SHA-256 equals the recorded one; files you edited are kept and listed. Folders left empty are
   removed, then the manifest and .atelier-version. Without a manifest it refuses (it never guesses).
-  The atelier block in CLAUDE.md / AGENTS.md and the hook wiring in settings.json stay unless you pass
+  The atelier block in CLAUDE.md / .codex\AGENTS.md and the hook wiring in settings.json stay unless you pass
   -RemoveBlock (which strips only the block). Everything removed is first copied to
   ~\.claude\atelier-backups\<timestamp>\.
 .EXAMPLE
   .\uninstall.ps1 -DryRun
   .\uninstall.ps1 -RemoveBlock
-  .\uninstall.ps1 -ClaudeHome D:\tmp\home\.claude   # AGENTS.md is D:\tmp\home\AGENTS.md
+  .\uninstall.ps1 -ClaudeHome D:\tmp\home\.claude   # Codex AGENTS.md is D:\tmp\home\.codex\AGENTS.md; a legacy D:\tmp\home\AGENTS.md block is stripped too
 #>
 [CmdletBinding()]
 param(
@@ -127,10 +127,12 @@ function Strip-Block([string]$File) {
     [IO.File]::WriteAllText($File, $text.Substring(0, $b) + $text.Substring($e + $EndMark.Length), $enc)
   }
 }
-$AgentsMd = Join-Path (Split-Path -Parent $ClaudeHome) 'AGENTS.md'
+$AgentsMd = Join-Path (Split-Path -Parent $ClaudeHome) '.codex\AGENTS.md'
+$LegacyAgents = Join-Path (Split-Path -Parent $ClaudeHome) 'AGENTS.md'
 if ($RemoveBlock) {
   Strip-Block (Join-Path $ClaudeHome 'CLAUDE.md')
   Strip-Block $AgentsMd
+  Strip-Block $LegacyAgents
 } else {
   Write-Host "atelier: left in place - the atelier block in $ClaudeHome\CLAUDE.md and $AgentsMd,"
   Write-Host "         and the hook entries in $ClaudeHome\settings.json (they point at ~/.claude/hooks/*, now gone)."

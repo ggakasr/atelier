@@ -42,7 +42,7 @@ Khởi động hệ thống; ghi lại cách khởi động, health, phiên bả
 Agent types:
 - UI/UX và functional/API cần browser/Playwright/tool → `general-purpose` (builder/reviewer thiếu browser tools).
 - Architecture+code và security → `reviewer` (read-only + Bash); security dùng opus, high.
-- Subagent không có Skill tool: dán luật cần thiết vào brief và bảo nó Read `references/lanes.md` (đúng mục lane của nó) và `templates/finding.md` bằng đường dẫn tuyệt đối.
+- Agent của atelier không liệt kê Skill tool (loại agent khác có thể có): dán luật cần thiết vào brief và bảo nó Read `references/lanes.md` (đúng mục lane của nó) và `templates/finding.md` bằng đường dẫn tuyệt đối.
 
 Mỗi lane ghi `docs/audits/<date>-<slug>/lane-<name>.md` (finding theo `templates/finding.md`) và evidence dưới `evidence/<lane>/` (screenshot, log, output lệnh, số đo). Dữ liệu lớn: đo bằng script, lưu bản tóm tắt; không dán hàng nghìn record vào context.
 

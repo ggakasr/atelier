@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // atelier: merge helpers used by the installers (needs only node). Idempotent; always backs up first.
 //   node wire.js claude-md <target CLAUDE.md> <block file>   replace/insert the atelier block
-//   node wire.js agents-md <target AGENTS.md> <block file>   same, for the Codex-style ~/AGENTS.md
+//   node wire.js agents-md <target AGENTS.md> <block file>   same, for the Codex file ~/.codex/AGENTS.md
 //   node wire.js settings <settings.json>                   register the atelier hooks
 const fs = require('fs');
 const [, , cmd, target, blockFile] = process.argv;
@@ -42,12 +42,16 @@ function mergeAgentsMd() {
   if (b !== -1 && e > b) {
     cur = cur.slice(0, b) + block + cur.slice(e + END.length);
   } else if (/^## Atelier workflow/m.test(cur)) {
-    // one-time migration of an unmarked file: the old section runs up to "## Code discipline" (or the end)
+    // one-time migration of an unmarked file: the old section runs up to "## Code discipline" (or the end);
+    // the block now carries Code discipline itself, so the old standalone copy after it is dropped
     cur = cur.replace(/^## Atelier workflow[^\n]*\n[\s\S]*?(?=^## Code discipline|(?![\s\S]))/m, () => block + '\n\n');
+    const bi = cur.indexOf(block) + block.length;
+    cur = cur.slice(0, bi) + cur.slice(bi).replace(/^## Code discipline[^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/m, '');
   } else {
     cur = cur.replace(/\s+$/, '') + (cur.trim() ? '\n\n' : '') + block;
   }
   backup(target);
+  fs.mkdirSync(require('path').dirname(target), { recursive: true }); // ~/.codex may not exist yet
   fs.writeFileSync(target, cur.replace(/\s+$/, '') + '\n');
   console.log(`merged atelier block into ${target}`);
 }
@@ -71,7 +75,9 @@ function wireSettings() {
   add('UserPromptSubmit', null, 'node ~/.claude/hooks/skill-router.js');
   add('SessionStart', null, 'sh ~/.claude/hooks/skill-gap.sh');
   add('PostToolUse', null, 'sh ~/.claude/hooks/foreman-nudge.sh');
-  add('PreToolUse', 'Bash', 'sh ~/.claude/hooks/git-guard.sh');
+  // older installs matched Bash only: widen that git-guard entry in place so PowerShell calls are guarded too
+  for (const g of s.hooks.PreToolUse || []) if (g.matcher === 'Bash' && (g.hooks || []).some(h => (h.command || '').includes('git-guard.sh'))) g.matcher = 'Bash|PowerShell';
+  add('PreToolUse', 'Bash|PowerShell', 'sh ~/.claude/hooks/git-guard.sh');
   add('Stop', null, 'sh ~/.claude/hooks/giveup-guard.sh');
   backup(target);
   fs.writeFileSync(target, JSON.stringify(s, null, 2) + '\n');
