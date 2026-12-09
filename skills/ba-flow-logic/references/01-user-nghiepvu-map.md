@@ -4,6 +4,8 @@ Mọi spec rối rắm đều bắt đầu từ việc viết theo **tính năng
 
 ## B1. User registry — điểm xuất phát
 
+> v2 (ai-simple 1.26): mọi dòng gắn nhãn nguồn; tả BỐI CẢNH quan sát được, không nhân khẩu học tưởng tượng; vai theo 3 câu tiền/trách nhiệm/bảo lãnh → `06` §1–2.
+
 Liệt kê **mọi actor**, không chỉ người:
 - **Người**: theo role/tier (chủ/nhân viên/kế toán; free/pro; admin/staff/khách-portal).
 - **Phi người**: external system (cổng thanh toán, sàn TMĐT), cron/scheduler (nhắc hạn, đồng bộ đêm), webhook (nhận sự kiện ngoài).

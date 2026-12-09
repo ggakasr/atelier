@@ -14,7 +14,8 @@
 #   - có heading Screen map nhưng KHÔNG có bảng / bảng 0 dòng dữ liệu  (màn hình rỗng = chưa design)
 #   - header Screen map thiếu cột bắt buộc: Vào từ / đến để làm gì / Step tiếp theo / Primary  (01 §4-5)
 #   - thiếu section "Ma trận trạng thái" (state matrix)  — màn hình thiếu trạng thái = design một nửa (01 §4)
-# WARN (không chặn): thiếu Action→Expectation; thiếu nhắc tới platform/mobile (3 design con, 05);
+#   - spec có dấu `spec-format: 2` (template mới, opt-in): thiếu cột Mẫu tham chiếu ở Screen map, mục Điều hướng hoặc Sổ đã chốt (ai-simple 1.26)
+# WARN (không chặn): >20 comment re-verified; thiếu Action→Expectation; thiếu nhắc tới platform/mobile (3 design con, 05);
 #   thiếu Flows; chưa thấy bằng chứng screenshot QA (06) — runtime, không đọc được chắc trên đĩa.
 #
 # DÙNG:
@@ -111,6 +112,20 @@ lint_one() {
     echo "  WARN: co man 'marketing-public' nhung thieu muc 'Ngon ngu hinh' (contract 08 §3)"
   fi
 
+  # ai-simple 1.26 (G9) — MOI spec, chi WARN (khong chan oan spec cu): tuong re-verified.
+  NRV=$(grep -ciE 're-verified' "$f" 2>/dev/null); NRV=${NRV:-0}
+  [ "$NRV" -gt 20 ] 2>/dev/null && echo "  WARN: $NRV comment 're-verified' -> design-spec thanh nhat ky (G9): ghi TRANG THAI HIEN TAI, lich su de git"
+  # Spec FORMAT 2 (opt-in qua dau 'spec-format: 2' trong template moi) -> BLOCK neu thieu muc chong-doan-mo.
+  if grep -q 'spec-format: 2' "$f" 2>/dev/null; then
+    has_section "$f" 'điều hướng|Điều hướng|dieu huong|navigation' \
+      || { echo "  BLOCK: spec-format 2 thieu section 'Dieu huong' (Back lam gi / duong ve, G13)"; rc=1; }
+    has_section "$f" 'sổ đã chốt|so da chot' \
+      || { echo "  BLOCK: spec-format 2 thieu section 'So da chot' (chong hong lai quyet dinh chu du an, G9)"; rc=1; }
+    SMH=$(sec_of "$f" 'screen map' | grep -m1 '^|')
+    echo "$SMH" | grep -qiE 'mẫu tham chiếu|mau tham chieu|tham chiếu|reference' \
+      || { echo "  BLOCK: spec-format 2: Screen map thieu cot 'Mau tham chieu' (app quen + chep gi, G5)"; rc=1; }
+  fi
+
   return $rc
 }
 
@@ -181,6 +196,22 @@ if [ "$MODE" = "--self-test" ]; then
   R=$(lint_one "$T/type-ok.md")
   echo "$R" | grep -q "ngoai enum" && { echo "FAIL: enum Type bat oan gia tri hop le:"; echo "$R"; RC=1; } || echo "PASS: enum Type — product/read/marketing-public deu qua"
 
+  # 12) ai-simple 1.26: spec-format 2 opt-in. Fixture chong-oan: spec cu khong dau -> khong BLOCK boi luat moi.
+  SMHDR2='## Screen map\n| # | Màn | Vào từ | User đến để làm gì | Step tiếp theo | Primary | Mẫu tham chiếu |\n|---|---|---|---|---|---|---|\n| 1 | Feed | dock | đọc | đăng bài | Đăng | Facebook: feed |\n'
+  NAV='## Điều hướng\n| Màn | Back | Về gốc | Phá huỷ |\n|---|---|---|---|\n| Feed | không có | dock | — |\n'
+  SO='## Sổ đã chốt\n| Ngày | Lời | Luật | Canh |\n|---|---|---|---|\n'
+  printf "# x\n${FM}<!-- spec-format: 2 -->\n${LADDER}${SMHDR2}${STATE}${NAV}${SO}mobile screenshot\n" > "$T/v2ok.md"
+  R=$(lint_one "$T/v2ok.md"); echo "$R" | grep -q BLOCK && { echo "FAIL: design-spec format 2 hop le bi BLOCK oan:"; echo "$R"; RC=1; } || echo "PASS: design-spec format 2 hop le qua"
+  printf "# x\n${FM}<!-- spec-format: 2 -->\n${LADDER}${SMHDR}${SMROW}${STATE}\n" > "$T/v2bad.md"
+  R=$(lint_one "$T/v2bad.md")
+  { echo "$R" | grep -q "thieu section 'Dieu huong'" && echo "$R" | grep -q "thieu section 'So da chot'" && echo "$R" | grep -q "thieu cot 'Mau tham chieu'"; } \
+    && echo "PASS: format 2 thieu Dieu huong/So da chot/Mau tham chieu -> BLOCK" || { echo "FAIL: format 2 thieu muc LOT"; echo "$R"; RC=1; }
+  RV=''; i=0; while [ $i -lt 21 ]; do RV="${RV}<!-- re-verified $i -->\n"; i=$((i+1)); done
+  printf "# x\n${FM}${RV}${LADDER}${SMHDR}${SMROW}${STATE}mobile screenshot\n" > "$T/oldlog.md"
+  R=$(lint_one "$T/oldlog.md")
+  if echo "$R" | grep -q BLOCK; then echo "FAIL: design-spec CU bi BLOCK oan boi luat moi:"; echo "$R"; RC=1
+  else echo "$R" | grep -q "21 comment 're-verified'" && echo "PASS: design-spec cu -> chi WARN nhat ky, khong BLOCK" || { echo "FAIL: WARN nhat ky LOT"; RC=1; }; fi
+
   # v1.11.0 (Lo an toan so 1): mktemp fail tren nhanh --staged (production-facing) PHAI exit 1.
   SELFV="$0"; case "$SELFV" in /*|[A-Za-z]:*) ;; *) SELFV="$(pwd)/$SELFV";; esac
   TS9=$(mktemp -d) || exit 1
@@ -197,7 +228,7 @@ if [ "$MODE" = "--self-test" ]; then
 fi
 
 if [ "$MODE" = "--staged" ]; then
-  FILES=$(git -c core.quotepath=false diff --cached --name-only 2>/dev/null | grep -iE '(design-spec.*\.md|DESIGN-SPEC\.md)$' || true)
+  FILES=$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep -iE '(design-spec.*\.md|DESIGN-SPEC\.md)$' || true)
   [ -z "$FILES" ] && { echo "design-verify: khong co design-spec staged -> skip (exit 0)"; exit 0; }
   FAIL=0; TMP=$(mktemp) || exit 1
   # Wave 2a [ENFORCED]: while-read thay for-word-split — ten file co DAU CACH/tieng Viet khong bi SKIP

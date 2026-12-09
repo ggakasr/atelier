@@ -4,10 +4,20 @@
 covers: {{src/feature-x, src/feature-y}}   — path prefix code hiện thực nghiệp vụ này, phẩy ngăn cách
 last_verified: {{YYYY-MM-DD}}              — ngày đối chiếu LẦN CUỐI với code/nhu cầu THẬT, không phải ngày sửa
 ttl_days: {{90 cho flow hay đổi | 180 cho domain ổn định}}
+<!-- spec-format: 2 — ba-verify BLOCK nếu thiếu §0 / Từ vựng / Từ điển đại lượng / Sổ đã chốt, hoặc §0 >7 dòng.
+     Spec ghi TRẠNG THÁI HIỆN TẠI; lịch sử để git; sửa = THAY câu cũ, không chồng "ĐÍNH CHÍNH".
+     Nhãn nguồn: [chủ dự án YYYY-MM-DD] [văn bản: …] [dữ liệu: …] [code: path] [GIẢ ĐỊNH] (không được thành rule). -->
 
 > **Mục đích**: oracle HÀNH VI cho {{domain}} — định nghĩa USER nào làm nghiệp vụ gì, flow vào/ra sao, đúng-sai đo bằng AC nào. KHÔNG mô tả giao diện (việc của design-spec).
 
 ---
+
+## 0. Quyết định cần chủ dự án
+<!-- ≤7 dòng; chủ dự án chỉ cần đọc mục này là đủ duyệt: vai/quyền, chặn hay cảnh báo, ai trả tiền, cái bị BỎ, giả định đang gánh.
+     Mỗi dòng: điều đang chọn + mặc định nhẹ đã áp. -->
+- {{Thu mua do nhân viên duyệt, không tự chọn — đang áp.}}
+- {{Thiếu giấy tờ khi nộp: CẢNH BÁO, không chặn (mặc định nhẹ, chờ chốt).}}
+- {{BỎ: lọc theo chủ đề — không ai đòi.}}
 
 ## 1. Vấn đề & JTBD
 - **Job**: Khi `<tình huống>`, `<loại user>` muốn `<động lực>`, để `<outcome>`.
@@ -17,22 +27,27 @@ ttl_days: {{90 cho flow hay đổi | 180 cho domain ổn định}}
   - **FR-001**: `<hệ thống/user phải làm được gì — WHAT, không HOW>` (NV1)
   - **FR-002**: `<...>` (NV2)
 
-## 2. User registry (ĐIỂM XUẤT PHÁT — mọi thứ sau phục vụ 1 user cụ thể)
-| User (role/tier) | Là ai | Vòng đời (public/mới/quen/power) | Thiết bị/bối cảnh chính |
-|---|---|---|---|
-| `<chủ shop>` | chủ, toàn quyền | quen | desktop ở văn phòng |
-| `<nhân viên bán>` | tạo đơn, không duyệt | quen | mobile tại quầy |
-| `<kế toán>` | đối soát, xuất sổ | quen | desktop |
-| `<hệ thống/cron>` | actor tự động (nhắc, đồng bộ) | — | nền |
+## 1b. Từ vựng chuẩn (1 khái niệm = 1 tên; flow, AC, nhãn UI, tên biến dùng đúng nó)
+| Tên dùng | Nghĩa | Tên CẤM (đồng nghĩa đã lỡ dùng) |
+|---|---|---|
+| `<chủ tàu>` | `<người đứng tên tàu>` | `<ngư dân chủ, owner, boat>` |
 
-> Liệt kê CẢ actor ngoài người: external system, cron, webhook. Mỗi actor là một nguồn/điểm nhận của flow.
+## 2. User registry (ĐIỂM XUẤT PHÁT — mọi thứ sau phục vụ 1 user cụ thể)
+| User (role/tier) | Là ai | Vòng đời (public/mới/quen/power) | Bối cảnh QUAN SÁT được | Tiền / trách nhiệm / bảo lãnh | Cấp bởi | Nguồn |
+|---|---|---|---|---|---|---|
+| `<chủ shop>` | chủ, toàn quyền | quen | desktop ở văn phòng | chủ shop / chủ shop / SĐT + giấy phép | tự đăng ký | `[chủ dự án YYYY-MM-DD]` |
+| `<nhân viên bán>` | tạo đơn, không duyệt | quen | mobile tại quầy | — / shop / chủ shop xác nhận | chủ shop duyệt | `[chủ dự án …]` |
+| `<kế toán>` | đối soát, xuất sổ | quen | desktop | — / shop / chủ shop xác nhận | chủ shop duyệt | `[chủ dự án …]` |
+| `<hệ thống/cron>` | actor tự động (nhắc, đồng bộ) | — | nền | — | hệ thống | `[code: …]` |
+
+> Liệt kê CẢ actor ngoài người: external system, cron, webhook. Mỗi actor là một nguồn/điểm nhận của flow. Tả bối cảnh, KHÔNG nhân khẩu học tưởng tượng; vai đặc quyền do người duyệt cấp, không tự chọn (`references/06` §1–2).
 
 ## 3. User × Nghiệp vụ (mỗi nghiệp vụ đúng 1 OWNER-USER)
-| # | Nghiệp vụ | Owner-user | User liên quan (cross) | Phụ thuộc NV | Tần suất | Ưu tiên |
-|---|---|---|---|---|---|---|
-| NV1 | `<Tạo đơn hàng>` | nhân viên bán | kế toán (đối soát) | — | cao | Must |
-| NV2 | `<Duyệt đơn>` | chủ shop | nhân viên (người tạo) | NV1 | trung | Must |
-| NV3 | `<Đối soát công nợ>` | kế toán | — | NV2 | thấp | Should |
+| # | Nghiệp vụ | Owner-user | User liên quan (cross) | Phụ thuộc NV | Tần suất | Ưu tiên | Ai đòi (nguồn) |
+|---|---|---|---|---|---|---|---|
+| NV1 | `<Tạo đơn hàng>` | nhân viên bán | kế toán (đối soát) | — | cao | Must | `[chủ dự án …]` |
+| NV2 | `<Duyệt đơn>` | chủ shop | nhân viên (người tạo) | NV1 | trung | Must | `[chủ dự án …]` |
+| NV3 | `<Đối soát công nợ>` | kế toán | — | NV2 | thấp | Should | `[văn bản: …]` |
 
 > Nghiệp vụ không gắn được owner = mồ côi → xoá hoặc gán lại (trừ nghiệp vụ tự động: owner = system-actor, xem references/01 Edge cases). **Phụ thuộc NV** (depends-on) = nghiệp vụ này cần nghiệp vụ kia xong trước (kể cả cùng user) → thành precondition Given của AC. Ưu tiên: MoSCoW (Must/Should/Could/Won't) hoặc RICE.
 
@@ -63,6 +78,13 @@ ttl_days: {{90 cho flow hay đổi | 180 cho domain ổn định}}
 
 > Mỗi nhánh (duyệt / từ chối) đều có điểm kết — không nhánh nào treo.
 
+## 5b. Từ điển đại lượng (N/A — nghiệp vụ không tính/hiển thị số)
+| Đại lượng | Đơn vị đếm | Kỳ | Nguồn | Null hiển thị | Khoá chống trùng | Đơn vị đo |
+|---|---|---|---|---|---|---|
+| `<Số vụ>` | vụ, không phải dòng | luỹ kế năm, giờ VN | `<bảng cases>` | "chưa khai" — không bao giờ 0 | `<case_id>` | — |
+
+> Mỗi con số có ≥1 AC chạy trên số thật (xem AC-3 dưới). Chi tiết: `references/06` §3.
+
 ## 6. Flow optimization log (bằng chứng đã tối ưu — cho /audit)
 | Flow | Candidate đã cân nhắc | Chọn / Loại | Lý do (theo rubric) | Đánh giá bởi | Conflict & xử (nếu có) |
 |---|---|---|---|---|---|
@@ -88,6 +110,8 @@ ttl_days: {{90 cho flow hay đổi | 180 cho domain ổn định}}
 | R2 | Kho không bị trừ 2 lần cho 1 đơn | duyệt → từ chối → duyệt lại |
 | R3 | Đơn từ chối phải hoàn kho tạm trong cùng thao tác | mất mạng giữa chừng → không hoàn nửa vời |
 
+> Mỗi rule có nguồn; `[GIẢ ĐỊNH]` KHÔNG được thành rule. Luật chặn/xoá/tiền/quyền chưa có nguồn chốt → hạ xuống mặc định nhẹ và ghi §0.
+
 ## 10. Acceptance Criteria — ORACLE (Given/When/Then · KHÔNG chứa từ UI · MỖI AC KÈM CÁCH TEST)
 > Luật ai-simple #04: spec sinh ra mà không test được = chưa xong. Mỗi AC khai `Test:` (loại test build sẽ viết) — **Then phải là điểm assert đo được bằng máy**. BA sở hữu test INTENT, build viết test CODE.
 
@@ -103,6 +127,12 @@ ttl_days: {{90 cho flow hay đổi | 180 cho domain ổn định}}
 - **Then** đơn chuyển "từ chối", toàn bộ kho tạm được hoàn, người tạo nhận được thông báo lý do
 - **Assert** (build kiểm): status=="từ chối" + stock_reserved trở về 0 + tồn tại 1 notification cho người tạo
 
+### AC-3 — Tổng đếm đúng trên số thật  · Maps to flow: NV3  · Test: integration
+- **Given** dữ liệu mẫu `<tỉnh/tàu/kỳ cụ thể>`: 4 vụ mới + 5 hồ sơ mang sang kỳ trước
+- **When** tính "Số vụ trong kỳ"
+- **Then** kết quả là 4, không phải 9
+- **Assert** (build kiểm): count_cases(ky='Q3') == 4
+
 > Mỗi AC: atomic · testable · map tới 1 flow · có `Test:` (e2e | integration | unit | manual — manual chỉ khi thật sự không tự động được, nêu lý do) · **Assert đo được** · không nói "nút"/"màn"/"màu". AC không chỉ ra được cách test = chưa xong, viết lại Then cho tới khi đo được.
 
 ## 11. Assumptions (fail-closed) / Open questions (chỉ RED)
@@ -111,5 +141,7 @@ ttl_days: {{90 cho flow hay đổi | 180 cho domain ổn định}}
 - **[NEEDS CLARIFICATION]** (TỐI ĐA 3 điểm mở trong cả spec; còn lại chọn mặc định ghi ở Assumptions): `<câu hỏi — phương án khuyến nghị + 1 dòng lý do>`
 > Hỏi user: tối đa 5 câu, từng câu một, mỗi câu kèm khuyến nghị (user trả lời "ok" là đủ); mỗi câu trả lời ghi vào spec ngay.
 
-## History
-- v1 ({{YYYY-MM-DD}}): khởi tạo — `<phạm vi>`
+## 12. Sổ đã chốt (quyết định chủ dự án — đọc TRƯỚC khi sửa vùng này; lịch sử còn lại để git)
+| Ngày | Lời chủ dự án (nguyên văn, ngắn) | Luật | Canh bởi |
+|---|---|---|---|
+| {{YYYY-MM-DD}} | {{"thu mua và đại lý ko cho tự chọn"}} | {{vai đặc quyền do nhân viên duyệt}} | {{AC-3 / test / grep …}} |

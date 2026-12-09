@@ -1,0 +1,11 @@
+{
+  "name": "atelier",
+  "version": "0.1.0",
+  "description": "Lean personal Claude Code workshop: workflow skills, apprentice agents (router, explorer, builder, reviewer, architect) and guard hooks",
+  "author": {
+    "name": "Ha"
+  },
+  "repository": "https://github.com/ggakasr/atelier",
+  "license": "MIT",
+  "keywords": ["workflow", "skills", "agents", "hooks", "spec-driven"]
+}

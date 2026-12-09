@@ -44,8 +44,9 @@ The builder's report must include the proof for each "Done when" check (command 
 file:line). A missing proof counts as a weak run (see atelier-core "Weak run and escalation").
 
 Ready means actionable, ordered, testable, complete (no TBD) and coherent. Size: usually one
-to two pages. Shorter invites guessing. Much longer rots in the builder's context, so move
-bulky detail into an addendum (see `decision-log`) and link it.
+to two pages. Shorter invites guessing; much longer rots in the builder's context, so move
+bulky detail into an addendum (see `decision-log`) and link it. **Record decisions, not
+code**: no pasted code or full file contents; name the file and the change.
 
 ## 3. Pick the route
 
@@ -61,8 +62,8 @@ Estimate from what you already know. Don't do extra reading just to choose a rou
 | Depth | When | What runs (`review-lenses`) |
 |---|---|---|
 | **none** | Doc-only, config-only, trivial GREEN oneshot | Nothing. Record `review: none`. |
-| **quick** (default) | Normal GREEN/YELLOW work | One `reviewer` (sonnet, medium): checks the diff against the acceptance criteria and the repo's CLAUDE.md rules, and looks for bugs. |
-| **thorough** | Any RED part; auth, payment, data or permissions; more than ~300 changed lines; or the user asks | In parallel: adversarial, edge-case, verification-gap and spec-alignment lenses, plus requirements-quality when a ba-spec or work order is in scope (`reviewer` with model opus, effort high). Add `security-logic` when security paths are touched. |
+| **quick** (default) | Normal GREEN/YELLOW work | ONE `reviewer` (sonnet, medium): spec-alignment against the acceptance criteria and the repo's CLAUDE.md rules. For plain bug hunting prefer the built-in `/code-review`. |
+| **thorough** | Only when risk is high: any RED part; auth, payment, data or permissions; more than ~300 changed lines; or the user asks | Several `review-lenses` in parallel (opus, high), plus `security-logic` when security paths are touched. |
 
 ## 5. After review: route each verified finding
 
@@ -77,13 +78,8 @@ Triage happens in the main session (see `review-lenses/references/triage.md`):
 
 Cap the loop at **3** plan amendments. After that, stop and ask the user.
 
-**Convergence (optional, append-only).** To compare the built result with the spec, classify
-each gap as `missing | partial | contradicts | unrequested` (see
-`review-lenses/references/spec-alignment.md`). A done claim or a ticked box is not evidence:
-check the code and the proof. Each gap becomes a **new task appended at the end of Tasks**,
-citing the FR/SC id and the gap type. Never rewrite or renumber existing tasks or the frozen
-Intent. Appending tasks counts toward the cap of 3 amendments. Nothing missing → change
-nothing and report `converged`.
+To compare the built result with the spec, use `sdd-converge`. Tasks it appends count toward
+the cap of 3 amendments; never renumber existing tasks or the frozen Intent.
 
 ## 6. Close
 

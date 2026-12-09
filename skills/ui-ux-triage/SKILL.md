@@ -86,6 +86,12 @@ Observer phân loại defect bằng cách **đối chiếu với oracle**, KHÔN
   §5 bước 4c: sai HÀNH VI (AC/flow/nghiệp vụ) → handoff **BA**; sai GIAO DIỆN tại design-spec
   (screen map/state/token chính nó sai) → handoff **ui-design-logic** — BA bị cấm đụng UI.
 
+### 3b. Sổ đã chốt — chống sửa xong lại hỏng (ai-simple v1.26, G9)
+
+- **Trước khi fix**: đọc `## Sổ đã chốt` của ba-spec + design-spec vùng đó, và thân commit gần nhất (`git log -5 --format=%B -- <path>`). Bản fix đi ngược một dòng trong sổ → DỪNG: đó là đảo quyết định của chủ dự án (RED), không phải bug.
+- **Sau khi fix theo lời chủ dự án** ("bỏ X", "đừng Y", ảnh kèm câu than): ghi 1 dòng vào Sổ đã chốt — ngày, lời nguyên văn ngắn, luật, **thứ canh** (test hoặc grep, để agent sau không thêm lại). KHÔNG viết comment `re-verified` dài vào spec; lịch sử đã ở commit.
+- **Phân loại theo 8 lỗi gốc** (ui-design-logic §0b): "bỏ đi/rối/không cần" → G3 · "tự làm đi/đừng hỏi" → G4 · "chưa giống fb/gg map" → G5 · "chỉ muốn đổi X" → G10 · lộ mã/id/`[object Object]` → G11 · "số này gây hiểu lầm" → G12 · "làm sao quay về" → G13. G11 sửa ở **hàm dùng chung** (bảng nhãn enum, hàm thông báo lỗi), không vá từng màn. Lỗi vai/đại lượng/luật chặn (ba-flow-logic §2b) → handoff BA.
+
 ---
 
 ## 4. Team structure
@@ -228,6 +234,7 @@ ai-simple/BA/ui-design-logic **vắng** trong repo → degrade: tier áp cục b
 | Tạo test-data rồi để đó (rác vào production) | Ghi sổ tracker + clear trước production (§4.2 luật 3) |
 | Observer phán cảm tính, không oracle | Diff vs ba-spec/design-spec (§3) |
 | Fix khi code KHỚP spec | Đó là spec sai → handoff BA (§4c) |
+| Fix đảo ngược một dòng Sổ đã chốt, hoặc fix theo lời chủ dự án mà không ghi sổ | Đọc sổ trước (RED nếu ngược); ghi sổ + thứ canh sau (§3b) |
 | §6 không update sau ASK | §4b CAPTURE bắt buộc |
 | Bê pattern lunar sang repo khác | Seed §6 rỗng mỗi repo |
 | Hardcode ref repo cụ thể | Auto-discover / triage.config (§2) |

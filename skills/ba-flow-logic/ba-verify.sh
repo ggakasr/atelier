@@ -8,7 +8,10 @@
 #   - một AC thiếu `Test:` trên header (e2e|integration|unit|manual)
 #   - một AC thiếu dòng `Assert` (điểm đo được)
 #   - AC chứa tên component UI tiếng Anh (button/sidebar/popup/modal…) — anti-UI luật vàng
-# WARN (không chặn): AC chứa từ UI tiếng Việt mơ hồ (màu/tab/góc…); Assert chưa định lượng.
+#   - spec có dấu `spec-format: 2` (template mới, opt-in): thiếu §0 Quyết định cần chủ dự án / Từ vựng chuẩn /
+#     Từ điển đại lượng / Sổ đã chốt, hoặc §0 dài quá 7 dòng (ai-simple 1.26; spec cũ không dấu thì không bị BLOCK)
+# WARN (không chặn): AC chứa từ UI tiếng Việt mơ hồ (màu/tab/góc…); Assert chưa định lượng; >20 comment `re-verified`;
+#   heading Flow trùng ID.
 #
 # DÙNG:
 #   bash ba-verify.sh            # lint mọi ba-spec trong docs/app-map (đọc trên đĩa)
@@ -112,6 +115,26 @@ EOF_MAP
     echo "$FRDEF" | sort | uniq -d | while IFS= read -r did; do echo "  WARN: $did dinh nghia TRUNG trong ba-spec (ID phai duy nhat)"; done
   fi
 
+  # ai-simple 1.26 (G6/G7) — MOI spec, chi WARN (khong chan oan spec cu): tuong re-verified, heading Flow trung ID.
+  NRV=$(grep -ciE 're-verified' "$f" 2>/dev/null); NRV=${NRV:-0}
+  [ "$NRV" -gt 20 ] 2>/dev/null && echo "  WARN: $NRV comment 're-verified' -> spec thanh nhat ky sua loi (G7): ghi TRANG THAI HIEN TAI, lich su de git"
+  DUPF=$(grep -E '^###[ \t]*Flow[ \t]' "$f" | awk '{print $3}' | sort | uniq -d | tr '\n' ' ')
+  [ -n "$DUPF" ] && echo "  WARN: heading Flow trung ID: ${DUPF}-> 1 nghiep vu dinh nghia 2 lan (G7)"
+
+  # Spec FORMAT 2 (opt-in qua dau 'spec-format: 2' trong template moi) -> BLOCK neu thieu muc chong-doan-mo.
+  if grep -q 'spec-format: 2' "$f" 2>/dev/null; then
+    hs() { grep -qiE "^##[^#].*($1)" "$f" 2>/dev/null; }
+    { hs 'quyết định cần|quyet dinh can' || grep -qE '^## 0\.' "$f"; } \
+      || { echo "  BLOCK: spec-format 2 thieu section 'Quyet dinh can chu du an' (G7)"; rc=1; }
+    hs 'từ vựng|tu vung'          || { echo "  BLOCK: spec-format 2 thieu section 'Tu vung chuan' (G6)"; rc=1; }
+    hs 'đại lượng|Đại lượng|dai luong' || { echo "  BLOCK: spec-format 2 thieu section 'Tu dien dai luong' (G4; khong co so -> ghi 'N/A' trong heading)"; rc=1; }
+    hs 'sổ đã chốt|so da chot'    || { echo "  BLOCK: spec-format 2 thieu section 'So da chot' (G7)"; rc=1; }
+    # dem dong bullet/danh so trong §0, bo qua khoi comment <!-- ... -->
+    S0=$(awk '/^##[^#]/{ if (p) exit; if ($0 ~ /^## 0\.|uyết định cần|uyet dinh can/) {p=1; next} }
+              p && /<!--/ {c=1} p && c { if (/-->/) c=0; next } p && /^[ \t]*([-*]|[0-9]+\.)[ \t]/ {n++} END{print n+0}' "$f")
+    [ "$S0" -gt 7 ] 2>/dev/null && { echo "  BLOCK: §0 Quyet dinh can chu du an co $S0 dong (>7) -> chu du an khong duyet noi (G7)"; rc=1; }
+  fi
+
   return $rc
 }
 
@@ -149,6 +172,18 @@ if [ "$MODE" = "--self-test" ]; then
   R=$(lint_one "$T/o.md"); echo "$R" | grep -q 'FR-001 dinh nghia TRUNG' && echo "PASS: FR-ID trung -> WARN" || { echo "FAIL: FR trung LOT"; echo "$R"; RC=1; }
   printf "# x\n${FM}## 10. Acceptance\n${ACB}" > "$T/p.md"
   R=$(lint_one "$T/p.md"); echo "$R" | grep -q 'FR-' && { echo "FAIL: spec khong FR bi WARN FR"; RC=1; } || echo "PASS: spec khong co FR -> im lang"
+  # ai-simple 1.26: spec-format 2 opt-in (BLOCK thieu muc / §0 qua 7 dong) + WARN nhat ky; fixture chong-oan: spec cu khong dau -> khong BLOCK.
+  printf "# x\n${FM}<!-- spec-format: 2 -->\n## 0. Quyết định cần chủ dự án\n<!-- ghi chu\n- dong comment khong dem -->\n- a\n- b\n## 1b. Từ vựng chuẩn\n| a | b | c |\n## 5b. Từ điển đại lượng (N/A — không có số)\n## 10. Acceptance\n${ACB}## 12. Sổ đã chốt\n| d | l | r | c |\n" > "$T/q.md"
+  R=$(lint_one "$T/q.md"); echo "$R" | grep -q BLOCK && { echo "FAIL: spec-format 2 hop le bi BLOCK oan:"; echo "$R"; RC=1; } || echo "PASS: spec-format 2 hop le qua (comment trong §0 khong dem)"
+  printf "# x\n${FM}<!-- spec-format: 2 -->\n## 0. Quyết định cần chủ dự án\n- a\n## 5b. Từ điển đại lượng\n## 10. Acceptance\n${ACB}## 12. Sổ đã chốt\n" > "$T/r.md"
+  R=$(lint_one "$T/r.md"); echo "$R" | grep -q "thieu section 'Tu vung chuan'" && echo "PASS: format 2 thieu Tu vung -> BLOCK" || { echo "FAIL: format 2 thieu Tu vung LOT"; RC=1; }
+  printf "# x\n${FM}<!-- spec-format: 2 -->\n## 0. Quyết định cần chủ dự án\n- 1\n- 2\n- 3\n- 4\n- 5\n- 6\n- 7\n- 8\n## 1b. Từ vựng\n## 5b. Đại lượng\n## 10. Acceptance\n${ACB}## 12. Sổ đã chốt\n" > "$T/s.md"
+  R=$(lint_one "$T/s.md"); echo "$R" | grep -q 'co 8 dong (>7)' && echo "PASS: §0 8 dong -> BLOCK" || { echo "FAIL: §0 dai LOT"; echo "$R"; RC=1; }
+  RV=''; i=0; while [ $i -lt 21 ]; do RV="${RV}<!-- re-verified $i -->\n"; i=$((i+1)); done
+  printf "# x\n${FM}${RV}## 5. Flows\n### Flow NV8 — a\n### Flow NV8 — b\n## 10. Acceptance\n${ACB}" > "$T/t.md"
+  R=$(lint_one "$T/t.md")
+  if echo "$R" | grep -q BLOCK; then echo "FAIL: spec CU (khong dau format 2) bi BLOCK oan:"; echo "$R"; RC=1
+  else { echo "$R" | grep -q "21 comment 're-verified'" && echo "$R" | grep -q 'Flow trung ID: NV8'; } && echo "PASS: spec cu -> chi WARN nhat ky + Flow trung, khong BLOCK" || { echo "FAIL: WARN nhat ky/Flow trung LOT"; echo "$R"; RC=1; }; fi
   printf "# x\n${FM}## 10. Acceptance\n### AC-1 a · Test: e2e\n- Then he thong se assert quyen nguoi dung\n" > "$T/e.md"
   R=$(lint_one "$T/e.md"); echo "$R" | grep -q 'thieu dong Assert' && echo "PASS: khong nham 'assert' trong Then" || { echo "FAIL: nham assert trong Then -> false-pass"; RC=1; }
   printf "# x\n${FM}## 10. Acceptance\n### AC-1 a · Test: e2e\n- Then mo popup va bam nut Duyet\n- **Assert** status==1\n" > "$T/g.md"
@@ -177,7 +212,7 @@ if [ "$MODE" = "--self-test" ]; then
 fi
 
 if [ "$MODE" = "--staged" ]; then
-  FILES=$(git -c core.quotepath=false diff --cached --name-only 2>/dev/null | grep -iE 'ba-spec.*\.md$' || true)
+  FILES=$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR 2>/dev/null | grep -iE 'ba-spec.*\.md$' || true)
   [ -z "$FILES" ] && { echo "ba-verify: khong co ba-spec staged -> skip (exit 0)"; exit 0; }
   FAIL=0; TMP=$(mktemp) || exit 1
   # Wave 2a [ENFORCED]: while-read thay for-word-split — ten file co DAU CACH/tieng Viet khong bi SKIP

@@ -5,25 +5,40 @@ last_verified: {{YYYY-MM-DD}}
 ttl_days: 90
 
 <!-- ai-simple-version: 1.12.0 — template sống trong skills/ui-design-logic (self-contained, Wave 3).
-     Format bị ép bởi design-verify.sh (lint section) — các section dưới là BẮT BUỘC. -->
+     Format bị ép bởi design-verify.sh (lint section) — các section dưới là BẮT BUỘC.
+     spec-format: 2 — design-verify BLOCK nếu thiếu cột Mẫu tham chiếu (Screen map), mục Điều hướng, mục Sổ đã chốt.
+     Ghi TRẠNG THÁI HIỆN TẠI; lịch sử để git. Bối cảnh user QUAN SÁT ĐƯỢC + nguồn, không persona tưởng tượng (§0b G1). -->
 
 ## Thang người dùng
-| Loại user | Muốn thấy gì | Truyền tải | Action tiếp |
-|---|---|---|---|
-| {{Public/Member/Admin}} | {{giá trị nhìn thấy}} | {{cách truyền tải}} | {{action}} |
+| Loại user | Muốn thấy gì | Truyền tải | Action tiếp | Nguồn |
+|---|---|---|---|---|
+| {{Public/Member/Admin}} | {{giá trị nhìn thấy}} | {{cách truyền tải}} | {{action}} | {{[chủ dự án YYYY-MM-DD]}} |
 
 ## Screen map
-| # | Màn | Vào từ | User đến để làm gì | Step tiếp theo | Primary |
-|---|---|---|---|---|---|
-| 1 | {{Màn}} | {{entry}} | {{goal}} | {{next}} | {{1 primary duy nhất}} |
+| # | Màn | Vào từ | User đến để làm gì | Step tiếp theo | Primary | Mẫu tham chiếu (app + chép gì) |
+|---|---|---|---|---|---|---|
+| 1 | {{Màn}} | {{entry}} | {{goal}} | {{next}} | {{1 primary duy nhất}} | {{Facebook: ô soạn bài 1 dòng}} |
 
 ## Ma trận trạng thái
-| Màn hình | Chưa login | Trống | Đang tải | Lỗi | Dữ liệu cực đoan |
+| Màn hình | Chưa login | Trống | Đang tải | Lỗi (qua hàm thông báo chung, không mã thô) | Dữ liệu cực đoan |
 |---|---|---|---|---|---|
 | {{Màn}} | {{redirect?}} | {{empty state}} | {{skeleton}} | {{retry}} | {{tràn/ngắn}} |
+
+## Điều hướng
+| Màn | Back làm gì | Đường về gốc | Hành động phá huỷ → Undo/xác nhận |
+|---|---|---|---|
+| {{Màn}} | {{đóng sheet trước, giữ chữ đang gõ; màn đầu: không có Back}} | {{tab bar}} | {{—}} |
+
+## Không làm (đã cân nhắc, bỏ — để agent sau không tự thêm lại)
+- {{Lọc theo chủ đề trên feed — không ai đòi (G3)}}
 
 ## Platform
 Mobile-first {{375px}} · desktop {{1280px}} — touch target 44/48, contrast 4.5:1 + dark mode, focus ring không bị huỷ.
 
 ## Nghiệm thu
-Screenshot từng màn ở từng trạng thái (QA đối chiếu ma trận) — {{đường dẫn thư mục ảnh}}.
+Screenshot từng màn ở từng trạng thái (QA đối chiếu ma trận + §0b) — {{đường dẫn thư mục ảnh}}.
+
+## Sổ đã chốt (đọc TRƯỚC khi sửa vùng này)
+| Ngày | Lời chủ dự án (nguyên văn, ngắn) | Luật | Canh bởi |
+|---|---|---|---|
+| {{YYYY-MM-DD}} | {{"facebook có lọc đâu?"}} | {{feed không có chip lọc}} | {{test/grep …}} |

@@ -12,7 +12,7 @@
 // One rule per line, written ['skill-name', /regex/i], (skill-gap.sh greps for the quoted name).
 const RULES = [
   ['mkn-xu-ly-task', /\bmkn\b|l[aà]m theo quy tr[iì]nh/i],
-  ['week-usage', /usage tu[aầ]n|week.?usage|token.*tu[aầ]n/i],
+  ['week-usage', /usage tu[aầ]n|week.?usage|usage (this|last) week|token.*tu[aầ]n|ti[eề]n tu[aầ]n/i],
   // whole-system audit+QA: only specific phrases, never bare 'audit' / 'security audit' / 'đánh giá' (those stay with security-logic, review-lenses)
   ['system-audit', /\b(system|full|comprehensive) (audit|qa)\b|audit h[eệ] th[oố]ng|audit to[aà]n di[eệ]n|[dđ][aá]nh gi[aá] to[aà]n di[eệ]n|ki[eể]m th[uử] to[aà]n b[oộ]|h[eệ] th[oố]ng [dđ][aã] t[oố]t ch[uư]a|[dđ][uủ] [dđ][eể] d[uù]ng th[uự]c t[eế]|qa to[aà]n di[eệ]n/i],
   // spec-first lane (sdd-*): only specific phrases, never bare 'spec' / 'yêu cầu' / 'plan' / 'task' (those stay with ba-flow-logic, work-order)
@@ -33,23 +33,24 @@ const RULES = [
   ['pptx', /\b(pptx|powerpoint|slides?|deck)\b/i],
   ['ban-tin-tuan', /b[aả]n tin/i],
   ['quet-zalo-ban-tin', /\bzalo\b/i],
-  ['dataviz', /\b(chart|graph|plot)\b|bi[eể]u [dđ][oồ]/i],
+  ['editorial-workflow', /\b(video|article|social post|campaign|newsletter)\b|b[aà]i vi[eế]t|chi[eế]n d[iị]ch|k[iị]ch b[aả]n video/i],
+  ['dataviz', /\b(chart|graph|plot|dashboard)\b|bi[eể]u [dđ][oồ]/i],
   ['deep-research', /nghi[eê]n c[uứ]u|\b(deep research|research report)\b/i],
-  ['security-logic', /b[aả]o m[aậ]t|l[oỗ] h[oổ]ng|\b(security|secrets?|cve|owasp|injection)\b/i],
+  ['security-logic', /b[aả]o m[aậ]t|l[oỗ] h[oổ]ng|\b(security|secrets?|cve|owasp|injection|auth|authenticat\w*|authoriz\w*)\b/i],
   ['ui-ux-triage', /b[aấ]m kh[oô]ng [dđ][uư][oơợ]c|kh[oô]ng b[aấ]m [dđ][uư][oơợ]c|n[uú]t .*(l[oỗ]i|kh[oô]ng)|kh[oô]ng [aă]n|sai s[oố]|l[eệ]ch|\bnot working\b|doesn.t work|kh[oô]ng ho[aạ]t [dđ][oộ]ng|sai d[uữ] li[eệ]u|screenshot/i],
   ['ui-design-logic', /\b(ui|ux|redesign|dashboard|landing|layout|make it pretty)\b|giao di[eệ]n|m[aà]n h[iì]nh|m[aà]n n[aà]y (x[aấ]u|r[oố]i)|th[eê]m m[aà]n|[dđ][eẹ]p h[oơ]n|nh[iì]n nh[uư] ai|\b(modern css|baseline|container quer(y|ies)|view transitions?|popover|dialog element)\b|web hi[eệ]n [dđ][aạ]i|:has\(|\b(improve|moderni[sz]e|upgrade|audit|refresh|revamp|review|clean up).{0,40}\b(front.?end|css|html|web ?app)\b|(c[aả]i thi[eệ]n|n[aâ]ng c[aấ]p|hi[eệ]n [dđ][aạ]i h[oó]a|l[aà]m m[oớ]i|so[aá]t|ki[eể]m tra|[dđ][aá]nh gi[aá]).{0,40}\b(front.?end|css|html)\b|(front.?end|css|html).{0,30}(c[uũ] qu[aá]|c[uũ]\b|l[oỗ]i th[oờ]i|hi[eệ]n [dđ][aạ]i)|hi[eệ]n [dđ][aạ]i.{0,30}(front.?end|css|html)/i],
   ['diagnosing-bugs', /\b(bug|broken|crash(es|ed)?|exception|stack ?trace|regression|root cause|memory leak|race condition|flaky|slow)\b|nguy[eê]n nh[aâ]n|ch[aậ]m|treo/i],
   ['tdd', /\b(tdd|test.first|red.green|failing test)\b|vi[eế]t test tr[uư][oớ]c/i],
   ['pr', /\bpr\b.*\b(body|description|title|write|draft)\b|\b(write|draft|vi[eế]t|so[aạ]n)\b.*\b(pr|pull request)\b|m[oô] t[aả] pr/i],
-  ['handoff', /\bhandoff\b|b[aà]n giao|new session|session m[oớ]i|continue in a new/i],
+  ['handoff', /\bhand\b.{0,15}\bover\b|\bhand.?over\b|\bhandoff\b|b[aà]n giao|new session|session m[oớ]i|continue in a new/i],
   ['course-correct', /[dđ][oổ]i h[uư][oớ]ng|k[eé]o kh[oô]ng [oổ]n|\b(pivot|course.correct)\b|plan (kh[oô]ng|no longer)/i],
   ['reframe', /t[uừ] ch[oố]i|kh[oô]ng l[aà]m [dđ][uư][oợ]c|b[ií] [dđ][uư][oờ]ng|th[uử] h[uư][oớ]ng kh[aá]c|\breframe\b|\b(can.?t do|cannot do|too hard|too complex|gave up|giving up|you refused|refuses?)\b/i],
   ['elicit', /ph[aả]n bi[eệ]n|soi k[yỹ]|\b(pre-mortem|red team|what could go wrong)\b/i],
-  ['decision-log', /ti[eế]p t[uụ]c task|v[iì] sao quy[eế]t [dđ][iị]nh|why did we decide/i],
-  ['atelier-core', /docs? l[eệ]ch|\b(hallucinat\w*|onboard\w*)\b|b[iị]a t[eê]n|context (qu[aá] )?d[aà]i/i],
+  ['decision-log', /ti[eế]p t[uụ]c task|v[iì] sao quy[eế]t [dđ][iị]nh|why (did we|was .{1,40}) decided?|resume (the |my )?(earlier|previous|last) task|decision.log/i],
+  ['atelier-core', /docs? l[eệ]ch|\bnew repo\b|repo m[oớ]i|\b(hallucinat\w*|onboard\w*)\b|b[iị]a t[eê]n|context (qu[aá] )?d[aà]i/i],
   ['review-lenses', /\b(review|code review)\b|so[aá]t/i],
-  ['ba-flow-logic', /nghi[eệ]p v[uụ]|y[eê]u c[aầ]u|\b(requirements?|user flow)\b|t[ií]nh n[aă]ng m[oớ]i|th[eê]m t[ií]nh n[aă]ng|\bnew feature\b/i],
-  ['work-order', /l[aà]m [dđ]i|\b(go ahead|build it)\b|tri[eể]n khai/i],
+  ['ba-flow-logic', /nghi[eệ]p v[uụ]|y[eê]u c[aầ]u|\b(requirements?|user flow|business (logic|rules?))\b|t[ií]nh n[aă]ng m[oớ]i|th[eê]m t[ií]nh n[aă]ng|\bnew feature\b/i],
+  ['work-order', /l[aà]m [dđ]i|\b(go ahead|build it|implement (it|this|that))\b|tri[eể]n khai/i],
 ];
 
 function route(prompt) { // returns matching skill names in priority order, deduped
@@ -136,6 +137,25 @@ function selfTest() {
   t('reframe this problem', 'reframe');
   t('hôm nay trời đẹp không', '');
   t('đổi tên biến a thành b', '');
+
+  // routing table moved out of CLAUDE.md: every former table row must still route from here
+  t('hand this over to a fresh agent', 'handoff');
+  t('implement it now', 'work-order');
+  t('check the auth flow for secrets', 'security-logic');
+  t('why was the cache layer decided last month', 'decision-log');
+  t('resume the earlier task about billing', 'decision-log');
+  t('I am starting in a new repo, help me onboard', 'atelier-core');
+  t('tạo dashboard biểu đồ doanh thu', 'dataviz');
+  t('plan the video script and social post campaign', 'editorial-workflow');
+  t('viết bài viết cho chiến dịch tháng 12', 'editorial-workflow');
+  t('how much claude usage this week', 'week-usage');
+  t('chi phí tiền tuần này bao nhiêu', 'week-usage');
+  t('summarise this PDF file', 'pdf');
+  t('make a powerpoint deck', 'pptx');
+  t('create a word doc report', 'docx');
+  t('what could go wrong with this plan, pre-mortem', 'elicit');
+  t('pivot, the plan no longer works', 'course-correct');
+  t('document the business rules for refunds', 'ba-flow-logic');
 
   // spec-first lane (sdd-*): positives
   t('write a feature spec for the export button', 'sdd-specify');

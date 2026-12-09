@@ -67,17 +67,19 @@ function wireSettings() {
     if (matcher) group.matcher = matcher;
     list.push(group);
   };
-  // older installs registered the sh version of skill-router: swap that command for the node one in place
+  // older installs registered the sh version of skill-router, foreman-nudge and git-guard: swap that command for the node one in place
   const migrate = (event, oldKey, command) => {
     for (const g of s.hooks[event] || []) for (const h of g.hooks || []) if ((h.command || '').includes(oldKey)) h.command = command;
   };
   migrate('UserPromptSubmit', 'skill-router.sh', 'node ~/.claude/hooks/skill-router.js');
   add('UserPromptSubmit', null, 'node ~/.claude/hooks/skill-router.js');
   add('SessionStart', null, 'sh ~/.claude/hooks/skill-gap.sh');
-  add('PostToolUse', null, 'sh ~/.claude/hooks/foreman-nudge.sh');
+  migrate('PostToolUse', 'foreman-nudge.sh', 'node ~/.claude/hooks/foreman-nudge.js');
+  add('PostToolUse', null, 'node ~/.claude/hooks/foreman-nudge.js');
   // older installs matched Bash only: widen that git-guard entry in place so PowerShell calls are guarded too
   for (const g of s.hooks.PreToolUse || []) if (g.matcher === 'Bash' && (g.hooks || []).some(h => (h.command || '').includes('git-guard.sh'))) g.matcher = 'Bash|PowerShell';
-  add('PreToolUse', 'Bash|PowerShell', 'sh ~/.claude/hooks/git-guard.sh');
+  migrate('PreToolUse', 'git-guard.sh', 'node ~/.claude/hooks/git-guard.js');
+  add('PreToolUse', 'Bash|PowerShell', 'node ~/.claude/hooks/git-guard.js');
   add('Stop', null, 'sh ~/.claude/hooks/giveup-guard.sh');
   backup(target);
   fs.writeFileSync(target, JSON.stringify(s, null, 2) + '\n');

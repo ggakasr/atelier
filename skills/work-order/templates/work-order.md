@@ -48,7 +48,7 @@ Interpretation: <one line>
 
 ## Tasks
 
-<!-- Each task cites the ids it serves: FR-/SC- (ba-spec), AC-, C-. Optional [P] = parallel-safe (different files, no dependency on an unfinished task). Convergence tasks are appended at the end only, never renumber. -->
+<!-- Each task cites the ids it serves: FR-/SC- (ba-spec), AC-, C-. Optional [P] = parallel-safe (different files, no dependency on an unfinished task). Tasks appended later (sdd-converge) go at the end only, never renumber. Record decisions, not pasted code. -->
 
 1. `<path>` — <concrete action> (serves: C-1, FR-001)
 2. [P] `<path>` — <concrete action> (serves: C-2, AC-1, SC-001)

@@ -21,4 +21,4 @@ Inputs: the diff, plus a work order, ba-spec or design-spec path. Also read the 
 
 Output: Markdown list or `[]`. Fields: `location`, `problem`, `fix`, `consequence`, `ac` (the
 criterion ID, or `rule:<name>`, or `scope-creep`), plus `gap` (`missing | partial | contradicts | unrequested`) when it applies.
-A result with no gaps is `[]` ("converged"). The foreman may turn gaps into appended tasks (see `work-order` "Convergence").
+A result with no gaps is `[]` ("converged"). The foreman may turn gaps into appended tasks (see `sdd-converge`).

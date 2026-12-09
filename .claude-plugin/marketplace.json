@@ -1,0 +1,14 @@
+{
+  "name": "atelier-marketplace",
+  "description": "Marketplace for the atelier Claude Code workshop",
+  "owner": {
+    "name": "Ha"
+  },
+  "plugins": [
+    {
+      "name": "atelier",
+      "source": "./",
+      "description": "Lean personal Claude Code workshop: workflow skills, apprentice agents (router, explorer, builder, reviewer, architect) and guard hooks"
+    }
+  ]
+}

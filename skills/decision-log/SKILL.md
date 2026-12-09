@@ -1,6 +1,6 @@
 ---
 name: decision-log
-description: "Keep a per-task append-only decision log (decisions, assumptions, questions, changes, overrides) plus an addendum, resume work from it, and promote lasting decisions to an ADR. Use when starting non-trivial work (full-route work order, BA run, design-spec, course correction), when the user makes or reverses a decision, resumes an earlier task (tiếp tục task hôm trước), or asks why something was decided."
+description: "Keep a per-task append-only decision log (decisions, assumptions, questions, changes, overrides) plus an addendum, resume work from it, and promote lasting decisions to an ADR. Use when starting non-trivial work (full-route work order, BA run, design-spec, course correction), when the user makes or reverses a decision, resumes an earlier task (tiếp tục task hôm trước), or asks why something was decided. Also builds the weekly work report (báo cáo tuần, weekly report, what got done this week) from git and the log; not token cost (week-usage) and not the newsletter (ban-tin-tuan)."
 ---
 
 # Decision Log
@@ -62,5 +62,14 @@ disagrees with the log, the log wins: fix the artifact.
   (atelier-core methodology 07), not in a task log.
 - A decision that changes a ba-spec or design-spec gets handed off to that skill. The log
   records the handoff.
+
+## 6. Weekly report
+
+- Closing work: append `event | task closed: <name> | <result, how verified>`. Don't rely on
+  a work order's `status:`.
+- `bash skills/decision-log/weekly-report.sh --since <YYYY-MM-DD> [repo...]` is read-only and
+  prints Markdown: Đã xong / Việc khác đã làm / Quyết định, thay đổi / Đang vướng / Tuần tới.
+  It reads git log, dated log lines, and newly ticked `- [x] T...` lines in `specs/*/tasks.md`.
+  Uncommitted work won't show up.
 
 Inspired by BMAD-METHOD's per-run memory log and addendum; rewritten for atelier.

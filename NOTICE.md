@@ -11,7 +11,16 @@ license notices and credits.
   `finding-parser.awk`); the Vietnamese core text in `atelier-core` (taken from
   `ai-simple-product-dev`); `methodology/` 01-08, 11, 12, 14 and 15; the `router` agent body (from
   `context-router`); the project-template `CLAUDE.md` (from `CLAUDE.tiny.md.template`) and
-  `ADR-template.md`; and `hooks/git-guard.sh` (from `pretooluse-git-guard.sh`).
+  `ADR-template.md`; and `hooks/git-guard.js` (a node port of `pretooluse-git-guard.sh`; `hooks/git-guard.sh` is now only a 2-line shim that runs it).
+- Upstream baseline update (2026-12-09): upstream is now github.com/Long-Forfun/ai-simple-framework-for-coding,
+  reviewed up to `92c69cd` (v1.34.0, 2026-12-06). For the four skills above, atelier ported (rewritten in
+  its own words, compactly) the v1.26.0 BA and UI/UX v2 rules from commit `c6f89da` (source-labelled facts,
+  the "do not fill gaps yourself" rules, quantity dictionary, "decided" ledger, spec format 2 with its
+  opt-in gate checks) and the portability fixes `88b29e8` (`triage-verify.sh`, no here-string) and `a949fc7`
+  (`--staged` skips deleted specs), plus the v1.24.0 hidden-character and read-in-content rule for
+  `security-logic`. Not ported: v1.25 (CLI `update` merge), v1.27 onward (role agents, team log, company
+  layer, `ui-fingerprint`), and the later UI references `09-lam-cho-dep`, `10-bo-component` and
+  `11-soat-thiet-ke` (atelier's own `09`/`10` are different files).
 - Atelier changes: merged skill descriptions (including trigger and handoff wording from the
   user's earlier local copies), English "Atelier notes" blocks, slimming, and removal of
   CLI-dependent parts. Removed: evals, Codex agent files, `research/`, the Node CLI, CI, and

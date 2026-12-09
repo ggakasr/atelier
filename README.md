@@ -113,11 +113,12 @@ atelier/
 ├── README.md · NOTICE.md · LICENSE · .gitignore · .gitattributes
 ├── install.ps1 · install.sh        install into ~/.claude (hash manifest, timestamped backups)
 ├── uninstall.ps1 · uninstall.sh    remove what the installer recorded, keep files you edited
-├── global/CLAUDE.md                atelier block (workflow + skill-routing table), merged into CLAUDE.md
+├── .claude-plugin/                 plugin.json + marketplace.json (optional plugin install, see below)
+├── global/CLAUDE.md                atelier block (workflow, foreman rule, skill upkeep), merged into CLAUDE.md
 ├── skills/<name>/SKILL.md          27 skills (+ references/, templates/, opt-in *-verify.sh)
 ├── personal/mkn-xu-ly-task/        project-specific skill, installed unless --no-personal
 ├── agents/*.md                     router, explorer, builder, reviewer, architect
-├── hooks/                          skill-router, skill-gap, foreman-nudge, git-guard, giveup-guard + wire.js
+├── hooks/                          skill-router, foreman-nudge, git-guard (node), skill-gap, giveup-guard (sh) + wire.js + hooks.json (plugin)
 └── project-template/               drop into a new repo: CLAUDE.md (tiny) + docs/
     └── docs/ app-map/ · work-orders/ · decision-log/ · decisions/
 ```
@@ -171,14 +172,44 @@ manifest, keeps your edited ones, and deletes empty folders. It leaves the `CLAU
 To start a project, copy `project-template/` into the repo root, fill the `{{...}}` blanks in
 `CLAUDE.md`, and delete the doc folders you don't need.
 
+### Install as a Claude Code plugin (optional)
+
+The repo is also a Claude Code plugin (`.claude-plugin/plugin.json`, marketplace in
+`.claude-plugin/marketplace.json`, hooks in `hooks/hooks.json`; layout per
+code.claude.com/docs/en/plugins-reference). It adds the skills and agents, and registers the
+hooks through `${CLAUDE_PLUGIN_ROOT}`, without touching `~/.claude` files:
+
+```
+/plugin install atelier --marketplace ggakasr/atelier
+```
+
+or, from a local clone: `claude plugin marketplace add <path to this repo>` then
+`claude plugin install atelier@atelier-marketplace`. Remove it with `claude plugin uninstall atelier`
+(no leftover hooks or files in `~/.claude`). Run `claude plugin validate .` after editing the manifests.
+
+Use the plugin when you want a clean add/remove and plugin-managed updates. Use `install.sh` /
+`install.ps1` when you want the `CLAUDE.md` / Codex `AGENTS.md` block, the `personal/` skill, or
+hooks wired into `settings.json`. What the plugin does not do:
+
+- It does not load `global/CLAUDE.md` (a plugin cannot add a `CLAUDE.md` to context), so the foreman rule, risk tiers and skill upkeep text are absent. Merge that block yourself, or keep using the installer for it.
+- It has no `personal/` skill and no `skill-gap` hook (that hook reads `~/.claude/skills`).
+- Plugin components are namespaced: `/atelier:work-order`, agent `atelier:builder`. The skill and agent text says `builder`, `reviewer` and so on; use the namespaced agent name when you spawn one.
+- Keep `version` in `plugin.json` equal to `VERSION`; installed plugin copies update only when it changes.
+
+**Do not use both on the same `~/.claude`.** A live installer copy plus the plugin loads every
+skill twice (`work-order` and `atelier:work-order`), doubles the descriptions in context, and
+fires every hook twice. To switch, first run `uninstall.sh` / `uninstall.ps1` (without
+`--remove-block`, so the `CLAUDE.md` block stays, since the plugin cannot supply it), delete the
+atelier hook entries from `settings.json`, then install the plugin.
+
 ## Hooks and extras
 
 - `hooks/skill-router.js`: a UserPromptSubmit hook that spots what a request is about and tells the
-  model which skill to invoke (e.g. "UI/UX needs improvement" -> `ui-design-logic`). The routing
-  table in `global/CLAUDE.md` does the same from the model's side.
-- `hooks/skill-gap.sh`, `hooks/foreman-nudge.sh`, `hooks/giveup-guard.sh`: a SessionStart gap check, a PostToolUse delegation reminder and a Stop guard against evidence-free give-ups. See `hooks/README.md`.
-- `hooks/git-guard.sh`: a PreToolUse hook that blocks `git reset`, `git stash`, `git restore`
-  and `git checkout -- <path>`, so your uncommitted work is safe. See `hooks/README.md`.
+  model which skill to invoke (e.g. "UI/UX needs improvement" -> `ui-design-logic`). Skill
+  descriptions do the same from the model's side (there is no routing table in `global/CLAUDE.md` any more).
+- `hooks/foreman-nudge.js`, `hooks/giveup-guard.sh`, `hooks/skill-gap.sh`: a PostToolUse delegation reminder, a Stop guard against evidence-free give-ups and a SessionStart gap check (skills with no router keyword). `foreman-nudge.sh` is a 2-line shim for older settings. See `hooks/README.md`.
+- `hooks/git-guard.js`: a PreToolUse hook (Bash and PowerShell) that blocks `git reset`, `git stash`, `git restore`
+  and `git checkout -- <path>`, so your uncommitted work is safe. `git-guard.sh` is a 2-line shim. See `hooks/README.md`.
 - `*-verify.sh` inside four of the skills: read-only POSIX linters for spec docs, which you
   can wire into a project's pre-commit hook. On Windows they run under Git Bash.
 

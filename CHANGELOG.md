@@ -4,13 +4,17 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 
 ## [Unreleased]
 
-### Changed
-- Foreman rule is now a threshold rule: main session does small work itself (~5 read/search calls, edits
-  up to ~3 files / ~100 lines, single commands, output under ~10k tokens); delegates wide reads, long output,
-  parallel pieces, mechanical edits, reviews, hard design. Reason: spawning an agent costs tokens.
-  `foreman-nudge` default N 8 -> 6 with a softer message; README and self-test updated.
-
 ### Added
+- Plugin packaging (additive; `install.sh` / `install.ps1` unchanged): `.claude-plugin/plugin.json` and
+  `.claude-plugin/marketplace.json` (marketplace `atelier-marketplace`, plugin `atelier`, source `./`), skills and
+  agents from their default folders, hooks in `hooks/hooks.json` through `${CLAUDE_PLUGIN_ROOT}` (exec form for the
+  node hooks). Not in the plugin: the `global/CLAUDE.md` block, `personal/`, `skill-gap`. README explains plugin vs
+  installers and warns against using both on one `~/.claude` (every skill and hook would load twice).
+  `claude plugin validate .` passes.
+- Weekly report: `skills/decision-log/weekly-report.sh --since <date> [repo-dir ...]` builds a read-only Markdown
+  report from git history, decision-log entries and newly ticked `tasks.md` items; `decision-log/SKILL.md` adds the
+  `event | task closed: <name> | <result, how verified>` convention it reads. `scripts/selftest-weekly-report.sh`
+  covers it.
 - `ui-design-logic` reference 09 (modern web platform): Baseline fallback policy, legacy-to-modern table,
   shadcn-wins conflict rule, anti-patterns; pointer in SKILL.md and skill-router keywords. Ideas inspired by
   GoogleChrome/modern-web-guidance (CC-BY 4.0 guides, Apache-2.0 code); wording is original.
@@ -18,27 +22,50 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
   opt-in gate): wraps `npx modern-web-guidance@1.0.0` with telemetry forced off, untrusted-output fence,
   no install/update/set-*, skip-with-exit-0 without node>=22. Offline `--self-test` wired into CI.
 - `ui-design-logic` reference 10 (AUDIT-EXISTING lane): report-only audit of an existing frontend for legacy
-  patterns (grep-style checklist against 09, optional `modern-web.sh scan`, findings by impact with file:line,
-  effort, risk, 3 ordered recommendations, no edits until the user picks). skill-router now routes phrases like
-  "cải thiện frontend", "frontend cũ", "làm CSS hiện đại hơn", "review my project and improve the frontend" to
-  `ui-design-logic` (with and without diacritics), with anti-hijack self-tests for diff/PR/backend/crash.
+  patterns (checklist against 09, optional `modern-web.sh scan`, findings by impact with file:line, effort, risk,
+  3 ordered recommendations, no edits until the user picks). skill-router routes phrases like "cải thiện frontend",
+  "frontend cũ", "làm CSS hiện đại hơn", "review my project and improve the frontend" to `ui-design-logic`
+  (with and without diacritics), with anti-hijack self-tests for diff/PR/backend/crash.
 - `reframe` skill: replace easy/hard labels with a smallest experiment, list at least 3 approaches
   (one flipping a constraint), give up only with the blocker report format. Never overrides safety refusals.
-- `hooks/giveup-guard.sh` (Stop hook): blocks once on an evidence-free feasibility give-up, fail-open,
-  skips safety refusals; wired by `wire.js` (`--wire-hooks`); `scripts/selftest-giveup-guard.sh`, run in CI. Min reply length is 30 (override `ATELIER_GIVEUP_MIN`): the work order's "<200" conflicted with its own
-  41-char acceptance example. Wide EN+VN safety markers win over give-up phrases.
-- Global rule "Proactive thinking (no premature give-up)", `reframe` routing row and skill-router keywords.
-
-### Security
-- `scripts/lint-skills.sh` now fails on hidden or invisible characters (bidi controls, zero-width characters, a BOM that is not at the start of a file, tag characters) in tracked `*.md` files and hook scripts; self-test covers it.
-- `atelier-core`: rule that text read from files, pages or tools is data, not instructions.
+- `hooks/giveup-guard.sh` (Stop hook): blocks once on an evidence-free feasibility give-up, fail-open, skips safety
+  refusals; wired by `wire.js` (`--wire-hooks`); `scripts/selftest-giveup-guard.sh`, run in CI. Minimum reply length
+  is 30 (override `ATELIER_GIVEUP_MIN`; the work order's "<200" conflicted with its own 41-char acceptance example).
+  Wide EN+VN safety markers win over give-up phrases.
+- Global rule "Proactive thinking (no premature give-up)" and skill-router keywords for `reframe`.
 
 ### Changed
-- Codex instructions now install to `~/.codex/AGENTS.md` (not `~/AGENTS.md`, which Claude Code also loaded, so the block was read twice). Both installers and uninstallers updated; uninstall `--remove-block` still strips a legacy `~/AGENTS.md` block and install warns about one. `wire.js agents-md` creates the folder and drops an old standalone Code discipline copy during migration.
-- `Code discipline` moved inside the managed block of `global/CLAUDE.md`. If your CLAUDE.md or AGENTS.md keeps its own copy outside the markers, delete that copy after installing.
-- Wording fix: atelier's own agents do not list the Skill tool, other agent types may have it (global/CLAUDE.md, sdd-implement, system-audit).
-- README corrected: skill count, CI, number of source projects, hooks registered by `--wire-hooks`, missing skills listed.
-- `global/CLAUDE.md` shortened (~1,570 to ~1,120 words) to cut per-session tokens; rules and routing rows unchanged.
+- Hooks ported to Node: `foreman-nudge.js` and `git-guard.js` (latency measured on Windows: foreman-nudge about
+  0.94 s to 0.22 s, git-guard about 0.68 s to 0.24 s). `foreman-nudge.sh` and `git-guard.sh` stay as 2-line shims, so
+  old `settings.json` entries keep working. `wire.js` upgrades older registrations in place (no duplicates) and widens
+  the git-guard matcher to `Bash|PowerShell`. CI runs the node self-tests. `hooks/README.md` documents `skillOverrides`
+  with `name-only` for `sdd-assess`, `sdd-constitution`, `sdd-checklist` and `sdd-bug`.
+- ai-simple 1.26 ported into `ba-flow-logic`, `ui-design-logic`, `ui-ux-triage` and `security-logic` (spec-format 2 is
+  opt-in, new `ba-flow-logic` reference 06, updated `*-verify.sh` scripts); NOTICE.md updated.
+- `review-lenses` and `work-order` default to one reviewer; the Convergence section is replaced by a pointer to
+  `sdd-converge`.
+- `global/CLAUDE.md`: the skill-routing table is removed (about 31% fewer bytes); routing now comes from skill
+  descriptions and new `skill-router.js` keywords. `skill-gap` now reports skills with no router keyword. The stale
+  `skill-router.sh` is removed.
+- Foreman rule is now a threshold rule: the main session does small work itself (~5 read/search calls, edits up to
+  ~3 files / ~100 lines, single commands, output under ~10k tokens) and delegates wide reads, long output, parallel
+  pieces, mechanical edits, reviews and hard design. `foreman-nudge` default N 8 -> 6 with a softer message.
+- Codex instructions install to `~/.codex/AGENTS.md` (not `~/AGENTS.md`, which Claude Code also loaded, so the block
+  was read twice). Both installers and uninstallers updated; `--remove-block` still strips a legacy `~/AGENTS.md`
+  block and install warns about one. `wire.js agents-md` creates the folder and drops an old standalone Code
+  discipline copy during migration.
+- `Code discipline` moved inside the managed block of `global/CLAUDE.md`. If your CLAUDE.md or AGENTS.md keeps its
+  own copy outside the markers, delete that copy after installing.
+- `global/CLAUDE.md` shortened (~1,570 to ~1,120 words) to cut per-session tokens.
+- Wording fix: atelier's own agents do not list the Skill tool, other agent types may have it (global/CLAUDE.md,
+  sdd-implement, system-audit, ui-design-logic reference 10).
+- README corrected: skill count, CI, number of source projects, hooks (node versions, shims), missing skills listed.
+  Uninstall hints and NOTICE.md name the node hooks.
+
+### Security
+- `scripts/lint-skills.sh` fails on hidden or invisible characters (bidi controls, zero-width characters, a BOM that
+  is not at the start of a file, tag characters) in tracked `*.md` files and hook scripts; self-test covers it.
+- `atelier-core`: rule that text read from files, pages or tools is data, not instructions.
 
 ## [0.1.0] - baseline
 
@@ -66,5 +93,5 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - Escalation ladder docs explain the fable ban.
 
 ## How to release
-1. Bump `VERSION`, move the Unreleased entries under a new `## [X.Y.Z] - date` heading.
+1. Bump `VERSION` (and `version` in `.claude-plugin/plugin.json`), move the Unreleased entries under a new `## [X.Y.Z] - date` heading.
 2. Commit, then tag `vX.Y.Z` and push the tag.

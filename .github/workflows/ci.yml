@@ -29,8 +29,9 @@ jobs:
         shell: bash
         run: |
           node hooks/skill-router.js --self-test
-          for s in hooks/foreman-nudge.sh hooks/git-guard.sh \
-                   skills/ba-flow-logic/ba-verify.sh \
+          node hooks/foreman-nudge.js --self-test
+          node hooks/git-guard.js --self-test
+          for s in skills/ba-flow-logic/ba-verify.sh \
                    skills/ui-design-logic/design-verify.sh \
                    skills/ui-design-logic/modern-web.sh \
                    skills/security-logic/security-verify.sh \

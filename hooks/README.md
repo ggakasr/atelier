@@ -3,6 +3,7 @@
 The installer copies these into `~/.claude/hooks/`. They only run once registered: pass
 `--wire-hooks` (`-WireHooks` on Windows) to the installer, which merges them into
 `~/.claude/settings.json` (backup made, safe to repeat). Or wire them yourself as shown below.
+`hooks.json` in this folder is for the plugin install only (it registers skill-router, git-guard, foreman-nudge and giveup-guard through `${CLAUDE_PLUGIN_ROOT}`; see the README); the installers do not copy it.
 
 ## skill-router.js (UserPromptSubmit)
 
@@ -11,14 +12,14 @@ model's context naming the skills that fit, so e.g. "the UI/UX needs improvement
 `ui-design-logic`. It only suggests, never blocks. It is a node script (needs only node, starts in a fraction of a second). Test:
 `node hooks/skill-router.js --self-test`. To add a keyword or skill, edit the `RULES` list in the
 script (one `['skill', /regex/i],` per line, most specific first; the hint is capped at 3 skills).
-Re-running the installer with `--wire-hooks` swaps an older `skill-router.sh` registration for this one, and widens an older `Bash`-only git-guard matcher to `Bash|PowerShell`.
+Re-running the installer with `--wire-hooks` swaps an older `skill-router.sh` registration for this one, swaps older `sh` registrations of foreman-nudge and git-guard for the node ones, and widens an older `Bash`-only git-guard matcher to `Bash|PowerShell` (in place, no duplicate entries).
 
-## foreman-nudge.sh (PostToolUse)
+## foreman-nudge.js (PostToolUse)
 
 Counts the main session's own tool calls (subagent calls, recognised by `agent_id`, are ignored).
 After 6 in a row (the rule allows ~5 small calls) with no subagent call it adds a `[foreman]` reminder: delegate the next chunk.
 A subagent call resets the count. Change the threshold with `ATELIER_FOREMAN_N`. It runs after
-every tool call, so it adds a small delay per call. Test: `sh hooks/foreman-nudge.sh --self-test`.
+every tool call, so it adds a small delay per call (node: about 0.2 s on Windows; the old sh version took about 0.9 s). It is a node script; `foreman-nudge.sh` is only a 2-line shim that runs it, so a settings.json that still says `sh ~/.claude/hooks/foreman-nudge.sh` keeps working. Test: `node hooks/foreman-nudge.js --self-test`.
 
 ## giveup-guard.sh (Stop)
 
@@ -35,23 +36,24 @@ Test: `bash scripts/selftest-giveup-guard.sh`.
 
 ## skill-gap.sh (SessionStart)
 
-Lists skills installed in `~/.claude/skills` that have no row in the `CLAUDE.md` routing table and
-no keyword in `skill-router.js`, so a skill you just added gets wired in. Silent when nothing is
-missing. The model offers once to add the row and keywords in the repo, then you reinstall.
+Lists skills installed in `~/.claude/skills` that have no keyword in `skill-router.js` (the `CLAUDE.md`
+routing table no longer exists), so a skill you just added gets wired in. Silent when nothing is
+missing. The model offers once to add the keywords in the repo, then you reinstall. It reads
+`~/.claude/skills`, so it is not part of the plugin install (plugin skills live elsewhere).
 
-## git-guard.sh (PreToolUse, Bash and PowerShell)
+## git-guard.js (PreToolUse, Bash and PowerShell)
 
 This hook blocks the commands that destroy uncommitted user work: `git reset`, `git stash`,
 `git restore`, and `git checkout -- <path>`. It still allows `git checkout -b`,
 `git log --grep reset`, and similar commands. The source is ai-simple
-(`templates/pretooluse-git-guard.sh`). The hook matches command strings, so it stops
+(`templates/pretooluse-git-guard.sh`), ported to node for speed (about 0.2 s per call on Windows instead of about 0.6 s). The hook matches command strings, so it stops
 accidents. It will not stop a deliberate workaround such as an alias or a wrapper script.
+`git-guard.sh` is only a 2-line shim that runs the node script, so an old `sh ~/.claude/hooks/git-guard.sh` registration stays protected until you re-run the installer with `--wire-hooks`.
 
-Requirements: a POSIX `sh`. On Windows, Claude Code runs hook commands through Git Bash, which
-provides it.
+Requirements: node (already required by the installer).
 
-1. Copy the file to `~/.claude/hooks/git-guard.sh` (all projects) or to
-   `<repo>/.claude/git-guard.sh` (one project).
+1. Copy the file to `~/.claude/hooks/git-guard.js` (all projects) or to
+   `<repo>/.claude/git-guard.js` (one project).
 2. Add this to `~/.claude/settings.json` or `<repo>/.claude/settings.json`:
 
 ```json
@@ -59,16 +61,34 @@ provides it.
   "hooks": {
     "PreToolUse": [
       { "matcher": "Bash|PowerShell",
-        "hooks": [ { "type": "command", "command": "sh ~/.claude/hooks/git-guard.sh" } ] }
+        "hooks": [ { "type": "command", "command": "node ~/.claude/hooks/git-guard.js" } ] }
     ]
   }
 }
 ```
 
-3. Optional self-test: `sh ~/.claude/hooks/git-guard.sh --self-test`.
+3. Optional self-test: `node ~/.claude/hooks/git-guard.js --self-test`.
 
 Exit code 2 denies the call and shows the reason to the agent. Input it cannot parse is allowed
-through (fail-open).
+through (fail-open). Compared with the old sh version it also catches a git call on a later line of a multi-line command, `git reset;` with a trailing semicolon and a tab between `git` and the subcommand (it never allows anything the old one denied).
+
+## Quieter skill list (skillOverrides, user setting)
+
+Every model-invocable skill puts its name and description into the context on every turn. The
+`skillOverrides` setting (any settings file; documented at code.claude.com/docs/en/skills, section
+"Override skill visibility from settings", and code.claude.com/docs/en/settings-reference) maps a skill
+name to `"on"` (default), `"name-only"` (Claude sees the name, no description; `/name` still works),
+`"user-invocable-only"` (hidden from Claude, you can type `/name`) or `"off"` (hidden everywhere).
+It does not affect plugin skills. Rarely used skills can be collapsed without editing their SKILL.md:
+
+```json
+{ "skillOverrides": { "sdd-assess": "name-only", "sdd-constitution": "name-only",
+                     "sdd-checklist": "name-only", "sdd-bug": "name-only" } }
+```
+
+Routing still works for them (the CLAUDE.md table row and the skill-router keyword stay). To undo:
+delete the keys, or set a value to `"on"`, in `~/.claude/settings.json`; or press Space on the skill
+in the `/skills` menu. `/skill-doctor` (Claude Code v2.1.252+) shows each skill's cost and use.
 
 ## Skill linters (pre-commit, per project)
 

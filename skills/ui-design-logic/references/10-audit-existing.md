@@ -42,7 +42,7 @@ Lane này CHỈ ra BÁO CÁO. KHÔNG sửa file nào cho tới khi user chọn m
 
 ## 3. Brief cho builder (foreman dán vào)
 
-Builder KHÔNG có Skill tool. Foreman phải dán đường dẫn và bảo builder đọc:
+Agent `builder` của atelier không liệt kê Skill tool (loại agent khác có thể có). Foreman phải dán đường dẫn và bảo builder đọc:
 
 - `skills/ui-design-logic/references/09-modern-web.md`
 - `skills/ui-design-logic/references/10-audit-existing.md`

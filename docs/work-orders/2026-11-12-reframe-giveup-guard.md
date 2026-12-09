@@ -1,6 +1,6 @@
 # Work order: reframe skill + give-up guard hook + CLAUDE.md rule
 
-status: ready | route: full | review: quick | risk: GREEN (new files + small edits to docs/wiring in this repo; nothing installed to ~/.claude)
+status: done (shipped in 4ec58f5) | route: full | review: quick | risk: GREEN (new files + small edits to docs/wiring in this repo; nothing installed to ~/.claude)
 
 ## Intent (frozen)
 User: "tôi muốn Claude có tư duy chủ động, không gán nhãn dễ/khó rồi từ chối; ghi thành luật; làm đầy đủ (rule + skill + hook)".

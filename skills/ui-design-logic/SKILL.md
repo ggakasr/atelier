@@ -38,6 +38,20 @@ BA (nhu cầu→ba-spec) → [ui-design-logic] (→design-spec) → build → ui
 - **Skill này = pha THIẾT KẾ.** Nhận ba-spec (WHAT), quyết HOW-nhìn → design-spec; không đụng WHAT (→BA), không sửa defect app chạy (→triage).
 - **Handoff sang security-logic**: màn LỘ DATA (hiển thị data nhạy cảm sai đối tượng trong user-ladder) hoặc design chạm UI auth/payment → chuyển `security-logic` review (NT14) trước khi chốt design-spec; nhận lại finding dạng ràng buộc hiển thị.
 
+## 0b. Tám lỗi gốc của UI — kiểm TRƯỚC khi vẽ [INV] (ai-simple v1.26 G1/G3/G4/G5/G10–G13)
+
+Phần lớn công sửa UI thật không đến từ màu hay token mà từ 8 thói quen này; kiểm chúng trước các luật bên dưới.
+
+- **G1 Không persona tưởng tượng**: cỡ chữ/nút/mật độ theo mặc định nền tảng (M3/HIG). CẤM luật "chữ to cho người lớn tuổi, tay ướt" nếu không có `[chủ dự án]` chốt; muốn hỗ trợ thì làm tuỳ chọn trong Cài đặt.
+- **G3 Mỗi phần tử truy được nguồn**: nút, tab, chip lọc, số đếm, badge, dòng chữ, hộp hỏi đều chỉ ra được 1 AC, 1 câu chủ dự án hoặc 1 nhu cầu điều hướng bắt buộc; không thì không vẽ. Mặc định: tab/chip không kèm số đếm, feed không bộ lọc, không dòng giải thích.
+- **G4 Tự làm thay vì bắt user làm**: suy được thì tự suy (cho sửa); tải được thì tự tải; đảo ngược được thì làm luôn kèm Undo, không hộp xác nhận. Chỉ hỏi khi không đảo ngược được.
+- **G5 Chép MẪU QUEN, không chế tương tác**: mỗi màn trong Screen map khai **Mẫu tham chiếu** (app user mở hằng ngày + chép gì); lệch mẫu phải có lý do. Trước khi tạo màn/component mới, `grep` route và component để tái dùng.
+- **G10 Chỉ đổi ĐÚNG thứ được yêu cầu**: "sắp xếp lại" thì không đổi viền, mật độ, menu. Mockup tham khảo: tách ý chính (user nói thành lời) khỏi minh hoạ, chỉ làm ý chính. Đổi lớn: lát mỏng + screenshot trước.
+- **G11 Không lộ ruột hệ thống**: không id, uuid, enum, mã lỗi, tên bảng, `[object Object]`, `undefined`, `NaN`. Enum qua 1 bảng nhãn, lỗi qua 1 hàm thông báo chung; sửa ở hàm chung, không vá từng màn.
+- **G12 Mỗi con số/màu/khuyến nghị khai "đọc xong user LÀM gì"**: không có dữ liệu chống lưng thì không hiện; không % hay điểm giả chính xác; xếp hạng/đỏ chỉ khi có ngưỡng chủ dự án chốt, mặc định màu trung tính.
+- **G13 Đường về bắt buộc**: design-spec có bảng **Điều hướng** (Back làm gì + đường về gốc). Back đóng lớp trên cùng trước và giữ chữ đang gõ; màn đầu không có Back; hành động phá huỷ có Undo hoặc xác nhận.
+- **Sổ đã chốt**: mỗi lần chủ dự án sửa UI ("bỏ X", "đừng Y") ghi 1 dòng vào `## Sổ đã chốt` của design-spec (ngày, lời nguyên văn, luật, thứ canh); đọc sổ trước khi đụng vùng đó. Spec ghi TRẠNG THÁI HIỆN TẠI, lịch sử để git, không tường `re-verified`.
+
 ## Khi nào kích hoạt
 
 - User yêu cầu build/design bất kỳ UI nào (web, app, dashboard, landing, form, report)
@@ -51,13 +65,13 @@ BA (nhu cầu→ba-spec) → [ui-design-logic] (→design-spec) → build → ui
 ## Pipeline 7 bước — BẮT BUỘC theo thứ tự, không nhảy cóc
 
 ```
-0. Brief        → ĐỌC ba-spec nếu app-map có (do ba-flow-logic sinh): user-ladder seed từ §User registry, flow/screen từ §Flows, AC làm ràng buộc hành vi → KHÔNG hỏi lại user/job. KHÔNG có ba-spec → tự thu brief: ai dùng, làm gì, platform, logo/brand
+0. Sự thật      → ĐỌC: Sổ đã chốt (design-spec + ba-spec), lời chủ dự án (chat/memory/thân commit vùng này), màn + component ĐANG CÓ (tái dùng trước, G5), ba-spec nếu app-map có (do ba-flow-logic sinh): user-ladder seed từ §User registry, flow/screen từ §Flows, AC làm ràng buộc hành vi, Từ vựng + Từ điển đại lượng → KHÔNG hỏi lại user/job. KHÔNG có ba-spec → tự thu brief: ai dùng, làm gì, platform, logo/brand; mọi khẳng định về user gắn nguồn, `[GIẢ ĐỊNH]` không thành luật (G1)
 1. IA + hành vi → THANG USER (loại × 3 câu — TIẾP NỐI từ ba-spec nếu có, không dựng lại) → object model, flow map, screen map + BUDGET, entry/step-tiếp/trạng thái/action→expectation → viết DESIGN-SPEC.md
 2. Layout       → grid, density budget từng màn hình, quy tắc collapse/expand
 3. Components   → tra decision table: component nào, text viết sao
 4. Tokens       → màu (hoà logo), font, spacing — stack khoá React+Tailwind+shadcn
 5. Platforms    → desktop/tablet/mobile = 3 design con; iOS theo HIG, Android theo Material
-6. QA loop      → chạy preview, screenshot từng màn hình ở 3 kích thước, check, sửa, lặp
+6. QA loop      → chạy preview, screenshot từng màn hình ở 3 kích thước, check, sửa, lặp. Trước khi báo xong soi từng screenshot theo §0b: phần tử nào không truy được nguồn (G3)? chỗ nào bắt user làm việc máy làm được (G4)? lộ id/enum/mã lỗi (G11)? Back đóng lớp trên cùng và giữ chữ đang gõ (G13)? có đổi gì ngoài yêu cầu (G10)?
 ```
 
 **DESIGN-SPEC.md là chốt chặn**: chưa có spec (bước 1) thì CHƯA được viết code UI.
@@ -67,7 +81,7 @@ vì nó ép trả lời "màn hình này tồn tại để user làm gì" trư�
 **Cổng máy `design-verify.sh`** (anh em với `ba-verify.sh` / `triage-verify.sh`): cơ giới hoá
 "spec chưa đủ = chưa được code". BLOCK khi design-spec thiếu frontmatter coupling, thiếu thang
 user, thiếu screen map (hoặc bảng 0 dòng / header thiếu cột Vào từ·Goal·Step tiếp·Primary),
-hoặc thiếu ma trận trạng thái. Lint SPEC, KHÔNG lint code (check px/màu ở code thuộc pre-commit
+hoặc thiếu ma trận trạng thái. Spec có dấu `spec-format: 2` (template mới, opt-in) còn BLOCK nếu thiếu cột Mẫu tham chiếu, mục Điều hướng hoặc Sổ đã chốt; >20 comment `re-verified` chỉ WARN. Lint SPEC, KHÔNG lint code (check px/màu ở code thuộc pre-commit
 hook, ref 07 §5 — tránh 2 cơ chế cùng việc). Dùng: `sh design-verify.sh [--staged|--self-test]`.
 Wire: hook template v1.8.0 mục 1d2 TỰ GỌI qua junction `.claude/skills/ui-design-logic/`
 (`ai-simple init` tạo junction). Project không dùng ai-simple thì wire tay:
