@@ -16,7 +16,7 @@ Re-running the installer with `--wire-hooks` swaps an older `skill-router.sh` re
 ## foreman-nudge.sh (PostToolUse)
 
 Counts the main session's own tool calls (subagent calls, recognised by `agent_id`, are ignored).
-After 8 in a row with no subagent call it adds a `[foreman]` reminder: delegate the next chunk.
+After 6 in a row (the rule allows ~5 small calls) with no subagent call it adds a `[foreman]` reminder: delegate the next chunk.
 A subagent call resets the count. Change the threshold with `ATELIER_FOREMAN_N`. It runs after
 every tool call, so it adds a small delay per call. Test: `sh hooks/foreman-nudge.sh --self-test`.
 

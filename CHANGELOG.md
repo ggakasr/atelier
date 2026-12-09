@@ -4,6 +4,12 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 
 ## [Unreleased]
 
+### Changed
+- Foreman rule is now a threshold rule: main session does small work itself (~5 read/search calls, edits
+  up to ~3 files / ~100 lines, single commands, output under ~10k tokens); delegates wide reads, long output,
+  parallel pieces, mechanical edits, reviews, hard design. Reason: spawning an agent costs tokens.
+  `foreman-nudge` default N 8 -> 6 with a softer message; README and self-test updated.
+
 ### Added
 - `ui-design-logic` reference 09 (modern web platform): Baseline fallback policy, legacy-to-modern table,
   shadcn-wins conflict rule, anti-patterns; pointer in SKILL.md and skill-router keywords. Ideas inspired by

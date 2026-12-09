@@ -51,9 +51,9 @@ Skill: request
 Spec-first lane: `sdd-specify` → `sdd-clarify` → `sdd-plan` → `sdd-checklist` → `sdd-tasks` → `sdd-analyze` → `sdd-implement` → `sdd-converge`. Fuzzy/multi-user need → `ba-flow-logic`; clear feature wanting `specs/NNN-slug/` → `sdd-specify`. `sdd-implement` delegates coding to `builder`.
 
 ## Foreman rule (main session = manager, not worker)
-- Main session talks to me, routes, decides, relays short reports; max 2 quick read-only calls itself.
-- Everything else (surveys, wide reads, browser/measure, edits, tests, reviews) goes to a subagent that returns a summary. Independent pieces in parallel; pieces that may touch the same files get their own worktree.
-- `[foreman]` hook line = you did the work yourself: stop, delegate the next chunk, say so.
+- Spawning an agent costs tokens, so for small tasks do it directly. Main session does it itself when small: ≤~5 read/search calls or one known file, edits ≤~3 files / ~100 lines, single commands, output expected <~10k tokens.
+- Delegate to a subagent when: reading >~5 files or searching an unknown place, long output (logs, full test runs), independent pieces to run in parallel, exact-spec mechanical edits (haiku), reviews, hard design (opus). Pieces that may touch the same files get their own worktree.
+- `[foreman]` hook line = you passed ~5 calls on your own: delegate the next chunk, say so.
 - **Weak run = verifiable signal, never my taste**: failing command/test, "done" with no proof, failed "Done when", scope drift, invented names, same error twice, blocking reviewer finding. Only then step up (sonnet → opus; effort low → medium → high → xhigh), max 2 steps, then stop and say what still fails. Details: `atelier-core` ("Weak run and escalation").
 - **Session hygiene**: on topic change, a new branch/PR, or heavy/summarised context, say so in one line and offer a fresh session; record decisions in decision-log.
 

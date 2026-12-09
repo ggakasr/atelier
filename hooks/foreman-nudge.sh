@@ -2,9 +2,9 @@
 # atelier: OPT-IN PostToolUse hook. Counts the MAIN session's own tool calls; after N in a row with no
 # subagent (Agent) call it adds a "[foreman]" reminder to the model's context, so the main session
 # goes back to managing instead of doing the work. Calls made inside subagents carry an agent_id and are ignored.
-# Hints only: never blocks, always exit 0, fail-open. N defaults to 8 (env ATELIER_FOREMAN_N).
+# Hints only: never blocks, always exit 0, fail-open. N defaults to 6 (env ATELIER_FOREMAN_N).
 set -u
-N="${ATELIER_FOREMAN_N:-8}"
+N="${ATELIER_FOREMAN_N:-6}"
 DIR="${TMPDIR:-/tmp}"
 
 if [ "${1:-}" != "--self-test" ]; then
@@ -24,7 +24,7 @@ if [ "${1:-}" != "--self-test" ]; then
   C=$((C + 1))
   echo "$C" > "$F"
   if [ $((C % N)) -eq 0 ]; then
-    printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"[foreman] You have made %s tool calls in the main session without delegating. You are the manager: hand the next chunk (surveys, browser or screenshot work, edits, tests) to an apprentice subagent, relay only its short report, and say in one line that you are delegating."}}\n' "$C"
+    printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"[foreman] You have made %s tool calls in the main session without delegating. Small tasks are fine to do directly, but past ~5 calls the work is no longer small: if the next chunk is wide reading, long output, parallel or a review, hand it to a subagent, relay only its short report, and say in one line that you are delegating."}}\n' "$C"
   fi
   exit 0
 fi
@@ -44,6 +44,9 @@ check "subagent calls ignored" "$(call Bash ',"agent_id":"a1"'; call Bash ',"age
 check "Agent call resets" "$(call Agent)" quiet
 check "after reset call 1" "$(call Bash)" quiet
 check "TodoWrite not counted" "$(call TodoWrite; call TodoWrite; call TodoWrite)" quiet
+DEF=$(unset ATELIER_FOREMAN_N; for i in 1 2 3 4 5; do printf '{"session_id":"s2","tool_name":"Bash"}' | sh "$SELF"; done)
+check "default N: 5 calls quiet" "$DEF" quiet
+check "default N: 6th call nudges" "$(unset ATELIER_FOREMAN_N; printf '{"session_id":"s2","tool_name":"Bash"}' | sh "$SELF")" nudge
 printf 'not json' | sh "$SELF" >/dev/null; [ $? -eq 0 ] && echo "PASS: garbage stdin allowed" || { echo "FAIL: garbage stdin"; RC=1; }
 rm -rf "$TMPDIR"
 [ "$RC" -eq 0 ] && echo "foreman-nudge self-test: ALL PASS" || echo "foreman-nudge self-test: FAIL"
