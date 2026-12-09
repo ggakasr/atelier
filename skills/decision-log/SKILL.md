@@ -1,6 +1,6 @@
 ---
 name: decision-log
-description: "Keep a per-task append-only decision log (decisions, assumptions, questions, changes, overrides) plus an addendum, resume work from it, and promote lasting decisions to an ADR. Use when starting non-trivial work (full-route work order, BA run, design-spec, course correction), when the user makes or reverses a decision, resumes an earlier task (tiếp tục task hôm trước), or asks why something was decided. Also builds the weekly work report (báo cáo tuần, weekly report, what got done this week) from git and the log; not token cost (week-usage) and not the newsletter (ban-tin-tuan)."
+description: "Keep a per-task append-only decision log (decisions, assumptions, questions, changes, overrides) plus an addendum, resume work from it, and promote lasting decisions to an ADR. Use when starting non-trivial work (full-route work order, BA run, design-spec, course correction), when the user makes or reverses a decision, resumes an earlier task (tiếp tục task hôm trước), or asks why something was decided. Also plans the week (task planned/blocked/closed lines) and builds the multi-project weekly work report (báo cáo tuần, weekly report, what got done this week) from git and the log; not token cost (week-usage) and not the newsletter (ban-tin-tuan)."
 ---
 
 # Decision Log
@@ -65,11 +65,29 @@ disagrees with the log, the log wins: fix the artifact.
 
 ## 6. Weekly report
 
-- Closing work: append `event | task closed: <name> | <result, how verified>`. Don't rely on
-  a work order's `status:`.
-- `bash skills/decision-log/weekly-report.sh --since <YYYY-MM-DD> [repo...]` is read-only and
-  prints Markdown: Đã xong / Việc khác đã làm / Quyết định, thay đổi / Đang vướng / Tuần tới.
-  It reads git log, dated log lines, and newly ticked `- [x] T...` lines in `specs/*/tasks.md`.
-  Uncommitted work won't show up.
+Three `event` lines drive the plan; the task name must be identical across them (matched
+case-insensitively, trimmed):
+
+```
+- <time> | event | task planned: <name> | ưu tiên P1-P3, hạn <date or tuần>
+- <time> | event | task blocked: <name> | <reason, waiting for whom>
+- <time> | event | task closed: <name> | <result, how verified>
+```
+
+- A later `planned` line clears a `blocked`; a `closed` after the last planned/blocked line ends
+  the task. Don't rely on a work order's `status:`.
+- When the user asks to plan the week (lên kế hoạch tuần), append one `task planned` line per
+  task. Ask once for priority/due if missing; don't re-ask.
+- Report: `bash skills/decision-log/weekly-report.sh [--week|--this-week|--since <date>] [--save] [repo...]`,
+  read-only, Markdown: Đã xong / Việc khác đã làm / Kế hoạch tuần tới / Bị chặn / Tồn từ tuần
+  trước / Quyết định / Đang vướng, with a summary table (project | xong | kế hoạch | chặn | tồn)
+  when several repos. Default window is the last full ISO week. It reads git log, dated log
+  lines and newly ticked `- [x] T...` lines in `specs/*/tasks.md`. Uncommitted work won't show up.
+- Projects live in `~/.atelier/projects.txt` (one path per line); manage with
+  `--add-project <path>`, `--remove-project <path>`, `--list-projects`. No repo args = that
+  list; explicit repos override it. Register a project only when the user asks.
+- User says "báo cáo tuần": run with `--save`, show the summary table and the saved path
+  `~/.atelier/weekly/<YYYY>-W<NN>.md`. If last week's file exists, the report adds "Tuần trước
+  kế hoạch X việc, xong Y".
 
 Inspired by BMAD-METHOD's per-run memory log and addendum; rewritten for atelier.

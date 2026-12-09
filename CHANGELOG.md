@@ -5,6 +5,11 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 ## [Unreleased]
 
 ### Added
+- decision-log: the weekly report now covers several projects (list in `~/.atelier/projects.txt`, `--add-project` /
+  `--remove-project` / `--list-projects`) with a summary table. New planning lines `task planned` / `task blocked` /
+  `task closed` feed Kế hoạch tuần tới, Bị chặn and Tồn từ tuần trước. Default window is the last full ISO week
+  (`--week` / `--this-week` / `--since`). `--save` writes `~/.atelier/weekly/<YYYY>-W<NN>.md` and adds the line
+  "Tuần trước kế hoạch X việc, xong Y".
 - `hooks/danger-guard.js` (PreToolUse, Bash and PowerShell): denies recursive deletes of drive roots, `/`, home
   directories and system folders, mkfs/format/dd on disks, diskpart clean, Clear-Disk, Format-Volume, the fork bomb and
   `chmod -R 777 /`. Project folders (node_modules, build, dist) stay allowed. Registered by `wire.js` (idempotent),
