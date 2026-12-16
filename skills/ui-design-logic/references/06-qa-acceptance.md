@@ -11,7 +11,13 @@ skill này bắt buộc vòng lặp đó. **Cấm tuyên bố "xong" khi chưa s
    + dark mode ở viewport chính (nếu app có dark mode)
    + SPOT-CHECK 320×568 (không cần đủ ma trận): chỉ soi scroll ngang, label wrap 2 dòng,
    heading tràn — 3 lỗi chỉ lộ ở bề rộng hẹp nhất
-3. Tự chấm theo checklist mục 2 — nhìn ảnh thật, không nhìn code mà đoán
+3. Tự chấm theo checklist mục 2 — nhìn ảnh thật, không nhìn code mà đoán. Hai phép thử nhanh trên
+   MỖI ảnh viewport chính, làm TRƯỚC checklist:
+   - **Squint test**: làm mờ ảnh (blur ~8px hoặc thu nhỏ còn 25%) — còn nhận ra primary và step tiếp
+     theo là khối nổi nhất? Có ≥ 2 khối tranh nhau nổi = thứ bậc hỏng (SKILL.md, luật thứ bậc)
+   - **Trunk test** (Krug): che hết chữ giải thích, chỉ nhìn màn như vừa được thả vào giữa app — trả lời
+     được ngay: đây là app gì · đang ở màn nào · việc chính làm được ở đây là gì · về trang chủ bằng đâu ·
+     đang ở mục nav nào (mục active có đánh dấu)?
 4. Có lỗi BLOCK/MAJOR → sửa → screenshot lại vùng đã sửa → chấm lại
 5. Lặp đến khi hết BLOCK/MAJOR (thường 2–3 vòng). MINOR còn lại: liệt kê cho user quyết
 ```
@@ -81,6 +87,14 @@ Task mới cả app: đủ ma trận màn hình × viewport.
       trạng thái nghỉ của DOM phải là đã hiện (04 §6; check bằng mắt + tắt JS thử, KHÔNG grep
       `opacity-0` — đã đo oan 100%)
 - [ ] Emoji làm icon chức năng / trộn ≥ 2 bộ icon trong 1 màn (04 §3)
+- [ ] Trượt squint test (≥ 2 khối tranh nổi, primary chìm khi làm mờ) hoặc trunk test (không biết
+      đang ở đâu / không có mục nav active / không thấy đường về) — §1 bước 3
+- [ ] Primary đặt xa nơi tay/con trỏ vừa kết thúc (nút gửi ở đầu form dài, mobile primary ở góc trên);
+      action phá huỷ đứng sát primary (SKILL.md, luật vị trí Fitts)
+- [ ] Nhãn lặp lại thứ dữ liệu đã tự nói ("Email: a@b.com"), nhãn đậm hơn giá trị, hoặc > 3 mức màu chữ
+      trong 1 màn (SKILL.md, luật thứ bậc)
+- [ ] Thao tác > 100ms không đổi trạng thái gì (bấm xong màn đứng im); chờ > 1s không skeleton/progress;
+      hành động thuận nghịch bắt user chờ spinner thay vì cập nhật ngay (04 §7)
 
 **MINOR — ghi nhận, sửa nếu còn thời gian:**
 - [ ] Transition giật/thiếu cho overlay; focus ring thiếu trên vài element
@@ -116,3 +130,12 @@ hình học — rẻ mà hiệu quả nhất) → text/title → màu. Kinh nghi
 2. Ma trận screenshot đủ, không còn BLOCK/MAJOR
 3. MINOR còn lại được liệt kê tường minh
 4. Báo cáo cuối kèm screenshot before/after nếu là task sửa
+
+## 5. Thử với người thật (tuỳ chọn, khuyến nghị cho flow mới hoặc flow tiền/đăng ký)
+
+Screenshot QA chỉ bắt lỗi NHÌN; không bắt được "user không hiểu phải làm gì". Khi flow mới hoặc là
+flow chính (đăng ký, tạo đơn, thanh toán), đề xuất cho chủ dự án — agent không tự làm, không tự liên hệ ai:
+- 3 người gần giống user thật, mỗi người 1 nhiệm vụ cụ thể ("tạo 1 đơn cho khách X"), không hướng dẫn
+- Họ vừa làm vừa nói to đang nghĩ gì; người quan sát CHỈ ghi, không giúp, không giải thích
+- Ghi chỗ họ khựng > 5 giây, bấm sai, hoặc hỏi "cái này là gì" → mỗi chỗ là 1 finding cho §3
+- 3 người đủ lộ phần lớn lỗi lớn; sửa xong thử lại với 3 người khác (nguồn ý tưởng Krug — Don't Make Me Think / Rocket Surgery Made Easy)

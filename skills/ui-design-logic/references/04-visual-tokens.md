@@ -131,3 +131,20 @@ Khai trong `globals.css` cùng chỗ với token *(nguồn ý tưởng IMP-brows
   không phải gu; user chóng mặt không phân biệt dashboard với landing *(nguồn ý tưởng HM-reduced-motion,
   mở rộng phạm vi · ép bởi 06 §2)*
 - Landing (`marketing-public`) được giàu hơn: scroll reveal, stagger — vẫn phải tắt được theo dòng trên
+
+## 7. Phản hồi theo thời gian chờ (Doherty) — user không được tự hỏi "nó có nhận chưa?"
+
+Motion §6 là trang trí có nghĩa; mục này là PHẢN HỒI. Ngưỡng theo thời gian chờ thật (đo ở mạng
+chậm, không ở localhost):
+
+| Chờ | Phản hồi bắt buộc |
+|---|---|
+| < 100ms | Không cần chỉ báo — nhưng control phải đổi trạng thái active/pressed NGAY khi bấm |
+| 100ms – 1s | Chỉ báo tại chỗ: spinner TRONG button (03 §5), skeleton cho vùng đang tải. Trì hoãn hiện spinner ~300ms để thao tác nhanh không nhấp nháy |
+| 1 – 10s | Skeleton/progress có hình dạng nội dung sắp tới; giữ layout, không nhảy |
+| > 10s | Progress xác định (% hoặc "bước 2/4") + cho làm việc khác/huỷ; xong thì báo (toast) |
+
+- **Optimistic UI cho hành động THUẬN NGHỊCH** (like, đánh dấu xong, kéo thả, đổi tên, xoá có Undo):
+  cập nhật màn hình ngay, gọi mạng sau; lỗi thì hoàn lại + toast nói rõ cái gì chưa lưu.
+  KHÔNG optimistic cho thanh toán, gửi tin ra ngoài, hành động không đảo ngược — chờ server xác nhận.
+- Mục tiêu tổng: phản hồi trong ≤ 400ms cho mọi thao tác thường (nguồn ý tưởng Laws of UX — Doherty Threshold).
