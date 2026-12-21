@@ -1,6 +1,6 @@
 ---
 name: atelier-core
-description: "Atelier operating rules: LOGIC vs REQUEST, GREEN/YELLOW/RED risk tiers (RED = stop, ask one question), authority levels, minimal context routing, doc/code drift, and which subagent does which job. Use when starting or onboarding a repo, deciding how to delegate, the AI invents function names or docs drift from code (docs lệch code), or unsure which atelier skill applies. Not for BA (ba-flow-logic), UI design (ui-design-logic), running-app defects (ui-ux-triage) or security (security-logic)."
+description: "Atelier rules: LOGIC vs REQUEST, GREEN/YELLOW/RED risk tiers, authority levels, context routing, doc/code drift, and subagent delegation. Use when onboarding a repo, delegating, docs drift from code (docs lệch code), or choosing a skill. Not for BA, UI design, triage, or security."
 ---
 
 # Atelier Core

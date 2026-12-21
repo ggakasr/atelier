@@ -78,7 +78,7 @@ OK: installs, external messages, publish/deploy, push, or reading production dat
 | `elicit` | new, inspired by BMAD-METHOD | Main session inline; `architect` (opus, high) for heavy methods |
 | `diagnosing-bugs`, `tdd`, `pr`, `handoff` | adapted from mattpocock/skills (MIT), see NOTICE.md | Main session (inline) |
 | `reframe` | atelier | Main session inline; stops premature "can't do it" answers, paired with the `giveup-guard` Stop hook |
-| Spec-first lane (`sdd-specify`, `sdd-clarify`, `sdd-plan`, `sdd-checklist`, `sdd-tasks`, `sdd-analyze`, `sdd-implement`, `sdd-converge`, plus `sdd-constitution`, `sdd-bug`, `sdd-assess`) | adapted from github/spec-kit (MIT), see NOTICE.md | Main session leads; `sdd-implement` delegates coding to `builder` |
+| Spec-first lane (optional `extras/sdd/`: `sdd-specify`, `sdd-clarify`, `sdd-plan`, `sdd-checklist`, `sdd-tasks`, `sdd-analyze`, `sdd-implement`, `sdd-constitution`, `sdd-bug`, `sdd-assess`; `sdd-converge` stays in `skills/`) | adapted from github/spec-kit (MIT), see NOTICE.md | Opt-in via `--with-sdd` / `-WithSdd`; see [extras/sdd/README.md](extras/sdd/README.md) |
 | `mkn-xu-ly-task` (in `personal/`) | your own project skill, unchanged | As written in the skill |
 
 Each SKILL.md states its delegation in its body. Atelier deliberately does **not** set `model:`
@@ -115,10 +115,13 @@ atelier/
 ├── uninstall.ps1 · uninstall.sh    remove what the installer recorded, keep files you edited
 ├── .claude-plugin/                 plugin.json + marketplace.json (optional plugin install, see below)
 ├── global/CLAUDE.md                atelier block (workflow, foreman rule, skill upkeep), merged into CLAUDE.md
-├── skills/<name>/SKILL.md          27 skills (+ references/, templates/, opt-in *-verify.sh)
+├── skills/<name>/SKILL.md          17 core skills (+ references/, templates/, opt-in *-verify.sh)
+├── extras/sdd/<name>/SKILL.md      10 optional sdd-* skills (opt-in --with-sdd / -WithSdd) + router-rules.json
 ├── personal/mkn-xu-ly-task/        project-specific skill, installed unless --no-personal
 ├── agents/*.md                     router, explorer, builder, reviewer, architect
-├── hooks/                          skill-router, foreman-nudge, git-guard (node), skill-gap, giveup-guard (sh) + wire.js + hooks.json (plugin)
+├── adapters/README.md              light multi-agent notes (Claude Code canonical; Codex & Antigravity)
+├── hooks/                          pure Node hooks: skill-router, pre-tool-guard (git-guard + danger-guard), foreman-nudge, giveup-guard, skill-gap + wire.js + .sh shims + hooks.json (plugin)
+├── scripts/                        verify-all.js, eval-router.js, measure-footprint.js, analyze-agents.js, lint-skills.sh, check-hidden-chars.js, selftests
 └── project-template/               drop into a new repo: CLAUDE.md (tiny) + docs/
     └── docs/ app-map/ · work-orders/ · decision-log/ · decisions/
 ```
@@ -139,6 +142,7 @@ Why this layout differs a little from the original plan:
 .\install.ps1 -DryRun          # preview
 .\install.ps1                  # install
 .\install.ps1 -NoPersonal -NoClaudeMd
+.\install.ps1 -WithSdd -SyncAgents   # optional sdd-* pack + mirror active skills to ~\.agents\skills
 ```
 
 ```bash
@@ -146,6 +150,7 @@ Why this layout differs a little from the original plan:
 ./install.sh --dry-run
 ./install.sh
 ./install.sh --no-personal --no-claude-md --claude-home /path/to/.claude
+./install.sh --with-sdd --sync-agents   # optional sdd-* pack + mirror active skills to ~/.agents/skills
 ```
 
 The installer copies `skills/*` and `personal/*` to `~/.claude/skills/<name>/`, `agents/*.md`
@@ -205,13 +210,17 @@ atelier hook entries from `settings.json`, then install the plugin.
 ## Hooks and extras
 
 - `hooks/skill-router.js`: a UserPromptSubmit hook that spots what a request is about and tells the
-  model which skill to invoke (e.g. "UI/UX needs improvement" -> `ui-design-logic`). Skill
-  descriptions do the same from the model's side (there is no routing table in `global/CLAUDE.md` any more).
-- `hooks/foreman-nudge.js`, `hooks/giveup-guard.sh`, `hooks/skill-gap.sh`: a PostToolUse delegation reminder, a Stop guard against evidence-free give-ups and a SessionStart gap check (skills with no router keyword). `foreman-nudge.sh` is a 2-line shim for older settings. See `hooks/README.md`.
-- `hooks/git-guard.js`: a PreToolUse hook (Bash and PowerShell) that blocks `git reset`, `git stash`, `git restore`
-  and `git checkout -- <path>`, so your uncommitted work is safe. `git-guard.sh` is a 2-line shim. See `hooks/README.md`.
-- `hooks/danger-guard.js` (on with `--wire-hooks`): blocks clearly catastrophic commands such as `rm -rf` on `/`, `~`
-  or `C:\` and formatting a disk, and still lets you delete project folders like `node_modules`.
+  model which skill to invoke (e.g. "UI/UX needs improvement" -> `ui-design-logic`, "báo cáo tuần" -> `decision-log`).
+  Personal or external skill rules live outside the repo in `~/.atelier/router-rules.json` (JSON regexes, optional).
+- `hooks/foreman-nudge.js`, `hooks/giveup-guard.js`, `hooks/skill-gap.js`: pure Node PostToolUse delegation reminder,
+  Stop guard against evidence-free give-ups, and SessionStart gap check (skills with no router keyword). Legacy `.sh`
+  files are 2-line shims. See `hooks/README.md`.
+- `hooks/pre-tool-guard.js`: single PreToolUse dispatcher (Bash and PowerShell) running `git-guard.js` (blocks
+  `git reset`, `git stash`, `git restore`, `git checkout -- <path>`) and `danger-guard.js` (blocks clearly catastrophic
+  filesystem/disk commands) in one Node process.
+- `scripts/verify-all.js`: cross-platform runner checking `VERSION` vs `plugin.json`, `hooks.json`, JS syntax, all
+  hook self-tests, `eval-router.js`, `measure-footprint.js --check`, and bash lint/selftests when bash is available.
+- `scripts/analyze-agents.js`: read-only local scan of `~/.claude/projects` to diagnose `general-purpose` vs custom agent usage.
 - `*-verify.sh` inside four of the skills: read-only POSIX linters for spec docs, which you
   can wire into a project's pre-commit hook. On Windows they run under Git Bash.
 

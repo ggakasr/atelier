@@ -1,6 +1,6 @@
 ---
 name: decision-log
-description: "Keep a per-task append-only decision log (decisions, assumptions, questions, changes, overrides) plus an addendum, resume work from it, and promote lasting decisions to an ADR. Use when starting non-trivial work (full-route work order, BA run, design-spec, course correction), when the user makes or reverses a decision, resumes an earlier task (tiếp tục task hôm trước), or asks why something was decided. Also plans the week (task planned/blocked/closed lines) and builds the multi-project weekly work report (báo cáo tuần, weekly report, what got done this week) from git and the log; not token cost (week-usage) and not the newsletter (ban-tin-tuan)."
+description: "Append-only per-task decision log (decisions, assumptions, questions, overrides) plus resume, ADR promotion, weekly planning (task planned/blocked/closed), and multi-project weekly work report (báo cáo tuần, kế hoạch tuần, weekly report). Not token cost (week-usage) or newsletter (ban-tin-tuan)."
 ---
 
 # Decision Log

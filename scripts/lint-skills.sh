@@ -36,7 +36,7 @@ fi
 BAD=0; N=0
 problem() { echo "$1: $2"; BAD=1; }
 
-for f in "$ROOT"/skills/*/SKILL.md "$ROOT"/personal/*/SKILL.md; do
+for f in "$ROOT"/skills/*/SKILL.md "$ROOT"/extras/sdd/*/SKILL.md "$ROOT"/personal/*/SKILL.md; do
   [ -f "$f" ] || continue
   N=$((N+1))
   dir="$(dirname "$f")"; folder="$(basename "$dir")"

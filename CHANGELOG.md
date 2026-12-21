@@ -4,7 +4,29 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Added
+- `extras/sdd/`: moved 10 rarely used `sdd-*` skills out of default `skills/` (keeping `sdd-converge` in core because `work-order` links to it), with opt-in `-WithSdd` / `--with-sdd` installer flags, `extras/sdd/README.md`, and `extras/sdd/router-rules.json`.
+- `hooks/skill-router.js`: weekly report and weekly planning keywords for `decision-log` (`báo cáo tuần`, `lên kế hoạch tuần`, `weekly report`, guarded against hijacking `thêm tính năng báo cáo tuần`), plus optional local rules loaded from `~/.atelier/router-rules.json` (JSON regexes, no code execution; override with `ATELIER_ROUTER_LOCAL`).
+- `hooks/pre-tool-guard.js`: single PreToolUse dispatcher running `git-guard.js` and `danger-guard.js` in one Node process (~50% lower spawn overhead per Bash/PowerShell call on Windows).
+- `hooks/giveup-guard.js` and `hooks/skill-gap.js`: pure Node ports (with 2-line `.sh` shims kept for legacy `settings.json` entries). Plugin `hooks/hooks.json` now uses pure `node` exec form for all hooks (no `sh` dependency on Windows).
+- `scripts/eval-router.js`: EN/VN routing accuracy and anti-hijack eval harness.
+- `scripts/measure-footprint.js`: baseline token/character footprint report with `--check` budget gates.
+- `scripts/verify-all.js`: cross-platform Node runner covering syntax checks, `VERSION` vs `plugin.json` parity, all hook self-tests, router eval, footprint check, and bash lint/selftests when available.
+- `scripts/analyze-agents.js`: read-only local analyzer summarizing `general-purpose` vs custom agent usage from `~/.claude/projects`.
+- `adapters/README.md` and opt-in `-SyncAgents` / `--sync-agents` (plus `-AgentsHome` / `--agents-home`) installer flags to mirror installed skills to `~/.agents/skills/` using a separate SHA-256 manifest so local edits (e.g. Codex-adapted copies) are kept with `.atelier-new`.
+- CI runs `scripts/selftest-weekly-report.sh`, `node scripts/verify-all.js` (including version parity, `eval-router.js`, `measure-footprint.js --check`, and all Node hook self-tests).
+
+### Changed
+- Trimmed long skill descriptions (`decision-log`, `review-lenses`, `atelier-core`) and removed the `sdd-*` lane line from `global/CLAUDE.md` to reduce per-session baseline tokens.
+- Moved personal/external skill routing rules (`ban-tin-tuan`, `quet-zalo-ban-tin`, `editorial-workflow`, `dataviz`, `deep-research`, `xlsx`, `pdf`, `pptx`, `docx`, `week-usage`, `mkn-xu-ly-task`) out of core `hooks/skill-router.js` into optional `~/.atelier/router-rules.json`.
+- `hooks/wire.js` migrates separate `git-guard.js` / `danger-guard.js` entries into `pre-tool-guard.js`, and migrates `giveup-guard.sh` / `skill-gap.sh` to `.js` in place.
+- `.gitignore` now excludes `reports/` and `research_notes/` to keep local personal reports out of public commits.
+- Refined `agents/*.md` descriptions to reduce unnecessary fallback to `general-purpose`.
+- Updated `README.md`, `hooks/README.md`, and `docs/work-orders/2026-12-09-batch-1-plumbing.md` status.
+
+### Prior changes included in 0.2.0
 - decision-log: the weekly report now covers several projects (list in `~/.atelier/projects.txt`, `--add-project` /
   `--remove-project` / `--list-projects`) with a summary table. New planning lines `task planned` / `task blocked` /
   `task closed` feed Kế hoạch tuần tới, Bị chặn and Tồn từ tuần trước. Default window is the last full ISO week

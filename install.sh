@@ -9,15 +9,18 @@
 # Anything replaced or deleted is first copied to ~/.claude/atelier-backups/<timestamp>/.
 # To change a skill, edit the repo copy, not the installed one. Undo everything with uninstall.sh.
 #
-# Usage: ./install.sh [--dry-run] [--no-personal] [--no-claude-md] [--wire-hooks] [--force] [--claude-home DIR]
+# Usage: ./install.sh [--dry-run] [--no-personal] [--no-claude-md] [--with-sdd] [--sync-agents] [--agents-home DIR] [--wire-hooks] [--force] [--claude-home DIR]
 set -euo pipefail
 
 DRY_RUN=0
 WITH_PERSONAL=1
 WITH_CLAUDE_MD=1
+WITH_SDD=0
+SYNC_AGENTS=0
 WIRE_HOOKS=0
 FORCE=0
 CLAUDE_HOME="${CLAUDE_HOME:-$HOME/.claude}"
+AGENTS_HOME=""
 
 usage() {
   sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
@@ -25,6 +28,9 @@ usage() {
   echo "  --dry-run          print what would happen; change nothing"
   echo "  --no-personal      skip personal/ skills"
   echo "  --no-claude-md     do not merge the atelier block into CLAUDE.md / AGENTS.md"
+  echo "  --with-sdd         also install optional extras/sdd/* skills"
+  echo "  --sync-agents      also mirror active skills to ~/.agents/skills (preserves differing local files)"
+  echo "  --agents-home DIR  override mirror target for --sync-agents"
   echo "  --wire-hooks       also register the hooks in settings.json (needs node)"
   echo "  --force            overwrite files you edited (after a backup) instead of writing <file>.atelier-new"
   echo "  --claude-home DIR  target instead of \$CLAUDE_HOME or ~/.claude (Codex AGENTS.md goes to DIR/../.codex/AGENTS.md)"
@@ -35,6 +41,9 @@ while [ $# -gt 0 ]; do
     --dry-run|-n) DRY_RUN=1 ;;
     --no-personal) WITH_PERSONAL=0 ;;
     --no-claude-md) WITH_CLAUDE_MD=0 ;;
+    --with-sdd) WITH_SDD=1 ;;
+    --sync-agents) SYNC_AGENTS=1 ;;
+    --agents-home) shift; [ $# -gt 0 ] || { echo "--agents-home needs a value" >&2; exit 2; }; AGENTS_HOME="$1" ;;
     --wire-hooks) WIRE_HOOKS=1 ;;
     --force) FORCE=1 ;;
     --claude-home) shift; [ $# -gt 0 ] || { echo "--claude-home needs a value" >&2; exit 2; }; CLAUDE_HOME="$1" ;;
@@ -172,6 +181,14 @@ for d in "$REPO"/skills/*/; do
   unlink_skill_dir "$name"
   handle_tree "${d%/}" "skills/$name" 0
 done
+if [ "$WITH_SDD" -eq 1 ] && [ -d "$REPO/extras/sdd" ]; then
+  for d in "$REPO"/extras/sdd/*/; do
+    [ -d "$d" ] || continue
+    name="$(basename "$d")"
+    unlink_skill_dir "$name"
+    handle_tree "${d%/}" "skills/$name" 0
+  done
+fi
 if [ -d "$REPO/personal" ]; then
   pskip=$((1 - WITH_PERSONAL))
   for d in "$REPO"/personal/*/; do
@@ -229,6 +246,70 @@ fi
 if [ "$WIRE_HOOKS" -eq 1 ]; then
   say "wire     hooks -> $CLAUDE_HOME/settings.json"
   run node "$REPO/hooks/wire.js" settings "$CLAUDE_HOME/settings.json"
+fi
+
+if [ "$SYNC_AGENTS" -eq 1 ]; then
+  [ -n "$AGENTS_HOME" ] || AGENTS_HOME="$(dirname "$CLAUDE_HOME")/.agents/skills"
+  AGENTS_HOME="${AGENTS_HOME%/}"
+  case "$AGENTS_HOME" in ""|"/") echo "Refusing AGENTS_HOME='$AGENTS_HOME'" >&2; exit 1 ;; esac
+  AMF="$AGENTS_HOME/.atelier-manifest"
+  AOLD="$TMPD/aold"; ANEW="$TMPD/anew"; : > "$AOLD"; : > "$ANEW"
+  if [ -f "$AMF" ]; then
+    tr -d '\r' < "$AMF" | awk 'length($0)>66 && substr($0,65,2)=="  " && substr($0,1,64) ~ /^[0-9a-fA-F]+$/ {
+      p=substr($0,67); if (p ~ /^\// || p ~ /:/ || p ~ /\\/ || p ~ /(^|\/)\.\.(\/|$)/) next; print tolower(substr($0,1,64)) "  " p }' > "$AOLD"
+  fi
+  a_new=0; a_same=0; a_update=0; a_force=0; a_kept=0
+  say "sync     active skills -> $AGENTS_HOME"
+  sync_dir() {
+    local base="$1" sname="$2" f rel dst sh_src sh_dst rec
+    while IFS= read -r f; do
+      rel="$sname/${f#"$base"/}"
+      dst="$AGENTS_HOME/$rel"
+      sh_src="$(sha "$f")"
+      if [ ! -e "$dst" ] && [ ! -L "$dst" ]; then
+        copy_file "$f" "$dst"
+        if [ "$DRY_RUN" -eq 1 ]; then printf '%s  %s\n' "$sh_src" "$rel" >> "$ANEW"; else printf '%s  %s\n' "$(sha "$dst")" "$rel" >> "$ANEW"; fi
+        a_new=$((a_new+1))
+      elif [ -f "$dst" ]; then
+        sh_dst="$(sha "$dst")"
+        if [ "$sh_dst" = "$sh_src" ]; then
+          printf '%s  %s\n' "$sh_dst" "$rel" >> "$ANEW"; a_same=$((a_same+1))
+        else
+          rec="$(awk -v r="$rel" 'substr($0,67)==r {print substr($0,1,64); exit}' "$AOLD")"
+          if [ "$FORCE" -eq 0 ] && { [ -z "$rec" ] || [ "$sh_dst" != "$rec" ]; }; then
+            echo "WARN     $dst differs from repo - KEPT. New version: $dst.atelier-new (use --force to overwrite)"
+            copy_file "$f" "$dst.atelier-new"
+            [ -z "$rec" ] || printf '%s  %s\n' "$rec" "$rel" >> "$ANEW"
+            a_kept=$((a_kept+1))
+          else
+            backup_file "$dst" "agents-skills/$rel"
+            copy_file "$f" "$dst"
+            if [ "$DRY_RUN" -eq 1 ]; then printf '%s  %s\n' "$sh_src" "$rel" >> "$ANEW"; else printf '%s  %s\n' "$(sha "$dst")" "$rel" >> "$ANEW"; fi
+            if [ -n "$rec" ] && [ "$sh_dst" = "$rec" ]; then a_update=$((a_update+1)); else a_force=$((a_force+1)); fi
+          fi
+        fi
+      fi
+    done < <(find "$base" -type f | LC_ALL=C sort)
+  }
+  for d in "$REPO"/skills/*/; do
+    [ -d "$d" ] || continue; sync_dir "${d%/}" "$(basename "$d")"
+  done
+  if [ "$WITH_SDD" -eq 1 ] && [ -d "$REPO/extras/sdd" ]; then
+    for d in "$REPO"/extras/sdd/*/; do
+      [ -d "$d" ] || continue; sync_dir "${d%/}" "$(basename "$d")"
+    done
+  fi
+  if [ "$WITH_PERSONAL" -eq 1 ] && [ -d "$REPO/personal" ]; then
+    for d in "$REPO"/personal/*/; do
+      [ -d "$d" ] || continue; sync_dir "${d%/}" "$(basename "$d")"
+    done
+  fi
+  if [ "$DRY_RUN" -eq 0 ]; then
+    mkdir -p "$AGENTS_HOME"
+    { echo "# atelier $VERSION_STR"; LC_ALL=C sort -k2 "$ANEW"; } > "$AMF.tmp"
+    mv -f "$AMF.tmp" "$AMF"
+  fi
+  echo "atelier: agents-skills synced ($AGENTS_HOME) - $a_new new, $a_update updated, $a_same unchanged, $a_force forced, $a_kept kept."
 fi
 
 echo "atelier: $tracked file(s) tracked - $n_new new, $n_update updated, $n_same unchanged, $n_adopt adopted, $n_force forced, $n_kept kept (edited by you), $n_removed removed."

@@ -1,6 +1,6 @@
 ---
 name: explorer
-description: "Atelier apprentice (haiku, low). Read-only lookup: finds files, symbols, call sites, config and docs, and answers 'where is X / how does Y flow' with paths and line numbers. Use for any search or simple read-only question that would otherwise flood the main session's context. Never edits."
+description: "Prefer over general-purpose for codebase search and read-only lookup (haiku, low). Finds files, symbols, call sites, config, and docs; answers 'where is X / how does Y flow' with path:line evidence. Never edits."
 tools: Read, Glob, Grep
 model: haiku
 effort: low

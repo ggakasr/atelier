@@ -1,6 +1,6 @@
 # Work order: batch 1 (plumbing)
 
-status: ready · route: full · review: quick · tier: YELLOW (touches files in the user's home; back up first)
+status: done (shipped in 3dddc87) · route: full · review: quick · tier: YELLOW (touches files in the user's home; back up first)
 
 ## Intent (frozen)
 User: "Làm đợt 1" = items 2, 3, 5, 6 of `reports/Rà soát nâng cấp atelier.md` (items 1 and 4 are the user's own).

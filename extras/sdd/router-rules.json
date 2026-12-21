@@ -1,0 +1,64 @@
+{
+  "rules": [
+    {
+      "skill": "sdd-implement",
+      "pattern": "\\bimplement\\b.{0,30}\\btasks?(\\.md)?\\b|tasks\\.md.{0,30}\\bimplement|implement theo tasks|th[uự]c thi tasks?",
+      "flags": "i",
+      "priority": "top"
+    },
+    {
+      "skill": "sdd-clarify",
+      "pattern": "\\bclarify\\b.{0,20}\\b(spec|requirements?)\\b|l[aà]m r[oõ] (spec|[dđ][aặ]c t[aả]|y[eê]u c[aầ]u)|h[oỏ]i l[aạ]i y[eê]u c[aầ]u|\\bspec\\b.{0,20}\\bambigu",
+      "flags": "i",
+      "priority": "top"
+    },
+    {
+      "skill": "sdd-checklist",
+      "pattern": "\\b(requirements?|spec) checklist\\b|checklist (y[eê]u c[aầ]u|spec|[dđ][aặ]c t[aả]|ch[aấ]t l[uư][oợ]ng y[eê]u c[aầ]u)|so[aá]t ch[aấ]t l[uư][oợ]ng y[eê]u c[aầ]u",
+      "flags": "i",
+      "priority": "top"
+    },
+    {
+      "skill": "sdd-tasks",
+      "pattern": "\\btasks\\.md\\b|\\buser stor(y|ies)\\b|chia task|task breakdown|break (it |this )?(down )?into tasks",
+      "flags": "i",
+      "priority": "top"
+    },
+    {
+      "skill": "sdd-analyze",
+      "pattern": "\\b(analy[sz]e|consisten\\w*)\\b.{0,30}\\b(spec|plan|tasks)\\b.{0,30}\\b(spec|plan|tasks|consisten\\w*)\\b|nh[aấ]t qu[aá]n.{0,30}\\b(spec|plan|tasks)\\b|\\b(spec|plan|tasks)\\b.{0,30}nh[aấ]t qu[aá]n|cross.artifact",
+      "flags": "i",
+      "priority": "top"
+    },
+    {
+      "skill": "sdd-constitution",
+      "pattern": "\\bconstitution\\b|hi[eế]n ph[aá]p|nguy[eê]n t[aắ]c d[uự] [aá]n|project principles",
+      "flags": "i",
+      "priority": "top"
+    },
+    {
+      "skill": "sdd-assess",
+      "pattern": "\\bgo/kill\\b|go.no.go|[dđ][aá]nh gi[aá] [yý] t[uư][oở]ng|\\b(should we build|is it worth building|idea assessment)\\b|c[oó] n[eê]n (l[aà]m|build|x[aâ]y)\\b",
+      "flags": "i",
+      "priority": "top"
+    },
+    {
+      "skill": "sdd-bug",
+      "pattern": "\\bverdict\\b|\\b(assess|triage)\\b.{0,20}\\bbug\\b|\\bbug\\b.{0,30}\\b(evidence|verdict)\\b|b[aằ]ng ch[uứ]ng.{0,20}\\bbug\\b|\\bbug\\b.{0,20}b[aằ]ng ch[uứ]ng",
+      "flags": "i",
+      "priority": "top"
+    },
+    {
+      "skill": "sdd-plan",
+      "pattern": "\\b(technical|tech|implementation) plan\\b|l[aậ]p plan|plan k[yỹ] thu[aậ]t|k[eế] ho[aạ]ch k[yỹ] thu[aậ]t|\\bplan\\.md\\b",
+      "flags": "i",
+      "priority": "top"
+    },
+    {
+      "skill": "sdd-specify",
+      "pattern": "\\bspecify\\b|\\b(write|draft|create)\\b.{0,15}\\bspec\\b|\\bfeature spec\\b|\\bspec\\.md\\b|[dđ][aặ]c t[aả]|(vi[eế]t|so[aạ]n|t[aạ]o) spec",
+      "flags": "i",
+      "priority": "top"
+    }
+  ]
+}

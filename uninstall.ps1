@@ -137,7 +137,8 @@ if ($RemoveBlock) {
   Write-Host "atelier: left in place - the atelier block in $ClaudeHome\CLAUDE.md and $AgentsMd,"
   Write-Host "         and the hook entries in $ClaudeHome\settings.json (they point at ~/.claude/hooks/*, now gone)."
   Write-Host "         Strip the block with: .\uninstall.ps1 -RemoveBlock   (only the text between the atelier:begin/end markers)."
-  Write-Host "         Remove the hooks by hand: delete the skill-router.js, skill-gap.sh, foreman-nudge.js, git-guard.js, danger-guard.js and giveup-guard.sh entries (older installs: foreman-nudge.sh, git-guard.sh) under `"hooks`" in settings.json."
+  Write-Host "         Remove the hooks by hand: delete the skill-router.js, skill-gap.js, foreman-nudge.js, pre-tool-guard.js and giveup-guard.js entries (older installs: skill-gap.sh, foreman-nudge.sh, git-guard.sh, git-guard.js, danger-guard.js, giveup-guard.sh) under `"hooks`" in settings.json."
+  Write-Host "         If you ran -SyncAgents, ~\.agents\skills\.atelier-manifest tracks mirrored skills separately."
 }
 
 Write-Host "atelier: $nRemoved file(s) removed, $nKept kept (edited by you), $nMissing already gone."

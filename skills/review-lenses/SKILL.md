@@ -1,6 +1,6 @@
 ---
 name: review-lenses
-description: "Review a diff, branch, uncommitted changes, spec or document with ONE reviewer subagent by default, and with several independent lenses (adversarial, edge-case, verification-gap, spec-alignment, requirements-quality) only when risk is high. Atelier lenses are for spec alignment; for plain bug hunting prefer the built-in /code-review. Use when the user says review / soát / check this diff / review PR, or a work order sets review depth quick or thorough. Not for applying feedback from an earlier review (that is a change); never run uninvited on your own edits outside a work order."
+description: "Review a diff, branch, uncommitted changes, or spec with ONE reviewer by default; multiple lenses (adversarial, edge-case, verification-gap, spec-alignment, requirements-quality) only for high risk. For plain bug hunting prefer /code-review. Triggers: review, soát, check this diff, review PR."
 ---
 
 # Review Lenses

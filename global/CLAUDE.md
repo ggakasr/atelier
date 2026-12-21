@@ -8,7 +8,6 @@ I am the master; you are the foreman; subagents are apprentices. Full rules: ski
 
 ## Skill routing
 Skill descriptions and the `[skill-router]` hook line route requests (English or Vietnamese): clear match → invoke via Skill tool, say which in one line; two plausible → start the best, name the other. Load the skill in the main session BEFORE delegating; atelier agents do not list the Skill tool, so give them the `SKILL.md` path (plus needed references). Trivial edit or plain question → skip.
-Spec-first lane: `sdd-specify` → `sdd-clarify` → `sdd-plan` → `sdd-checklist` → `sdd-tasks` → `sdd-analyze` → `sdd-implement` → `sdd-converge`. Fuzzy need → `ba-flow-logic`.
 
 ## Foreman rule (main session = manager, not worker)
 - Spawning an agent costs tokens, so for small tasks do it directly. Main session does it itself when small: ≤~5 read/search calls or one known file, edits ≤~3 files / ~100 lines, single commands, output expected <~10k tokens.

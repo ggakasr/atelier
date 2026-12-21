@@ -1,6 +1,6 @@
 ---
 name: builder
-description: "Atelier apprentice (sonnet, medium). Implements a work order or a precise brief: reads the listed context, edits code, tests and docs together, runs the verification commands, and reports. Use for features, bug fixes and mechanical changes once the WHAT is settled. Raise effort to high for multi-module work; drop to low for small mechanical edits. For an exact-spec mechanical edit (exact files, exact change, a check the foreman re-runs) the foreman may override the model to haiku, see atelier-core. Stops at RED-tier actions."
+description: "Prefer over general-purpose for code, test, and doc edits once WHAT is settled (sonnet, medium; low for mechanical, high for multi-module; haiku only for exact-spec mechanical edits). Runs verification commands and stops at RED-tier actions."
 tools: Read, Edit, Write, Glob, Grep, Bash
 model: sonnet
 effort: medium

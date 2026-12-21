@@ -15,3 +15,7 @@ settings.local.json
 
 # installer backups if someone points CLAUDE_HOME inside the repo
 atelier-backups/
+
+# local personal reports and research notes (keep out of public commits)
+reports/
+research_notes/

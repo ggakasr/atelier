@@ -3,7 +3,26 @@
 The installer copies these into `~/.claude/hooks/`. They only run once registered: pass
 `--wire-hooks` (`-WireHooks` on Windows) to the installer, which merges them into
 `~/.claude/settings.json` (backup made, safe to repeat). Or wire them yourself as shown below.
-`hooks.json` in this folder is for the plugin install only (it registers skill-router, git-guard, danger-guard, foreman-nudge and giveup-guard through `${CLAUDE_PLUGIN_ROOT}`; see the README); the installers do not copy it.
+`hooks.json` in this folder is for the plugin install only (it registers `skill-router.js`, `pre-tool-guard.js`, `foreman-nudge.js` and `giveup-guard.js` in pure `node` exec form through `${CLAUDE_PLUGIN_ROOT}`; see the README); the installers do not copy it.
+
+## Local router rules (`~/.atelier/router-rules.json`)
+
+Core `hooks/skill-router.js` contains only reusable atelier rules (plus `sdd-converge` and `decision-log` weekly report/planning keywords).
+Add personal, external, or optional `extras/sdd/` rules in `~/.atelier/router-rules.json` (override path with `ATELIER_ROUTER_LOCAL`; set `ATELIER_ROUTER_LOCAL=""` to disable):
+
+```json
+{
+  "rules": [
+    { "skill": "week-usage", "pattern": "usage tu[aầ]n|week.?usage", "flags": "i", "priority": "top" }
+  ]
+}
+```
+
+Invalid JSON or invalid regex entries are skipped safely (fail-open). See `extras/sdd/router-rules.json` for a ready-to-copy set.
+
+## pre-tool-guard.js (PreToolUse, Bash and PowerShell)
+
+Single Node dispatcher that runs `git-guard.js` and then `danger-guard.js` in one process, cutting per-command spawn latency roughly in half on Windows. `wire.js` replaces older separate `git-guard` / `danger-guard` registrations with this dispatcher in place. Test: `node hooks/pre-tool-guard.js --self-test`.
 
 ## skill-router.js (UserPromptSubmit)
 
@@ -21,25 +40,25 @@ After 6 in a row (the rule allows ~5 small calls) with no subagent call it adds 
 A subagent call resets the count. Change the threshold with `ATELIER_FOREMAN_N`. It runs after
 every tool call, so it adds a small delay per call (node: about 0.2 s on Windows; the old sh version took about 0.9 s). It is a node script; `foreman-nudge.sh` is only a 2-line shim that runs it, so a settings.json that still says `sh ~/.claude/hooks/foreman-nudge.sh` keeps working. Test: `node hooks/foreman-nudge.js --self-test`.
 
-## giveup-guard.sh (Stop)
+## giveup-guard.js (Stop)
 
-Catches a final answer that gives up on a feasibility problem ("cannot be done", "too complex",
+Pure Node port of `giveup-guard.sh` (`giveup-guard.sh` stays as a 2-line shim for legacy `settings.json` entries). Catches a final answer that gives up on a feasibility problem ("cannot be done", "too complex",
 "không làm được", "quá phức tạp" ...) with no evidence, and blocks it once so the model tries other
 approaches (skill `reframe`) before saying no. It blocks only when all three hold: a high-confidence
 give-up phrase matches, the text has no evidence (code fence, "tried"/"đã thử" list, error quote,
 `file:line`, "blocker"/"chặn ở"), and no safety marker (policy, unsafe, harmful, not allowed,
 permission, malware, illegal, dangerous, "unable to help/assist", an toàn, bất hợp pháp, không thể giúp, chính sách, quyền and more; safety markers always win). Safety refusals are never touched.
 Design: one retry only (`stop_hook_active` true or "true" => allow), replies under 30 characters are skipped
-(change with `ATELIER_GIVEUP_MIN`; the work order's "<200" conflicted with its own 41-char acceptance example, so 30 is used), and it fails open: bad input, a missing node or a transcript it
-cannot read all mean exit 0 with no output. It reads `last_assistant_message`, else the text of the LAST assistant entry in `transcript_path` (no text there => allow). Needs sh and node. Wired as a `Stop` hook by `--wire-hooks`.
-Test: `bash scripts/selftest-giveup-guard.sh`.
+(change with `ATELIER_GIVEUP_MIN`), and it fails open: bad input or a transcript it cannot read all mean exit 0 with no output.
+It reads `last_assistant_message`, else the text of the LAST assistant entry in `transcript_path` (no text there => allow).
+Needs node only. Wired as a `Stop` hook by `--wire-hooks`.
+Test: `node hooks/giveup-guard.js --self-test` or `bash scripts/selftest-giveup-guard.sh`.
 
-## skill-gap.sh (SessionStart)
+## skill-gap.js (SessionStart)
 
-Lists skills installed in `~/.claude/skills` that have no keyword in `skill-router.js` (the `CLAUDE.md`
-routing table no longer exists), so a skill you just added gets wired in. Silent when nothing is
-missing. The model offers once to add the keywords in the repo, then you reinstall. It reads
-`~/.claude/skills`, so it is not part of the plugin install (plugin skills live elsewhere).
+Pure Node port of `skill-gap.sh` (`skill-gap.sh` stays as a 2-line shim). Lists skills installed in `~/.claude/skills`
+that have no keyword in `skill-router.js` or `~/.atelier/router-rules.json`, so a skill you just added gets wired in.
+Silent when nothing is missing. Test: `node hooks/skill-gap.js --self-test`.
 
 ## git-guard.js (PreToolUse, Bash and PowerShell)
 

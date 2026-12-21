@@ -23,7 +23,9 @@
 .EXAMPLE
   .\install.ps1 -DryRun
   .\install.ps1 -NoPersonal
-  .\install.ps1 -Force            # overwrite files you edited (after a backup)
+  .\install.ps1 -WithSdd           # also install optional extras\sdd\* skills
+  .\install.ps1 -SyncAgents        # also mirror active skills into ~\.agents\skills (keeps local edits)
+  .\install.ps1 -Force             # overwrite files you edited (after a backup)
   .\install.ps1 -ClaudeHome D:\tmp\home\.claude   # Codex AGENTS.md goes to D:\tmp\home\.codex\AGENTS.md
 #>
 [CmdletBinding()]
@@ -31,9 +33,12 @@ param(
   [switch]$DryRun,
   [switch]$NoPersonal,
   [switch]$NoClaudeMd,
+  [switch]$WithSdd,
+  [switch]$SyncAgents,
   [switch]$WireHooks,
   [switch]$Force,
-  [string]$ClaudeHome = $(if ($env:CLAUDE_HOME) { $env:CLAUDE_HOME } else { Join-Path $HOME '.claude' })
+  [string]$ClaudeHome = $(if ($env:CLAUDE_HOME) { $env:CLAUDE_HOME } else { Join-Path $HOME '.claude' }),
+  [string]$AgentsHome = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -179,6 +184,12 @@ $skillDirs = @()
 Get-ChildItem -LiteralPath (Join-Path $Repo 'skills') -Directory | ForEach-Object {
   $skillDirs += [pscustomobject]@{ Dir = $_.FullName; Name = $_.Name; Skip = $false }
 }
+$extrasSdd = Join-Path $Repo 'extras\sdd'
+if ($WithSdd -and (Test-Path -LiteralPath $extrasSdd)) {
+  Get-ChildItem -LiteralPath $extrasSdd -Directory | ForEach-Object {
+    $skillDirs += [pscustomobject]@{ Dir = $_.FullName; Name = $_.Name; Skip = $false }
+  }
+}
 $personal = Join-Path $Repo 'personal'
 if (Test-Path $personal) {
   Get-ChildItem -LiteralPath $personal -Directory | ForEach-Object {
@@ -233,6 +244,70 @@ if (-not $NoClaudeMd) {
 if ($WireHooks) {
   Say "wire     hooks -> $ClaudeHome\settings.json"
   if (-not $DryRun) { node (Join-Path $Repo 'hooks\wire.js') settings (Join-Path $ClaudeHome 'settings.json'); if ($LASTEXITCODE) { throw 'node wire failed' } }
+}
+
+if ($SyncAgents) {
+  if ([string]::IsNullOrWhiteSpace($AgentsHome)) {
+    $AgentsHome = Join-Path (Split-Path -Parent $ClaudeHome) '.agents\skills'
+  }
+  $AgentsHome = [System.IO.Path]::GetFullPath($AgentsHome).TrimEnd('\')
+  if ($AgentsHome -eq [System.IO.Path]::GetPathRoot($AgentsHome).TrimEnd('\')) { throw "Refusing to sync into a drive root: $AgentsHome" }
+  $aManifestPath = Join-Path $AgentsHome '.atelier-manifest'
+  $aOld = @{}
+  if (Test-Path -LiteralPath $aManifestPath) {
+    foreach ($l in [IO.File]::ReadAllLines($aManifestPath)) {
+      if ($l -match '^([0-9a-fA-F]{64})  (.+)$') {
+        $p = $Matches[2]
+        if ($p -notmatch '^/|:|\\|(^|/)\.\.(/|$)') { $aOld[$p] = $Matches[1].ToLowerInvariant() }
+      }
+    }
+  }
+  $aNew = $aOld.Clone()
+  $aCounts = @{ new = 0; same = 0; update = 0; force = 0; kept = 0 }
+  Say "sync     active skills -> $AgentsHome"
+  foreach ($s in $skillDirs) {
+    if ($s.Skip) { continue }
+    $base = (Get-Item -LiteralPath $s.Dir).FullName.TrimEnd('\')
+    Get-ChildItem -LiteralPath $s.Dir -Recurse -File -Force | ForEach-Object {
+      $sub = $_.FullName.Substring($base.Length + 1).Replace('\', '/')
+      $rel = "$($s.Name)/$sub"
+      $dst = Join-Path $AgentsHome (ToWin $rel)
+      $srcHash = Get-Sha $_.FullName
+      if (-not (Test-Path -LiteralPath $dst)) {
+        Copy-File $_.FullName $dst
+        $aNew[$rel] = if ($DryRun) { $srcHash } else { Get-Sha $dst }
+        $aCounts.new++
+      } else {
+        $dstHash = Get-Sha $dst
+        if ($dstHash -eq $srcHash) {
+          $aNew[$rel] = $dstHash; $aCounts.same++
+        } else {
+          $rec = $aOld[$rel]
+          # For ~/.agents/skills, preserve BOTH edited files and differing pre-existing files unless -Force
+          if (-not $Force -and (-not $rec -or $dstHash -ne $rec)) {
+            Write-Host "WARN     $dst differs from repo - KEPT. New version: $dst.atelier-new (use -Force to overwrite)"
+            Copy-File $_.FullName "$dst.atelier-new"
+            $aCounts.kept++
+          } else {
+            Backup-File $dst "agents-skills/$rel"
+            Copy-File $_.FullName $dst
+            $aNew[$rel] = if ($DryRun) { $srcHash } else { Get-Sha $dst }
+            if ($rec -and $dstHash -eq $rec) { $aCounts.update++ } else { $aCounts.force++ }
+          }
+        }
+      }
+    }
+  }
+  if (-not $DryRun) {
+    $keys = [string[]]@($aNew.Keys)
+    [Array]::Sort($keys, [StringComparer]::Ordinal)
+    $text = "# atelier $Version`n"
+    foreach ($k in $keys) { $text += "$($aNew[$k])  $k`n" }
+    $enc = New-Object System.Text.UTF8Encoding($false)
+    New-Item -ItemType Directory -Force -Path $AgentsHome | Out-Null
+    [IO.File]::WriteAllText($aManifestPath, $text, $enc)
+  }
+  Write-Host "atelier: agents-skills synced ($AgentsHome) - $($aCounts.new) new, $($aCounts.update) updated, $($aCounts.same) unchanged, $($aCounts.force) forced, $($aCounts.kept) kept."
 }
 
 Write-Host "atelier: $($New.Count) file(s) tracked - $($n.new) new, $($n.update) updated, $($n.same) unchanged, $($n.adopt) adopted, $($n.force) forced, $($n.kept) kept (edited by you), $($n.removed) removed."

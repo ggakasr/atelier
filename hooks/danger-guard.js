@@ -325,12 +325,16 @@ function selfTest() {
   process.exitCode = rc;
 }
 
-if (process.argv[2] === '--self-test') selfTest();
-else {
-  let input = '';
-  try { input = require('fs').readFileSync(0, 'utf8'); } catch (e) { /* fail-open */ }
-  let d = { code: 0, err: '' };
-  try { d = decide(input); } catch (e) { /* fail-open: a bug here must not lock the tools */ }
-  if (d.err) process.stderr.write(d.err);
-  process.exitCode = d.code;
+module.exports = { decide };
+
+if (require.main === module) {
+  if (process.argv[2] === '--self-test') selfTest();
+  else {
+    let input = '';
+    try { input = require('fs').readFileSync(0, 'utf8'); } catch (e) { /* fail-open */ }
+    let d = { code: 0, err: '' };
+    try { d = decide(input); } catch (e) { /* fail-open: a bug here must not lock the tools */ }
+    if (d.err) process.stderr.write(d.err);
+    process.exitCode = d.code;
+  }
 }
