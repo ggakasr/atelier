@@ -103,7 +103,8 @@ All five live in `agents/` and use the standard Claude Code subagent frontmatter
 | `architect` | opus | high | Read, Glob, Grep, Write, Edit, Bash (read-only) | Work orders, design-specs, ADRs, course corrections. Writes no production code |
 
 The foreman may override the model or effort for a single call. Typical overrides:
-`builder` at low for mechanical edits or high for multi-module work, and `reviewer` at
+`builder` at low when a check can fail the result (raise it only if the check fails) or high for
+multi-module work without one, and `reviewer` at
 opus/high for thorough or security reviews.
 
 ## Layout

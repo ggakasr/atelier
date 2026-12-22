@@ -9,7 +9,8 @@ A work order is the handoff between the foreman (main session) and an apprentice
 It is the **only** thing the builder reads about the intent, so it must stand alone.
 
 Delegation: the main session writes it (for complex or RED-adjacent work, ask `architect`
-(opus, high) to draft it). `builder` (sonnet, medium; high for multi-module work) executes it.
+(opus, high) to draft it). When `builder` executes it, start at low effort if the work order names a
+check that can fail, else medium (high for multi-module work).
 Review runs at the depth chosen below.
 
 ## 1. Check scope first

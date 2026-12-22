@@ -22,6 +22,8 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - `hooks/wire.js`: new `retire` mode. Every installer run drops the `settings.json` entries of hooks atelier no longer
   ships (backup first, your own hooks kept), so deleted hook files leave no failing entries. Covered by the new
   `scripts/selftest-wire.js`.
+- Builders start at low effort when a check can fail the result, and go up one step only when it does (`atelier-core`
+  matrix, `work-order`, `builder`).
 - `ui-ux-triage`, `ui-design-logic`, `ba-flow-logic` and `security-logic` load 4,600 to 4,800 tokens each instead of
   7,100 to 11,500, so nothing is cut when a long session is compacted. Every upstream line is still there: the moved
   sections are in `references/` under their old numbers. `atelier-core` drops under 5,000 the same way.
