@@ -1,7 +1,7 @@
 ---
 title: Efficiency updates (12 changes from the 0.2.0 evaluation)
 slug: efficiency-updates
-status: in-progress
+status: done
 route: full
 review: quick
 risk_tier: GREEN
@@ -46,11 +46,13 @@ The evaluation found that atelier's size is fine (about 4,700 tokens per session
 
 ## Done when
 
-- [ ] `node scripts/verify-all.js` exits 0
-- [ ] Linux install, upgrade from 0.2.0 and uninstall work against a throwaway home
-- [ ] No tracked file outside history (CHANGELOG, work orders) names a removed file
-- [ ] The four heavy skills are each at most 5,000 tokens
+- [x] `node scripts/verify-all.js` exits 0 — verified by: `verify-all: ALL PASS` on the finished branch (Linux)
+- [x] Linux install, upgrade from 0.2.0 and uninstall work against a throwaway home — verified by: the CI round trip (145 files, `round trip OK`); an upgrade of a 0.2.0 install with hooks wired: retired entries gone, own hooks, settings and edited files kept, `git reset --hard` denied and `git status` allowed through the installed hook
+- [x] No tracked file outside history (CHANGELOG, work orders) names a removed file — verified by: `git grep`; the only mentions left are the installers', wire.js's and the hooks README's cleanup of old installs
+- [x] The four heavy skills are each at most 5,000 tokens — verified by: Claude Code's own `/context` count: ui-ux-triage 4.8k, ui-design-logic 4.6k, ba-flow-logic 4.9k, security-logic 4.6k (atelier-core 4.9k)
 
 ## Change log
 
 - 2026-12-22: Created after the user approved the evaluation's suggestions.
+- 2026-12-22: All 12 done. A fresh-eyes review found 12 more points (most important: an apostrophe in a comment hid the next command from git-guard); all fixed with regression cases.
+- Not verified: the PowerShell installers were read but not run (the CI job on Windows runs them), and `eval-skills.js --run` was tried only with a stand-in for Claude, so there are no real results yet.

@@ -19,7 +19,7 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - Delegation: the main session works directly by default and uses a subagent for parallel pieces, long output or a
   fresh-eyes review. Replaces the "foreman rule" with its ~5-call quota in `global/CLAUDE.md`, `atelier-core`,
   `work-order` and the notes in `tdd`, `diagnosing-bugs`, `pr` and `handoff`.
-- `global/CLAUDE.md` rewritten: about 890 tokens instead of 1,900. New: stay inside the request, test once then run the
+- `global/CLAUDE.md` rewritten: about 940 tokens instead of 1,900. New: stay inside the request, test once then run the
   full suite once, report what failed or was assumed or not tested, check a subagent's claims. A question gets an
   answer, not an edit, moved up from `atelier-core`. Details that live in a skill (agent models, escalation, reframe
   steps) are now only there.
@@ -31,7 +31,7 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
   15 open with what atelier really ships: 14 used to say secret scanning was enforced, which is true only upstream.
 - Builders start at low effort when a check can fail the result, and go up one step only when it does (`atelier-core`
   matrix, `work-order`, `builder`).
-- `ui-ux-triage`, `ui-design-logic`, `ba-flow-logic` and `security-logic` load 4,600 to 4,800 tokens each instead of
+- `ui-ux-triage`, `ui-design-logic`, `ba-flow-logic` and `security-logic` load 4,600 to 4,900 tokens each instead of
   7,100 to 11,500, so nothing is cut when a long session is compacted. Every upstream line is still there: the moved
   sections are in `references/` under their old numbers. `atelier-core` drops under 5,000 the same way.
 - `scripts/measure-footprint.js --check` fails when a `SKILL.md` passes about 5,000 tokens.
