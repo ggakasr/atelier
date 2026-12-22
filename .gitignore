@@ -19,3 +19,7 @@ atelier-backups/
 # local personal reports and research notes (keep out of public commits)
 reports/
 research_notes/
+
+# personal skills describe private projects: keep them local, commit only the README
+personal/*
+!personal/README.md

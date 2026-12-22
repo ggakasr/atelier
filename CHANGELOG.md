@@ -4,6 +4,13 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 
 ## [Unreleased]
 
+### Changed
+- `personal/` is now a local, git-ignored folder (only its README is tracked). The installers still read it.
+
+### Removed
+- The project-specific skill that was tracked in `personal/`. **Upgrade note:** re-running the installer backs up and
+  deletes its installed copy unless you first copy it back into `personal/` (see `personal/README.md`).
+
 ## [0.2.0] - 2026-12-21
 
 ### Added

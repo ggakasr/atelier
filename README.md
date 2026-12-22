@@ -79,7 +79,6 @@ OK: installs, external messages, publish/deploy, push, or reading production dat
 | `diagnosing-bugs`, `tdd`, `pr`, `handoff` | adapted from mattpocock/skills (MIT), see NOTICE.md | Main session (inline) |
 | `reframe` | atelier | Main session inline; stops premature "can't do it" answers, paired with the `giveup-guard` Stop hook |
 | Spec-first lane (optional `extras/sdd/`: `sdd-specify`, `sdd-clarify`, `sdd-plan`, `sdd-checklist`, `sdd-tasks`, `sdd-analyze`, `sdd-implement`, `sdd-constitution`, `sdd-bug`, `sdd-assess`; `sdd-converge` stays in `skills/`) | adapted from github/spec-kit (MIT), see NOTICE.md | Opt-in via `--with-sdd` / `-WithSdd`; see [extras/sdd/README.md](extras/sdd/README.md) |
-| `mkn-xu-ly-task` (in `personal/`) | your own project skill, unchanged | As written in the skill |
 
 Each SKILL.md states its delegation in its body. Atelier deliberately does **not** set `model:`
 in skill frontmatter. That field switches the model of the main session while the skill is
@@ -117,7 +116,7 @@ atelier/
 ├── global/CLAUDE.md                atelier block (workflow, foreman rule, skill upkeep), merged into CLAUDE.md
 ├── skills/<name>/SKILL.md          17 core skills (+ references/, templates/, opt-in *-verify.sh)
 ├── extras/sdd/<name>/SKILL.md      10 optional sdd-* skills (opt-in --with-sdd / -WithSdd) + router-rules.json
-├── personal/mkn-xu-ly-task/        project-specific skill, installed unless --no-personal
+├── personal/<name>/SKILL.md        your own project skills: git-ignored, installed unless --no-personal
 ├── agents/*.md                     router, explorer, builder, reviewer, architect
 ├── adapters/README.md              light multi-agent notes (Claude Code canonical; Codex & Antigravity)
 ├── hooks/                          pure Node hooks: skill-router, pre-tool-guard (git-guard + danger-guard), foreman-nudge, giveup-guard, skill-gap + wire.js + .sh shims + hooks.json (plugin)
@@ -128,8 +127,9 @@ atelier/
 
 Why this layout differs a little from the original plan:
 
-- `personal/` keeps project-specific skills apart from the reusable ones. The installer still
-  installs them, and you can skip them with `--no-personal` / `-NoPersonal`.
+- `personal/` keeps project-specific skills apart from the reusable ones. Git ignores its content, so
+  they stay on your machine. The installer still installs them, and you can skip them with
+  `--no-personal` / `-NoPersonal`. See [personal/README.md](personal/README.md).
 - `hooks/` is a separate folder, so nothing in it can be mistaken for something the installer
   wires up.
 - `project-template/docs/app-map/` exists because the ai-simple skills and their linters look
@@ -193,11 +193,11 @@ or, from a local clone: `claude plugin marketplace add <path to this repo>` then
 (no leftover hooks or files in `~/.claude`). Run `claude plugin validate .` after editing the manifests.
 
 Use the plugin when you want a clean add/remove and plugin-managed updates. Use `install.sh` /
-`install.ps1` when you want the `CLAUDE.md` / Codex `AGENTS.md` block, the `personal/` skill, or
+`install.ps1` when you want the `CLAUDE.md` / Codex `AGENTS.md` block, your `personal/` skills, or
 hooks wired into `settings.json`. What the plugin does not do:
 
 - It does not load `global/CLAUDE.md` (a plugin cannot add a `CLAUDE.md` to context), so the foreman rule, risk tiers and skill upkeep text are absent. Merge that block yourself, or keep using the installer for it.
-- It has no `personal/` skill and no `skill-gap` hook (that hook reads `~/.claude/skills`).
+- It has no `personal/` skills and no `skill-gap` hook (that hook reads `~/.claude/skills`).
 - Plugin components are namespaced: `/atelier:work-order`, agent `atelier:builder`. The skill and agent text says `builder`, `reviewer` and so on; use the namespaced agent name when you spawn one.
 - Keep `version` in `plugin.json` equal to `VERSION`; installed plugin copies update only when it changes.
 
