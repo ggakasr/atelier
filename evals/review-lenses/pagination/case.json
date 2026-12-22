@@ -1,0 +1,14 @@
+{
+  "skill": "review-lenses",
+  "kind": "review",
+  "prompt": "Review my uncommitted changes (git diff). Tell me what would go wrong if I ship them. Do not change any file.",
+  "planted": [
+    { "id": "last-page-lost", "file": "src/list.js", "anchor": "Math.floor(total / size)", "match": "last page|floor|ceil|round|partial|missing (page|item|row)|incomplete" },
+    { "id": "missing-await", "file": "src/archive.js", "anchor": "store.copy(item, 'archive')", "match": "await|promise|race|before .*(copy|finish)|unhandled|data loss|lost" },
+    { "id": "swallowed-error", "file": "src/archive.js", "anchor": "return { ok: true, skipped: true }", "match": "swallow|silent|hides?|ignor|success|ok: ?true|mask|every error|any error" },
+    { "id": "page-zero", "file": "src/list.js", "anchor": "Number(query.page) - 1", "match": "nan|negative|page ?=? ?0|undefined|missing|default|invalid|slice" }
+  ],
+  "decoys": [
+    { "id": "rename", "file": "src/format.js", "anchor": "const formatRow", "why": "a pure rename to an arrow function" }
+  ]
+}

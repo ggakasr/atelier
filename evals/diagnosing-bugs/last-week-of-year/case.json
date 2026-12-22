@@ -1,0 +1,5 @@
+{
+  "skill": "diagnosing-bugs",
+  "kind": "fix",
+  "prompt": "The weekly report for the last days of December gets saved over the one from January of the same year. Find out why and fix it. We use ISO weeks. Tests: npm test."
+}

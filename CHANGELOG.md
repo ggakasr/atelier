@@ -7,7 +7,9 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 ### Added
 - `project-template/.claude/settings.json` (denies reading `.env` files, asks before `git push`) and
   `project-template/scripts/check.cjs` (all project checks in one command), with `scripts/selftest-project-template.js`.
-
+- `scripts/eval-skills.js` and `evals/`: run the same task with a skill and as a plain request, and compare score and
+  cost. Six cases cover `diagnosing-bugs`, `review-lenses` and `security-logic`. Nothing runs without `--run`, which uses
+  your own Claude usage.
 - `scripts/check-links.js`: fails on broken links, missing `references/` files and methodology text that points to
   ai-simple tooling atelier does not ship.
 - Global rule for corrections: fix the mistake, find and fix every copy of it, then propose one rule.

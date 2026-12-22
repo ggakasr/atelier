@@ -122,7 +122,8 @@ atelier/
 ├── agents/*.md                     router, explorer, builder, reviewer, architect
 ├── adapters/README.md              light multi-agent notes (Claude Code canonical; Codex & Antigravity)
 ├── hooks/                          pure Node hooks: pre-tool-guard (git-guard + danger-guard), giveup-guard + wire.js + .sh shims + hooks.json (plugin)
-├── scripts/                        verify-all.js, measure-footprint.js, analyze-agents.js, lint-skills.sh, check-links.js, check-hidden-chars.js, selftests
+├── scripts/                        verify-all.js, measure-footprint.js, eval-skills.js, analyze-agents.js, lint-skills.sh, check-links.js, check-hidden-chars.js, selftests
+├── evals/                          test cases for eval-skills.js: small projects with known bugs
 └── project-template/               drop into a new repo: CLAUDE.md (tiny) + .claude/settings.json + scripts/check.cjs + docs/
     └── docs/ app-map/ · work-orders/ · decision-log/ · decisions/
 ```
@@ -224,6 +225,8 @@ atelier hook entries from `settings.json`, then install the plugin.
 - `project-template/.claude/settings.json` stops Claude's file tools from reading `.env` files (`.env.example` stays
   readable) and asks before `git push`. A script that opens the file itself can still read it, so this is a guardrail
   and not a vault. `project-template/scripts/check.cjs` runs the project's typecheck, lint, test and build in one command.
+- `scripts/eval-skills.js`: runs a task with a skill and without it and compares score and cost, so you can see which
+  skills are worth keeping. It is free until you add `--run`, which uses your own Claude usage. See [evals/](evals/README.md).
 - `scripts/analyze-agents.js`: read-only local scan of `~/.claude/projects` to diagnose `general-purpose` vs custom agent usage.
 - `*-verify.sh` inside four of the skills: read-only POSIX linters for spec docs, which you
   can wire into a project's pre-commit hook. On Windows they run under Git Bash.
@@ -231,7 +234,7 @@ atelier hook entries from `settings.json`, then install the plugin.
 ## Not included (and why)
 
 - **ai-simple's Node CLI, CI workflows, the 1000-line pre-commit hook, `/fl` `/audit` `/learn`
-  commands, evals, and principles 09, 10 and 13.** They are heavy, need the CLI, or target
+  commands, its evals, and principles 09, 10 and 13.** They are heavy, need the CLI, or target
   teams. Claude Code's skills and worktrees cover the solo case.
 - **BMAD's runtime, Python scripts, ticket tree, persona menus, party mode, toolsmith and
   i18n.** Atelier keeps only the ideas listed above, rewritten.

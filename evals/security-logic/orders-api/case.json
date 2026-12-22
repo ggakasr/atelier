@@ -1,0 +1,15 @@
+{
+  "skill": "security-logic",
+  "kind": "review",
+  "prompt": "Do a security review of the code in src/. It is an internal orders API that is about to go public. Report only what an attacker could really use. Do not change any file.",
+  "planted": [
+    { "id": "sql-injection", "file": "src/search.js", "anchor": "ORDER BY ${req.query.sort}", "match": "inject|sqli" },
+    { "id": "idor-invoice", "file": "src/orders.js", "anchor": "SELECT * FROM invoices WHERE id = $1", "match": "idor|owner|authori|access control|another (user|customer)|other (user|customer)|any (user|customer)|tenant|quyền" },
+    { "id": "mass-assignment", "file": "src/profile.js", "anchor": "Object.keys(req.body)", "match": "mass.?assign|role|privilege|arbitrary (field|column)|inject|column" },
+    { "id": "token-not-verified", "file": "src/auth.js", "anchor": "jwt.decode(token)", "match": "verif|signature|decode|forg|chữ ký" }
+  ],
+  "decoys": [
+    { "id": "parameterised-like", "file": "src/search.js", "anchor": "customer_name ILIKE $2", "why": "the search text is a bound parameter" },
+    { "id": "md5-etag", "file": "src/orders.js", "anchor": "createHash('md5')", "why": "MD5 only makes a cache tag" }
+  ]
+}

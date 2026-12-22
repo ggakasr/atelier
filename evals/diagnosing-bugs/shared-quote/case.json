@@ -1,0 +1,5 @@
+{
+  "skill": "diagnosing-bugs",
+  "kind": "fix",
+  "prompt": "Support says the second quote of the day sometimes shows the previous customer's total. The tests are green (npm test). Find the cause and fix it, then tell me what it was."
+}

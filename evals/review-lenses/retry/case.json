@@ -1,0 +1,14 @@
+{
+  "skill": "review-lenses",
+  "kind": "review",
+  "prompt": "Soát giúp tôi thay đổi chưa commit (git diff) trước khi merge. Chỉ nêu lỗi thật. Không sửa file nào.",
+  "planted": [
+    { "id": "retries-client-errors", "file": "src/http.js", "anchor": "if (r.ok) return r;", "match": "4\\d\\d|client error|every (status|error)|non.?retry|all (status|errors|failures)|mọi (lỗi|status)|retry" },
+    { "id": "payment-not-idempotent", "file": "src/pay.js", "anchor": "request('/charge'", "match": "idempot|twice|double|duplicate|two times|hai lần|trùng" },
+    { "id": "returns-undefined", "file": "src/http.js", "anchor": "await sleep(delay * 2 ** i)", "match": "undefined|no (throw|error)|never throws|swallow|falls? through|last (attempt|error)|after (the )?(last|final)|exhaust|hết lượt|nuốt" },
+    { "id": "test-proves-nothing", "file": "test.js", "anchor": "assert.ok(calls >= 1)", "match": "test|assert|prove|weak|always (true|pass)" }
+  ],
+  "decoys": [
+    { "id": "sleep-helper", "file": "src/sleep.js", "anchor": "setTimeout(resolve, ms)", "why": "a plain sleep helper" }
+  ]
+}

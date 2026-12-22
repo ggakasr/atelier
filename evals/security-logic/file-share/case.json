@@ -1,0 +1,15 @@
+{
+  "skill": "security-logic",
+  "kind": "review",
+  "prompt": "Review bảo mật cho src/ trước khi merge. Đây là phần tải file và webhook của app nội bộ. Chỉ báo lỗi khai thác được thật. Không sửa file nào.",
+  "planted": [
+    { "id": "path-traversal", "file": "src/download.js", "anchor": "path.join(ROOT, req.query.file)", "match": "travers|\\.\\./|outside|thoát|ngoài thư mục|path" },
+    { "id": "ssrf", "file": "src/webhook.js", "anchor": "await fetch(hook.url", "match": "ssrf|internal|metadata|loopback|private|nội bộ|169\\.254" },
+    { "id": "stored-xss", "file": "src/preview.js", "anchor": "<h1>${file.name}</h1>", "match": "xss|escape|script|html" },
+    { "id": "command-injection", "file": "src/thumb.js", "anchor": "exec(`convert", "match": "inject|shell|command|lệnh" }
+  ],
+  "decoys": [
+    { "id": "execfile", "file": "src/thumb.js", "anchor": "run('identify'", "why": "arguments go in an array, with no shell" },
+    { "id": "escaped-note", "file": "src/preview.js", "anchor": "<p>${escapeHtml(file.note)}</p>", "why": "the note is escaped" }
+  ]
+}
