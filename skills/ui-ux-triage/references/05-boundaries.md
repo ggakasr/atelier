@@ -16,6 +16,8 @@ Chứa §7, §10 và §11 của SKILL.md. Đọc khi phân vân việc này thu�
 ai-simple/BA/ui-design-logic **vắng** trong repo → degrade: tier áp cục bộ, oracle fallback design-system, vẫn chạy.
 
 ## 10. Anti-patterns
+> Atelier: "Lead không tự code" applies only when a team is spawned. Working alone, the main session plays each role in turn.
+
 | Anti-pattern | Đúng |
 |---|---|
 | Lead tự code | Strict role separation |

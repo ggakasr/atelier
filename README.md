@@ -26,7 +26,7 @@ plain Markdown plus two small installers. There is no Node CLI. GitHub Actions C
                                    │
                                    ▼
   ┌──────────────── main session (foreman) · skill: atelier-core ────────────────┐
-  │ LOGIC or REQUEST? → router (haiku) lists context → risk tier GREEN/YELLOW/RED │
+  │ LOGIC or REQUEST? → read only what it needs → risk tier GREEN/YELLOW/RED      │
   └───────────────────────────────────────────────────────────────────────────────┘
           │ vague need                │ needs UI                   │ clear change
           ▼                           ▼                            │
@@ -121,7 +121,7 @@ atelier/
 ├── personal/<name>/SKILL.md        your own project skills: git-ignored, installed unless --no-personal
 ├── agents/*.md                     router, explorer, builder, reviewer, architect
 ├── adapters/README.md              light multi-agent notes (Claude Code canonical; Codex & Antigravity)
-├── hooks/                          pure Node hooks: pre-tool-guard (git-guard + danger-guard), giveup-guard + wire.js + .sh shims + hooks.json (plugin)
+├── hooks/                          pure Node hooks: pre-tool-guard (git-guard + danger-guard), giveup-guard, shell-parse, wire.js, .sh shims + hooks.json (plugin)
 ├── scripts/                        verify-all.js, measure-footprint.js, eval-skills.js, analyze-agents.js, lint-skills.sh, check-links.js, check-hidden-chars.js, selftests
 ├── evals/                          test cases for eval-skills.js: small projects with known bugs
 └── project-template/               drop into a new repo: CLAUDE.md (tiny) + .claude/settings.json + scripts/check.cjs + docs/

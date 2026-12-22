@@ -24,7 +24,7 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
   answer, not an edit, moved up from `atelier-core`. Details that live in a skill (agent models, escalation, reframe
   steps) are now only there.
 - `hooks/wire.js`: new `retire` mode. Every installer run drops the `settings.json` entries of hooks atelier no longer
-  ships (backup first, your own hooks kept), so deleted hook files leave no failing entries. Covered by the new
+  ships (backup first, your own hooks and any hook file you edited kept), so deleted hook files leave no failing entries. Covered by the new
   `scripts/selftest-wire.js`.
 - Methodology files 01 to 04, 06, 08, 11, 12, 14 and 15 no longer send you to commands, templates and principles that
   atelier does not ship (`/fl`, `/audit`, `/learn`, `templates/*.template`, principles 09, 10 and 13). 08, 12, 14 and
@@ -35,12 +35,15 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
   7,100 to 11,500, so nothing is cut when a long session is compacted. Every upstream line is still there: the moved
   sections are in `references/` under their old numbers. `atelier-core` drops under 5,000 the same way.
 - `scripts/measure-footprint.js --check` fails when a `SKILL.md` passes about 5,000 tokens.
-- `hooks/git-guard.js` rewritten on danger-guard's quote-aware parser. Now allowed: `stash list/show`,
-  `restore --staged`, `reset HEAD <path>`. Now denied: `checkout .`, `checkout -f`, `checkout <commit> <path>`,
+- `hooks/git-guard.js` rewritten on the quote-aware parser it now shares with danger-guard (`hooks/shell-parse.js`).
+  Comments and heredoc text are skipped, so an apostrophe in a comment no longer hides the next command. Now allowed: `stash list/show`,
+  `restore --staged`, `reset HEAD <path>`. Now denied: `checkout .`, `checkout -f`, `checkout <commit> <path>`, `checkout <folder>`,
   `switch --discard-changes`, `clean -f`, `worktree remove --force`, a forced push, `rm -rf .git`, and any of these inside
-  `bash -c`. It needs `danger-guard.js` in the same folder.
+  `bash -c`. It needs `shell-parse.js` in the same folder.
+- `hooks/pre-tool-guard.js` shows an error when one of its guards crashes, instead of quietly letting everything through.
 - `hooks/giveup-guard.js` no longer blocks finished replies: "out of scope", "impossible", "not possible" and their
-  Vietnamese forms are dropped, and a reply that reports finished work passes.
+  Vietnamese forms are dropped, "too complex" counts only with a sign of stopping, and a reply that reports finished
+  work or offers a way forward passes.
 
 ### Removed
 - `hooks/foreman-nudge.js` and its `.sh` shim.

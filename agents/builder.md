@@ -1,6 +1,6 @@
 ---
 name: builder
-description: "Prefer over general-purpose for code, test, and doc edits once WHAT is settled (sonnet; low effort when a check exists, else medium, high for multi-module; haiku only for exact-spec mechanical edits). Runs verification commands and stops at RED-tier actions."
+description: "Prefer over general-purpose for code, test, and doc edits once WHAT is settled (sonnet; low effort when a check exists, else medium; high for RED-adjacent or unchecked multi-module; haiku only for exact-spec mechanical edits). Runs verification commands and stops at RED-tier actions."
 tools: Read, Edit, Write, Glob, Grep, Bash
 model: sonnet
 effort: medium

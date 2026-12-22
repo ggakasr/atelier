@@ -246,7 +246,11 @@ if [ "$WITH_CLAUDE_MD" -eq 1 ]; then
 fi
 if [ -f "$CLAUDE_HOME/settings.json" ]; then
   say "check    $CLAUDE_HOME/settings.json for hooks atelier no longer ships (entries removed after a backup)"
-  run node "$REPO/hooks/wire.js" retire "$CLAUDE_HOME/settings.json"
+  if command -v node >/dev/null 2>&1; then
+    run node "$REPO/hooks/wire.js" retire "$CLAUDE_HOME/settings.json"
+  else
+    echo "WARN     node not found: delete any foreman-nudge, skill-router or skill-gap hook from $CLAUDE_HOME/settings.json by hand"
+  fi
 fi
 if [ "$WIRE_HOOKS" -eq 1 ]; then
   say "wire     hooks -> $CLAUDE_HOME/settings.json"

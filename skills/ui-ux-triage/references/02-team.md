@@ -10,6 +10,8 @@ TeamCreate team_name=ui-triage-<n>      (tên BẮT BUỘC prefix "ui-triage" �
 ```
 
 ### 4.1 team-lead (general-purpose)
+> Atelier: "Lead không tự code" applies only when a team is spawned. Working alone, the main session plays each role in turn.
+
 Parse feedback → test plan; giao Tester; nhận Observer → giao Fixer; không chắc → Advisor → vẫn không chắc → telegram khi consent hội đủ [NOTIFY-gated], off → PENDING-ASK trong report (§8). Không tự code.
 
 ### 4.2 flow-tester — test NHƯ USER THẬT, tái dùng harness repo (KHÔNG clicking ad-hoc)

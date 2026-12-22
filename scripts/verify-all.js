@@ -80,7 +80,7 @@ for (const dir of ['hooks', 'scripts']) {
 }
 
 // 4. All Node hook self-tests
-for (const f of ['git-guard.js', 'danger-guard.js', 'pre-tool-guard.js', 'giveup-guard.js']) {
+for (const f of ['shell-parse.js', 'git-guard.js', 'danger-guard.js', 'pre-tool-guard.js', 'giveup-guard.js']) {
   run(`hooks/${f} --self-test`, process.execPath, [path.join('hooks', f), '--self-test']);
 }
 

@@ -1,22 +1,26 @@
 #!/usr/bin/env node
 // atelier: PreToolUse dispatcher (Bash|PowerShell). Runs git-guard and danger-guard
 // inside a single Node process to cut per-command spawn latency roughly in half on Windows.
-// Fail-open on parse/unexpected errors; returns exit code 2 on the first deny.
+// Returns exit code 2 on the first deny. Fails open, but not silently: if a guard crashes, the other one still runs and
+// exit code 1 shows you the error without blocking the command.
 // Test: node hooks/pre-tool-guard.js --self-test
 'use strict';
 const gitGuard = require('./git-guard.js');
 const dangerGuard = require('./danger-guard.js');
 
 function decide(input) {
-  try {
-    const g = gitGuard.decide(input);
-    if (g && g.code === 2) return g;
-  } catch (e) { /* fail-open */ }
-  try {
-    const d = dangerGuard.decide(input);
-    if (d && d.code === 2) return d;
-  } catch (e) { /* fail-open */ }
-  return { code: 0, err: '' };
+  return runGuards([['git-guard', gitGuard], ['danger-guard', dangerGuard]], input);
+}
+
+function runGuards(guards, input) {
+  let broken = '';
+  for (const [name, guard] of guards) {
+    try {
+      const r = guard.decide(input);
+      if (r && r.code === 2) return r;
+    } catch (e) { broken += `atelier ${name} is NOT working (${e.message}). Re-run the atelier installer.\n`; }
+  }
+  return { code: broken ? 1 : 0, err: broken };
 }
 
 function selfTest() {
@@ -35,6 +39,11 @@ function selfTest() {
   check('safe command allowed', { tool_name: 'Bash', tool_input: { command: 'git status && npm test' } }, 0);
   check('rm -rf node_modules allowed', { tool_name: 'Bash', tool_input: { command: 'rm -rf node_modules' } }, 0);
   check('garbage stdin fails open', 'not json {{{', 0);
+  const crash = [['git-guard', { decide: () => { throw new Error('boom'); } }], ['danger-guard', dangerGuard]];
+  const one = runGuards(crash, JSON.stringify({ tool_input: { command: 'ls' } }));
+  const two = runGuards(crash, JSON.stringify({ tool_input: { command: 'rm -rf /' } }));
+  if (one.code === 1 && /git-guard is NOT working/.test(one.err) && two.code === 2) console.log('PASS: a crashed guard is reported, the other one still blocks');
+  else { console.log(`FAIL: crashed guard (${JSON.stringify([one, two])})`); rc = 1; }
   console.log(rc === 0 ? 'pre-tool-guard self-test: ALL PASS' : 'pre-tool-guard self-test: FAIL');
   process.exitCode = rc;
 }

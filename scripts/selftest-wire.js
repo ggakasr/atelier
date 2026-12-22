@@ -49,6 +49,17 @@ let r = wire('retire', mine);
 check('retire keeps your own hooks, matcher and settings', r.json.model === 'opus' && r.json.hooks.PostToolUse[0].matcher === 'Edit'
   && JSON.stringify(commands(r.json)) === JSON.stringify(['npx prettier --write', 'node ~/work/foreman-nudge.js', 'node ~/.claude/hooks/giveup-guard.js']), commands(r.json));
 
+const others = ['node ~/other-tool/hooks/skill-router.js', 'sh ~/.claude/hooks/pretooluse-git-guard.sh', 'node ~/.claude/hooks/my-danger-guard.js'];
+r = wire('settings', { hooks: { PreToolUse: [cmd(others[1]), cmd(others[2])], UserPromptSubmit: [cmd(others[0])] } });
+check('hooks of other tools with a similar name are kept', others.every(c => commands(r.json).includes(c)), commands(r.json));
+r = wire('retire', '\uFEFF' + JSON.stringify({ hooks: { SessionStart: [cmd(RETIRED[4][1])] } }));
+check('a settings file with a BOM is read', r.code === 0 && r.json && commands(r.json).length === 0, r);
+fs.mkdirSync(path.join(dir, 'hooks'));
+fs.writeFileSync(path.join(dir, 'hooks', 'skill-router.js'), '// edited, so the installer kept it');
+r = wire('retire', { hooks: { UserPromptSubmit: [cmd(RETIRED[2][1])] } });
+check('the entry of a kept (edited) hook file stays', commands(r.json).length === 1 && r.backups === 0, r);
+fs.rmSync(path.join(dir, 'hooks'), { recursive: true });
+
 const clean = '{"hooks":{"Stop":[]},  "x":1}';
 r = wire('retire', clean);
 check('retire leaves a file with nothing to remove byte-identical, no backup', r.code === 0 && r.text === clean && r.backups === 0, r);

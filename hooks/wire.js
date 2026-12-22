@@ -5,6 +5,7 @@
 //   node wire.js settings <settings.json>                   register the atelier hooks
 //   node wire.js retire <settings.json>                     drop entries of hooks atelier no longer ships (writes only if it finds one)
 const fs = require('fs');
+const path = require('path');
 const [, , cmd, target, blockFile] = process.argv;
 const BEGIN = '<!-- atelier:begin', END = '<!-- atelier:end -->';
 
@@ -47,7 +48,7 @@ function mergeAgentsMd() {
     cur = cur.replace(/\s+$/, '') + (cur.trim() ? '\n\n' : '') + block;
   }
   backup(target);
-  fs.mkdirSync(require('path').dirname(target), { recursive: true });
+  fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, cur.replace(/\s+$/, '') + '\n');
   console.log(`merged atelier block into ${target}`);
 }
@@ -55,11 +56,23 @@ function mergeAgentsMd() {
 // Hooks atelier used to ship. Their files are deleted on upgrade, so a leftover entry would fail on every event.
 const RETIRED = ['foreman-nudge', 'skill-router', 'skill-gap'];
 
-// Removes the entries of retired hooks (…/hooks/<name>.js or .sh) from a settings object; returns the removed names.
+// Windows PowerShell 5.1 writes a BOM in front of the JSON
+const readSettings = () => JSON.parse(fs.readFileSync(target, 'utf8').replace(/^\uFEFF/, ''));
+
+// name of the atelier hook a command runs (~/.claude/hooks/<name>), or ''. Anything in another folder is not ours.
+function atelierHook(h, names) {
+  const m = String((h && h.command) || '').match(/[\\/]\.claude[\\/]hooks[\\/]([\w-]+)\.(js|sh)\b/);
+  return m && names.includes(m[1]) ? m[1] : '';
+}
+
+// An edited hook file is kept by the installer, so its entry still works and stays too.
+const fileKept = (name) => ['js', 'sh'].some(x => fs.existsSync(path.join(path.dirname(target), 'hooks', `${name}.${x}`)));
+
+// Removes the entries of retired hooks (~/.claude/hooks/<name>.js or .sh) from a settings object; returns the removed names.
 function dropRetired(s) {
   const removed = new Set();
   if (!s || !s.hooks || typeof s.hooks !== 'object') return [];
-  const re = new RegExp(`[\\\\/]hooks[\\\\/](${RETIRED.join('|')})\\.(?:js|sh)\\b`);
+  const gone = RETIRED.filter(name => !fileKept(name));
   for (const event of Object.keys(s.hooks)) {
     if (!Array.isArray(s.hooks[event])) continue;
     let hit = false;
@@ -68,9 +81,9 @@ function dropRetired(s) {
       const all = (g && Array.isArray(g.hooks)) ? g.hooks : null;
       if (!all) { groups.push(g); continue; }
       const kept = all.filter(h => {
-        const m = String((h && h.command) || '').match(re);
-        if (m) { removed.add(m[1]); hit = true; }
-        return !m;
+        const name = atelierHook(h, gone);
+        if (name) { removed.add(name); hit = true; }
+        return !name;
       });
       if (kept.length === all.length) groups.push(g);
       else if (kept.length) groups.push(Object.assign({}, g, { hooks: kept }));
@@ -84,7 +97,7 @@ function dropRetired(s) {
 function retireSettings() {
   if (!fs.existsSync(target)) return;
   let s;
-  try { s = JSON.parse(fs.readFileSync(target, 'utf8')); } catch (e) {
+  try { s = readSettings(); } catch (e) {
     console.log(`WARN     could not read ${target} (${e.message}); if it still names ${RETIRED.join(', ')}, delete those hook entries by hand`);
     return;
   }
@@ -96,7 +109,7 @@ function retireSettings() {
 }
 
 function wireSettings() {
-  const s = fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : {};
+  const s = fs.existsSync(target) ? readSettings() : {};
   dropRetired(s);
   s.hooks = s.hooks || {};
   const add = (event, matcher, command) => {
@@ -114,10 +127,7 @@ function wireSettings() {
   if (Array.isArray(s.hooks.PreToolUse)) {
     const kept = [];
     for (const g of s.hooks.PreToolUse) {
-      const hs = (g.hooks || []).filter(h => {
-        const c = h.command || '';
-        return !c.includes('git-guard.sh') && !c.includes('git-guard.js') && !c.includes('danger-guard.js');
-      });
+      const hs = (g.hooks || []).filter(h => !atelierHook(h, ['git-guard', 'danger-guard']));
       if (hs.length > 0) kept.push(Object.assign({}, g, { hooks: hs }));
     }
     s.hooks.PreToolUse = kept;

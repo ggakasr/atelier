@@ -245,7 +245,11 @@ if (-not $NoClaudeMd) {
 $SettingsPath = Join-Path $ClaudeHome 'settings.json'
 if (Test-Path -LiteralPath $SettingsPath -PathType Leaf) {
   Say "check    $SettingsPath for hooks atelier no longer ships (entries removed after a backup)"
-  if (-not $DryRun) { node (Join-Path $Repo 'hooks\wire.js') retire $SettingsPath; if ($LASTEXITCODE) { throw 'node retire failed' } }
+  if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    Write-Host "WARN     node not found: delete any foreman-nudge, skill-router or skill-gap hook from $SettingsPath by hand"
+  } elseif (-not $DryRun) {
+    node (Join-Path $Repo 'hooks\wire.js') retire $SettingsPath; if ($LASTEXITCODE) { throw 'node retire failed' }
+  }
 }
 if ($WireHooks) {
   Say "wire     hooks -> $ClaudeHome\settings.json"

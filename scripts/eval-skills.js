@@ -7,11 +7,11 @@
 //   node scripts/eval-skills.js --run --skill tdd,pr   only these skills        --case <name>  only this case
 //        --repeat 3      runs per case and arm        --max-usd 1      spending cap per run, passed to Claude Code
 //        --model <m>     --effort <e>                 --jobs 2         runs at the same time
-//        --out <dir>     where results.json, answers and transcripts go (default reports/evals/<time>, git-ignored)
+//        --out <dir>     where results.json (scores and answers) and summary.json go (default reports/evals/<time>, git-ignored)
 //   node scripts/eval-skills.js --self-test            test this script with a stand-in for Claude (no usage)
 //
 // Both arms run in a throwaway copy of the case, without your user settings, hooks, plugins or MCP servers. The "with"
-// arm gets the skill (plus atelier's agents) and starts with /<skill>; the "plain" arm has no skills at all.
+// arm gets the skill (plus atelier-core, which skills refer to, and atelier's agents) and starts with /<skill>; the "plain" arm has no skills at all.
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -125,7 +125,7 @@ function prepare(c, arm) {
   git('commit', '-qm', 'start');
   overlay(path.join(c.dir, 'change'), work);
   if (arm === 'with') {
-    fs.cpSync(path.join(ROOT, 'skills', c.skill), path.join(work, '.claude', 'skills', c.skill), { recursive: true });
+    for (const s of new Set([c.skill, 'atelier-core'])) fs.cpSync(path.join(ROOT, 'skills', s), path.join(work, '.claude', 'skills', s), { recursive: true });
     fs.cpSync(path.join(ROOT, 'agents'), path.join(work, '.claude', 'agents'), { recursive: true });
   }
   return work;

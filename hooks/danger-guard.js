@@ -22,32 +22,7 @@
 // Wiring: {"hooks":{"PreToolUse":[{"matcher":"Bash|PowerShell","hooks":[{"type":"command","command":"node ~/.claude/hooks/danger-guard.js"}]}]}}
 // Test:   node hooks/danger-guard.js --self-test
 'use strict';
-
-// ---- tokenizer: quote-aware, splits a command line into segments of words ---------------------------------------
-// word = { t: text without quotes, raw: text as typed, q: true when any part was quoted }
-function tokenize(s) {
-  s = String(s).replace(/\\\r?\n/g, ' ').replace(/`\r?\n/g, ' '); // line continuations (bash \ , PowerShell `)
-  const segs = [];
-  let seg = [], t = '', raw = '', q = false, has = false, quote = '';
-  const endWord = () => { if (has) seg.push({ t, raw, q }); t = ''; raw = ''; q = false; has = false; };
-  const endSeg = () => { endWord(); if (seg.length) segs.push(seg); seg = []; };
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i];
-    if (quote) {
-      raw += c;
-      if (c === quote) quote = '';
-      else if (quote === '"' && c === '\\' && s[i + 1] === '"' && s[i - 1] !== ':') { t += '"'; raw += '"'; i++; } // \" escapes, but not in "C:\"
-      else t += c;
-      continue;
-    }
-    if (c === '"' || c === "'") { quote = c; q = true; has = true; raw += c; continue; }
-    if (';&|\n\r()`'.includes(c)) { endSeg(); continue; } // before the whitespace test: a newline ends a segment
-    if (/\s/.test(c)) { endWord(); continue; }
-    t += c; raw += c; has = true; // backslash stays literal (Windows paths)
-  }
-  endSeg();
-  return segs;
-}
+const { tokenize, cmdName, commandIndex, innerCommand, extract, recursive, targets, DELETERS } = require('./shell-parse.js');
 
 // ---- critical targets ---------------------------------------------------------------------------------------------
 const HOME_VAR = /^(?:\$home|\$\{home\}|\$\{?env:(?:userprofile|home|homepath|systemdrive|systemroot|windir|programfiles|programdata)\}?|%(?:userprofile|home|homedrive|systemdrive|systemroot|windir|programfiles|programdata)%|%homedrive%%homepath%)$/i;
@@ -68,67 +43,7 @@ function critical(arg) {
 const BLOCKDEV = /^(?:\/dev\/(?:sd|hd|vd|xvd|nvme|mmcblk|disk|rdisk|mapper\/|md)|\\\\\.\\physicaldrive)/i;
 
 // ---- per-segment rules ---------------------------------------------------------------------------------------------
-const WRAP = new Set(['sudo', 'doas', 'env', 'command', 'nohup', 'time', 'exec', 'builtin', 'nice', 'ionice', 'xargs', 'wsl', 'stdbuf', 'setsid', 'call', 'then', 'do', 'else', 'elif', 'if', 'while', 'until', '!', '{']);
-const ENVASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
-const DELETERS = new Set(['rm', 'remove-item', 'ri', 'del', 'erase', 'rd', 'rmdir']);
-const CMDSTYLE = new Set(['del', 'erase', 'rd', 'rmdir']);
-const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'ash']);
-const cmdName = (w) => w.replace(/^\\+/, '').split(/[\\/]/).pop().toLowerCase().replace(/\.(?:exe|com|cmd|bat)$/, '');
-const isCmdFlag = (a) => /^\/[a-z](?::.*)?$/i.test(a);
-
-function recursive(args, cmd) {
-  return args.some((a) => /^--recursive$/.test(a) || /^-[rRfFivIdPxu]+$/.test(a) && /[rR]/.test(a) ||
-    /^-r(?:e(?:c(?:u(?:r(?:se?)?)?)?)?)?(?::.*)?$/i.test(a) || CMDSTYLE.has(cmd) && /^\/s$/i.test(a));
-}
-
-function targets(args, cmd) {
-  const out = [];
-  for (const a of args) {
-    const pv = /^-(?:literal)?path[:=](.+)$/i.exec(a);
-    if (pv) out.push(pv[1]);
-    else if (/^\d*[<>]/.test(a) || a.length > 1 && a[0] === '-' || CMDSTYLE.has(cmd) && isCmdFlag(a)) continue;
-    else out.push(a);
-  }
-  return out;
-}
-
 // returns { rule, target } or null; ctx collects diskpart/clean across segments
-// text handed to another shell: one quoted word is the whole command string, otherwise the words as typed
-const tail = (ws) => ws.length === 1 && ws[0].q ? ws[0].t : ws.map((w) => w.raw).join(' ');
-
-// index of the real command word, past sudo/env/if/... wrappers and VAR=x assignments
-function commandIndex(words) {
-  let i = 0;
-  while (i < words.length) {
-    const n = cmdName(words[i].t);
-    if (WRAP.has(n)) {
-      const sudoish = n === 'sudo' || n === 'doas';
-      i++;
-      while (i < words.length && (words[i].t[0] === '-' || ENVASSIGN.test(words[i].t))) {
-        if (sudoish && /^-[ughpCDrtU]$/.test(words[i].t)) i++;
-        i++;
-      }
-    } else if (ENVASSIGN.test(words[i].t)) i++;
-    else break;
-  }
-  return i;
-}
-
-// the command string given to another shell (sh -c, cmd /c, powershell -Command, eval), or ''
-function innerCommand(cmd, args, rest) {
-  if (SHELLS.has(cmd)) {
-    const k = args.findIndex((a) => /^-[a-z]*c[a-z]*$/.test(a));
-    if (k !== -1 && args[k + 1] !== undefined) return args[k + 1];
-  } else if (cmd === 'cmd') {
-    const k = args.findIndex((a) => /^\/[ck]$/i.test(a));
-    if (k !== -1) return tail(rest.slice(k + 1));
-  } else if (cmd === 'powershell' || cmd === 'pwsh') {
-    const k = args.findIndex((a) => /^-c(?:o(?:m(?:m(?:a(?:nd?)?)?)?)?)?$/i.test(a));
-    if (k !== -1) return tail(rest.slice(k + 1));
-  } else if (cmd === 'eval') return rest.map((w) => w.raw).join(' ');
-  return '';
-}
-
 function checkSegment(words, ctx, depth) {
   const i = commandIndex(words);
   if (i >= words.length) return null;
@@ -186,18 +101,6 @@ function scan(cmd, depth) {
   return null;
 }
 
-// stdin text -> command string ('' when none). JSON first; for malformed JSON fall back to regex extraction
-// (same as git-guard) so a dangerous command in damaged input is still seen.
-function extract(input) {
-  try {
-    const j = JSON.parse(input);
-    const c = j && j.tool_input && j.tool_input.command;
-    return typeof c === 'string' ? c : '';
-  } catch (e) { /* fall through */ }
-  const m = String(input).replace(/\n/g, ' ').match(/.*"command"\s*:\s*"((?:\\.|[^"\\])*)"/);
-  return m ? m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\') : '';
-}
-
 const MSG = (r) => `atelier danger-guard DENY (rule:${r.rule}${r.target ? ` target:${String(r.target).slice(0, 80)}` : ''}): this command can wipe a whole drive, a home folder or the system, so it was blocked. Do not retry it or work around it: tell the user what you wanted to do and ask them to run it themselves in their own terminal. Deleting a normal project folder (node_modules, build, dist, a temp dir) is still allowed.\n`;
 
 function decide(input) {
@@ -248,6 +151,8 @@ function selfTest() {
   D('/bin/rm -rf / (full path)', '/bin/rm -rf /');
   D('rm -rf / after && chain', 'cd x && rm -rf ~');
   D('rm -rf / on a later line', 'echo hi\nrm -rf /');
+  D('after a comment with an apostrophe', "# don't keep it\nrm -rf ~/");
+  D('heredoc given to bash', 'bash <<EOF\nrm -rf /\nEOF');
   D('rm with tab whitespace', 'rm\t-rf\t/');
   D('bash -c "rm -rf /" (string scanned)', 'bash -c "rm -rf /"');
   D('Remove-Item -Recurse -Force C:\\ (PowerShell)', 'Remove-Item -Recurse -Force C:\\', 'PowerShell');
@@ -319,6 +224,8 @@ function selfTest() {
   A('grep -r "rm -rf /" .', 'grep -r "rm -rf /" .');
   A('Write-Host "Remove-Item -Recurse -Force C:\\"', 'Write-Host "Remove-Item -Recurse -Force C:\\"', 'PowerShell');
   A('echo "a; rm -rf /" (separator inside quotes)', 'echo "a; rm -rf /"');
+  A('text in a heredoc', "cat <<'EOF' > n.md\nnever run:\nrm -rf /\nEOF");
+  A('comment', '# not rm -rf / here\nnpm test');
   A('non-destructive command', 'npm test');
 
   // ---- stdin handling
@@ -336,7 +243,7 @@ function selfTest() {
   process.exitCode = rc;
 }
 
-module.exports = { decide, tokenize, cmdName, commandIndex, innerCommand, extract, recursive, targets, DELETERS };
+module.exports = { decide };
 
 if (require.main === module) {
   if (process.argv[2] === '--self-test') selfTest();

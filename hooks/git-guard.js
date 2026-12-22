@@ -10,7 +10,7 @@
 //   reset (any mode, a commit, or no path)                        reset HEAD <path>, reset -- <path>  (only unstages)
 //   stash, stash push/save/pop/apply/drop/clear/branch            stash list, show, create
 //   restore <path>, restore --staged --worktree                   restore --staged <path>             (only unstages)
-//   checkout -- <path>, ., -f, -p, <commit> <path>, <file>        checkout <branch>, -b <branch> [start]
+//   checkout -- <path>, ., -f, -p, <commit> <path>, <file or dir> checkout <branch>, -b <branch> [start]
 //   switch -f / --discard-changes                                 switch <branch>, -c <branch>
 //   clean                                                         clean -n / --dry-run
 //   worktree remove --force                                       worktree add, list, prune, remove
@@ -18,9 +18,10 @@
 //   recursive delete of a .git folder                             deleting anything else
 //
 // Quoted text is DATA (`git commit -m "git reset"` is fine), but the string given to `bash -c`, `cmd /c`,
-// `powershell -Command` or `eval` is scanned. Tokenizer and shell handling come from danger-guard.js, next to this file.
+// `powershell -Command` or `eval` is scanned. Comments and
+// heredoc text are skipped. The parser is shell-parse.js, next to this file.
 //
-// Contract: PreToolUse JSON on stdin, reads tool_input.command (and cwd, to tell a file from a branch in
+// Contract: PreToolUse JSON on stdin, reads tool_input.command (and cwd, to tell a path from a branch in
 // `git checkout <name>`). Exit 2 = DENY (stderr is shown to the agent), exit 0 = allow. Stdin that cannot be parsed =
 // allow (fail-open: an accidental guard must not lock the tools).
 // Wiring: {"hooks":{"PreToolUse":[{"matcher":"Bash|PowerShell","hooks":[{"type":"command","command":"node ~/.claude/hooks/git-guard.js"}]}]}}
@@ -28,7 +29,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { tokenize, cmdName, commandIndex, innerCommand, extract, recursive, targets, DELETERS } = require('./danger-guard.js');
+const { tokenize, cmdName, commandIndex, innerCommand, extract, recursive, targets, DELETERS } = require('./shell-parse.js');
 
 const GLOBAL_WITH_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix', '--config-env', '--exec-path']);
 // commands whose arguments are only text or names, so a later `git` word is not a command
@@ -38,12 +39,11 @@ const long = (args, name) => args.some((a) => a === name || a.startsWith(`${name
 const short = (args, letter) => args.some((a) => /^-[A-Za-z]+$/.test(a) && a.includes(letter));
 const force = (args) => long(args, '--force') || short(args, 'f');
 
-// drops redirections and a trailing comment, which are not arguments
+// drops redirections, which are not arguments
 function plainArgs(words) {
   const out = [];
   for (let i = 0; i < words.length; i++) {
     const { t, q } = words[i];
-    if (!q && t[0] === '#') break;
     if (!q && /^\d*(?:>>?|<)$/.test(t)) { i++; continue; }
     if (!q && /^\d*[<>]/.test(t)) continue;
     out.push(t);
@@ -51,9 +51,8 @@ function plainArgs(words) {
   return out;
 }
 
-function isFile(cwd, p) {
-  try { return fs.statSync(path.resolve(cwd || '.', p)).isFile(); } catch (e) { return false; }
-}
+// a name that exists in the work tree is a path; a branch with the same name makes git refuse as ambiguous anyway
+const isPath = (cwd, p) => /[\\/]$/.test(p) || p !== '-' && fs.existsSync(path.resolve(cwd || '.', p));
 
 function checkoutHurts(args, cwd) {
   if (args.includes('--') || force(args) || long(args, '--patch') || short(args, 'p') || args.some((a) => /^--pathspec-from-file/.test(a))) return true;
@@ -65,7 +64,7 @@ function checkoutHurts(args, cwd) {
   }
   if (names.some((a) => /^\.{1,2}(?:[\\/]|$)|^:[/(!^]|\*/.test(a))) return true; // ., ./x, ../x, :/x, globs: only a path looks like that
   if (creates) return false;
-  return names.length > 1 || names.length === 1 && isFile(cwd, names[0]); // <commit> <path>, or a file in the work tree
+  return names.length > 1 || names.length === 1 && isPath(cwd, names[0]); // <commit> <path>, or a file or folder
 }
 
 // words after `git` -> name of the denied rule, or ''
@@ -228,6 +227,14 @@ function selfTest() {
   runCase('git push origin +main', 'git push origin +main', 'deny');
   runCase('bash -c "git reset --hard"', 'bash -c "git reset --hard"', 'deny');
   runCase('sudo -u me git clean -fd', 'sudo -u me git clean -fd', 'deny');
+  runCase('git checkout <existing folder>', `git -C "${path.dirname(__dirname)}" checkout hooks`, 'deny');
+  runCase('git checkout src/ (trailing slash)', 'git checkout src/', 'deny');
+  runCase('after a comment with an apostrophe', "# don't keep local edits\ngit reset --hard origin/main", 'deny');
+  runCase('after a trailing comment', "cd src/ # that's it\ngit stash", 'deny');
+  runCase('after a heredoc with an apostrophe', "cat <<'EOF' > n.md\ndon't panic\nEOF\ngit reset --hard", 'deny');
+  runCase('words in a comment', '# avoid git stash here\nnpm test', 'allow');
+  runCase('words in a heredoc', "cat <<'EOF' > n.md\ngit stash is not allowed\nEOF", 'allow');
+  runCase('commit message in a heredoc', 'git commit -m "$(cat <<\'EOF\'\nfix: don\\\'t run git reset --hard\nEOF\n)"', 'allow');
   runCase('find -exec git checkout --', 'find . -name "*.js" -exec git checkout -- {} \\;', 'deny');
   runCase('$(git stash)', 'X=$(git stash)', 'deny');
   runCase('git submodule foreach git reset --hard', 'git submodule foreach git reset --hard', 'deny');

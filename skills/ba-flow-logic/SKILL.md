@@ -38,7 +38,7 @@ B6 AC từ flow tối ưu → Given/When/Then dựa Input/Output = ORACLE; Từ 
 
 **`ba-spec` là chốt chặn**: chưa có ba-spec (B6) thì CHƯA chuyển sang design. Spec nhỏ cho việc nhỏ — thêm 1 nghiệp vụ thì spec ngắn, nhưng phải có, vì nó ép trả lời "nghiệp vụ này của USER nào, vào gì ra gì, đúng là gì" trước khi vẽ màn.
 
-Template đầy đủ (format 2): `templates/ba-spec.md.template`. Chi tiết từng bước: `references/`.
+Template đầy đủ (format 2): `templates/ba-spec.md.template`. Chi tiết từng bước trong `references/`: B0b → 06 · B1–B3 → 01 · B4–B5 → 02 · B6 → 03 và 06 · bàn giao, đổi spec → 04.
 
 ---
 

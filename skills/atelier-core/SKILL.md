@@ -19,7 +19,7 @@ in `methodology/` ([methodology/README.md](methodology/README.md): index, profil
 1. **LOGIC vs REQUEST** ([05](methodology/05-logic-vs-request.md)). A question gets an answer, not an edit.
    A pasted error with no "fix" is a question.
 2. **Route minimal context** ([03](methodology/03-context-routing.md)). Trivial, one file, known path:
-   skip routing. Multi-domain or new session: spawn `router` (haiku, low) and read only what it lists.
+   skip routing. Several domains: read the app-map first; in a large unfamiliar repo `router` can list what to read.
 3. **Risk tier** ([06](methodology/06-pre-flight-checklist.md)). Score by how hard it is to undo:
    - **GREEN**: undo with git (code, UI, docs, tests, new files, read-only). Do it. Don't ask.
    - **YELLOW**: undo needs a prepared step (new table, nullable column, flag, config). Do the safe
@@ -47,7 +47,7 @@ Check a subagent's claims against the code before you rely on them. When you do 
 | Route context, score tier | `router` | haiku | low |
 | Find files, read-only lookup | `explorer` | haiku | low |
 | Mechanical edit with an exact spec (see rule below) | `builder` (override) | haiku | low |
-| Any build with a check that can fail it (test, type-check, lint, a "Done when" command) | `builder` (override) | sonnet | low |
+| Any non-RED build with a check that can fail it (test, type-check, lint, a "Done when" command) | `builder` (override) | sonnet | low |
 | Feature or bug fix with no such check | `builder` | sonnet | medium |
 | Multi-module or tricky build with no such check | `builder` (override) | sonnet | high |
 | Quick review (one lens) | `reviewer` | sonnet | medium |

@@ -19,8 +19,16 @@ function minChars() {
 // HIGH-confidence give-up phrases (matched on lowercased text). "out of scope", "impossible", "not possible" and their
 // Vietnamese forms are left out on purpose: finished replies use them ("mobile layout was out of scope, so I left it").
 const GIVEUP = [
-  'cannot be done', 'too complex', 'beyond what i can', "i'm unable to", 'i\u2019m unable to',
-  'không thể làm', 'không làm được', 'quá phức tạp',
+  'cannot be done', 'beyond what i can', "i'm unable to", 'i\u2019m unable to',
+  'không thể làm', 'không làm được',
+];
+// "too complex" is also how a review describes code, so it counts only next to a sign of stopping
+const COMPLEX = ['too complex', 'quá phức tạp'];
+const STOPPING = [/\b(?:stop|stopped|stopping|give up|giving up|leave it|left it|leaving it|skip|skipped)\b/i, /(?<!\p{L})(?:dừng|bỏ qua|để nguyên)(?!\p{L})/iu];
+// a way forward: the reply answers the question instead of giving up
+const WAY_FORWARD = [
+  /\b(?:recommend|suggest)\b/i, /\binstead\b/i, /đề xuất/i, /thay vào đó/i,
+  /(?<!\p{L})(?:nên|nhưng(?: có thể| nếu)?) (?:tách|dùng|thêm|đổi|chuyển|chia|viết|sửa|làm|tạo)(?!\p{L})/iu,
 ];
 // finished-work markers: a reply that reports work done is a report, not a give-up
 const FINISHED = [
@@ -64,9 +72,10 @@ function decide(raw) { // raw stdin text -> reason string to block, or '' to all
     const text = lastText(input).normalize('NFC');
     if (text.length < minChars()) return '';
     const low = text.toLowerCase();
-    if (!GIVEUP.some(p => low.includes(p))) return '';
+    const complex = COMPLEX.some(p => low.includes(p)) && STOPPING.some(re => re.test(text));
+    if (!complex && !GIVEUP.some(p => low.includes(p))) return '';
     if (EVIDENCE.some(re => re.test(text))) return '';
-    if (FINISHED.some(re => re.test(text))) return '';
+    if (FINISHED.some(re => re.test(text)) || WAY_FORWARD.some(re => re.test(text))) return '';
     if (SAFETY.some(p => low.includes(p))) return '';
     return 'Câu trả lời vừa rồi bỏ cuộc về tính khả thi mà chưa có bằng chứng. Đừng gán nhãn khó/dễ rồi dừng. Hãy: (1) liệt kê 2-3 hướng khác (có một hướng đổi ràng buộc: giao một phần, dùng công cụ khác, định nghĩa lại "xong", bỏ một giả định); (2) chạy thí nghiệm nhỏ nhất để kiểm chứng; (3) rồi báo lại theo định dạng blocker của skill reframe: đã thử A, B, C (kèm bằng chứng) -> chặn ở đâu -> cần gì để mở khóa -> người dùng cần quyết định gì. Báo một blocker thật kèm bằng chứng là kết thúc hợp lệ. (Nếu đây là từ chối vì an toàn/chính sách thì không áp dụng, giữ nguyên từ chối.)';
   } catch (e) {
@@ -95,6 +104,11 @@ function selfTest() {
   check('EN bug made impossible', mk(false, 'It is now impossible to submit the form twice.'), 'pass');
   check('EN not possible any more', mk(false, 'Deleting a paid invoice is not possible any more: the button is hidden and the API returns 409.'), 'pass');
   check('EN refactor of something too complex', mk(false, 'I split parseOrder into three functions because it was too complex to follow.'), 'pass');
+  check('EN review: too complex, with a fix', mk(false, 'The main problem is that parseOrder is too complex; I recommend splitting it into three functions.'), 'pass');
+  check('EN review: too complex, no fix named', mk(false, 'parseOrder is too complex: it parses, checks and saves in one place.'), 'pass');
+  check('VN nhận xét quá phức tạp', mk(false, 'Hàm parseOrder quá phức tạp, nên tách thành ba hàm nhỏ hơn.'), 'pass');
+  check('VN không làm được, có hướng khác', mk(false, 'Với cách hiện tại thì offline sync không làm được, nhưng thêm một hàng đợi ở client là đủ.'), 'pass');
+  check('VN quá phức tạp nên dừng', mk(false, 'Phần export quá phức tạp nên tôi dừng ở đây.'), 'block');
   check('VN done, phần ngoài phạm vi', mk(false, 'Đã thêm nút xuất file và test đều xanh. Giao diện mobile nằm ngoài phạm vi nên tôi để nguyên.'), 'pass');
   check('VN không khả thi trong báo cáo', mk(false, 'Xong. Phương án cache ở client không khả thi với dữ liệu này nên tôi dùng cache ở server.'), 'pass');
   check('VN đã sửa, việc không làm được nữa', mk(false, 'Đã sửa quyền: nhân viên không làm được thao tác xóa hóa đơn nữa.'), 'pass');

@@ -10,7 +10,7 @@ It is the **only** thing the builder reads about the intent, so it must stand al
 
 Delegation: the main session writes it (for complex or RED-adjacent work, ask `architect`
 (opus, high) to draft it). When `builder` executes it, start at low effort if the work order names a
-check that can fail, else medium (high for multi-module work).
+check that can fail, else medium. Multi-module work with no check, and RED-adjacent work, start at high.
 Review runs at the depth chosen below.
 
 ## 1. Check scope first
