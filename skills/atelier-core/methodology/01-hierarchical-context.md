@@ -45,7 +45,7 @@ APP-MAP (docs/app-map/NN-*.md)      < 3000 tokens / file
 2. **Mỗi module có 1 CLAUDE.md** khi module có > 5 file — lý do: AI cần catalog
 3. **App-map mỗi file 1 chủ đề canonical** — không trộn (xem nguyên tắc 02)
 4. **Pointer phải là relative path đầy đủ** — `docs/app-map/03-database.md`, không phải "xem doc database"
-5. **v2 — budget phải được hook enforce, không tự giác** — root là thuế token trả MỖI session; thực tế root phình dần qua từng commit mà không ai đếm. Cài `templates/pre-commit.hook.template` chặn ở ~24.000 chars (xem nguyên tắc 08)
+5. **v2 — budget phải được hook enforce, không tự giác** — root là thuế token trả MỖI session; thực tế root phình dần qua từng commit mà không ai đếm. Thêm vào pre-commit của project một check chặn ở ~24.000 chars (atelier không ship hook này, xem nguyên tắc 08)
 
 ### Root diet — khi root đã phình quá budget
 
@@ -112,7 +112,7 @@ my-project/
 
 ## Checklist áp dụng / Adoption checklist
 
-- [ ] Root CLAUDE.md < 6000 tokens (proxy nhanh: ~24.000 ký tự EN / ~20.000 ký tự tiếng Việt — hook tự đếm, xem nguyên tắc 08)
+- [ ] Root CLAUDE.md < 6000 tokens (proxy nhanh: ~24.000 ký tự EN / ~20.000 ký tự tiếng Việt — đếm bằng `wc -m CLAUDE.md`)
 - [ ] Mỗi module > 5 file có CLAUDE.md
 - [ ] Folder `docs/app-map/` tồn tại + README index
 - [ ] Mọi pointer đều là relative path

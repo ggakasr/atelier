@@ -55,7 +55,7 @@ Bảng tra theo stack (để agent khỏi đoán tên folder):
 | React FE | `api.ts`, `hooks.ts`, `pages/` | `shared/`: api, components, hooks, store, types, utils |
 
 - Module mới → thuộc entity nào thì vào `features/<entity đó>/`.
-- `08` khai `covers: src/` (hoặc `be/src`, `fe/src`) → cổng ghi NT12 tự chặn commit đổi cấu trúc code mà không cập nhật `08` → rule tự bảo trì.
+- `08` khai `covers: src/` (hoặc `be/src`, `fe/src`) → đổi cấu trúc code thì `08` thành SUSPECT (nguyên tắc 12), phải cập nhật cùng commit.
 - Việc cơ học (`git mv` giữ history, fix import, build verify) là năng lực nền của agent — KHÔNG cần viết vào doc, KHÔNG cần skill `/restructure` riêng.
 
 ---
@@ -79,7 +79,7 @@ docs/app-map/
 │   └── 02-adaptive-engine.md
 ├── ops/                       # Domain: vận hành (cron, state, runbook)
 │   └── ...
-└── _generated/                # Docs máy sinh — xem nguyên tắc 09
+└── _generated/                # Docs máy sinh, không sửa tay
     ├── schema.md
     └── routes.md
 ```
@@ -115,13 +115,13 @@ Quy tắc cây 2 tầng:
 | Không có last-updated | Không biết doc còn fresh không |
 | Doc nói chung chung "xem code" | Vô dụng cho AI mới onboard |
 | > 20 file vẫn để list phẳng | Numbering vô nghĩa, index phình — phân cấp domain (xem trên) |
-| Viết tay bảng schema/route inventory | Stale sau 1 tuần — máy phải sinh (nguyên tắc 09) |
+| Viết tay bảng schema/route inventory | Stale sau 1 tuần — máy phải sinh |
 
 ---
 
 ## Template app-map file / App-map file template
 
-Xem `templates/app-map-doc.md.template` cho khung chuẩn.
+Khung đầu file (tiêu đề, `Load khi`, `covers`, `last_verified`, `ttl_days`): [12 §Xương sống](12-self-optimization.md).
 
 ---
 

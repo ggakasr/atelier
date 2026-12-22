@@ -24,13 +24,13 @@ docs/app-map/ops/
 ├── 01-schedules.md          # Mọi cron/scheduled task: chạy gì, lúc nào, bằng cơ chế gì
 ├── 02-state-registry.md     # Mọi state file/bảng trạng thái: ai ghi, ai đọc, schema, reset sao
 ├── 03-external-services.md  # API ngoài: auth kiểu gì, rate limit, token hết hạn thì sao
-└── runbook-<service>.md     # 1 runbook / process chạy nền (template sẵn)
+└── runbook-<service>.md     # 1 runbook / process chạy nền
 ```
 
-**2. Templates sẵn cho cả bộ ops** — runbook: `templates/runbook.md.template`; state registry: `templates/state-registry.md.template`; schedules: `templates/ops-schedules.md.template`; external services: `templates/ops-external-services.md.template`. Runbook tối thiểu 5 mục:
+**2. Runbook** (atelier không ship template cho bộ ops, tạo file theo khung trên) tối thiểu 5 mục:
 start/stop/restart · health check (lệnh + output mong đợi) · log ở đâu · 3-5 lỗi thường gặp kèm cách xử · escalation (khi nào bó tay, gọi ai/làm gì).
 
-**3. Routing row cho sự cố** — root CLAUDE.md và `/fl` router phải có dòng:
+**3. Routing row cho sự cố** — root CLAUDE.md phải có dòng (agent `router` cũng đọc nó):
 
 | Task | Load |
 |---|---|
@@ -44,7 +44,7 @@ start/stop/restart · health check (lệnh + output mong đợi) · log ở đâ
 
 1. **≥ 1 process chạy nền = phải có `ops/`** — web app thuần request/response thì không cần
 2. **Runbook viết cho người đang cuống** — mỗi lệnh copy-paste được ngay, không "xem thêm phần X"; output mong đợi ghi kèm để biết lệnh chạy đúng hay sai
-3. **State registry là canonical** — AI không bao giờ được đoán schema state file; không có trong registry = coi như không tồn tại. Quy tắc "1 writer / 1 state" của registry mở rộng cho session song song thành "1 writer / 1 write-set" (nguyên tắc 13); phân loại state đầy đủ (canonical/generated/telemetry/ephemeral/learned/evidence) xem nguyên tắc 12 v3 §State taxonomy
+3. **State registry là canonical** — AI không bao giờ được đoán schema state file; không có trong registry = coi như không tồn tại. Quy tắc "1 writer / 1 state"; phân loại state đầy đủ (canonical/generated/telemetry/ephemeral/learned/evidence) xem nguyên tắc 12 v3 §State taxonomy
 4. **Lỗi gặp ≥ 2 lần phải có mục trong runbook** — gặp lại lần 3 mà vẫn diagnose từ đầu là bug quy trình
 5. **Sự cố là LOGIC trước, REQUEST sau** (nguyên tắc 05): diagnose bằng runbook → báo nguyên nhân → mới fix. Không "sửa mò" trên hệ thống đang chạy
 
@@ -67,5 +67,5 @@ start/stop/restart · health check (lệnh + output mong đợi) · log ở đâ
 - [ ] Project có process chạy nền → folder `docs/app-map/ops/` tồn tại
 - [ ] Mỗi process nền có `runbook-<service>.md` đủ 5 mục tối thiểu
 - [ ] `02-state-registry.md` liệt kê đủ mọi state file (đối chiếu bằng grep pattern ghi file)
-- [ ] Root CLAUDE.md + context-router có routing row "sự cố → runbook trước"
+- [ ] Root CLAUDE.md có routing row "sự cố → runbook trước"
 - [ ] Quy ước: fix sự cố → runbook update cùng commit

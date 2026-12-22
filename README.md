@@ -122,7 +122,7 @@ atelier/
 ├── agents/*.md                     router, explorer, builder, reviewer, architect
 ├── adapters/README.md              light multi-agent notes (Claude Code canonical; Codex & Antigravity)
 ├── hooks/                          pure Node hooks: pre-tool-guard (git-guard + danger-guard), giveup-guard + wire.js + .sh shims + hooks.json (plugin)
-├── scripts/                        verify-all.js, measure-footprint.js, analyze-agents.js, lint-skills.sh, check-hidden-chars.js, selftests
+├── scripts/                        verify-all.js, measure-footprint.js, analyze-agents.js, lint-skills.sh, check-links.js, check-hidden-chars.js, selftests
 └── project-template/               drop into a new repo: CLAUDE.md (tiny) + .claude/settings.json + scripts/check.cjs + docs/
     └── docs/ app-map/ · work-orders/ · decision-log/ · decisions/
 ```
@@ -219,7 +219,7 @@ atelier hook entries from `settings.json`, then install the plugin.
   git commands that discard uncommitted work or force a push, and allows their harmless forms) and `danger-guard.js` (blocks clearly catastrophic
   filesystem/disk commands) in one Node process.
 - `scripts/verify-all.js`: cross-platform runner checking `VERSION` vs `plugin.json`, `hooks.json`, JS syntax, all
-  hook self-tests, `measure-footprint.js --check`, and bash lint/selftests when bash is available. The footprint check also caps each `SKILL.md` at about 5,000 tokens,
+  hook self-tests, `check-links.js` (dead references), `measure-footprint.js --check`, and bash lint/selftests when bash is available. The footprint check also caps each `SKILL.md` at about 5,000 tokens,
   the part Claude Code keeps after a compaction.
 - `project-template/.claude/settings.json` stops Claude's file tools from reading `.env` files (`.env.example` stays
   readable) and asks before `git push`. A script that opens the file itself can still read it, so this is a guardrail

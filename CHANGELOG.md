@@ -8,6 +8,8 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - `project-template/.claude/settings.json` (denies reading `.env` files, asks before `git push`) and
   `project-template/scripts/check.cjs` (all project checks in one command), with `scripts/selftest-project-template.js`.
 
+- `scripts/check-links.js`: fails on broken links, missing `references/` files and methodology text that points to
+  ai-simple tooling atelier does not ship.
 - Global rule for corrections: fix the mistake, find and fix every copy of it, then propose one rule.
 
 ### Changed
@@ -22,6 +24,9 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - `hooks/wire.js`: new `retire` mode. Every installer run drops the `settings.json` entries of hooks atelier no longer
   ships (backup first, your own hooks kept), so deleted hook files leave no failing entries. Covered by the new
   `scripts/selftest-wire.js`.
+- Methodology files 01 to 04, 06, 08, 11, 12, 14 and 15 no longer send you to commands, templates and principles that
+  atelier does not ship (`/fl`, `/audit`, `/learn`, `templates/*.template`, principles 09, 10 and 13). 08, 12, 14 and
+  15 open with what atelier really ships: 14 used to say secret scanning was enforced, which is true only upstream.
 - Builders start at low effort when a check can fail the result, and go up one step only when it does (`atelier-core`
   matrix, `work-order`, `builder`).
 - `ui-ux-triage`, `ui-design-logic`, `ba-flow-logic` and `security-logic` load 4,600 to 4,800 tokens each instead of

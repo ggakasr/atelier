@@ -26,7 +26,7 @@ Hậu quả: drift xảy ra **ngay trong project tuân thủ tốt nhất**, và
 TẦNG 1 — pre-commit hook (BLOCK)
 ├── Migration đổi mà doc database không đổi → chặn commit
 ├── Root CLAUDE.md vượt token budget → chặn commit
-└── Schema dùng chung đổi mà contract không bump version → chặn (xem nguyên tắc 10)
+└── Schema dùng chung đổi mà contract không bump version → chặn
 
 TẦNG 2 — CI lint (WARN)
 ├── App-map file thiếu "Load khi" / last-updated → warning
@@ -39,11 +39,9 @@ TẦNG 3 — report định kỳ (MEASURE)
 └── Token budget trend: size CLAUDE.md qua thời gian
 ```
 
-Template hook sẵn dùng: `templates/pre-commit.hook.template`
+**Trong atelier**: không có hook pre-commit mẫu, không có CI lint hay report sẵn. Thứ có sẵn là các linter `*-verify.sh` trong `ba-flow-logic`, `ui-design-logic`, `security-logic`, `ui-ux-triage` (cách gắn vào pre-commit: `hooks/README.md` §Skill linters) và `scripts/check.cjs` của `project-template`. Phần còn lại bạn tự viết cho project.
 
-**Fast vs Heavy (ADR-001 Phase 1 — nguyên tắc thiết kế gate):** pre-commit CHỈ chạy fast hard gates — staged paths, migration↔doc, covers overlap, claim conflict (NT13, khi registry tồn tại), encoding/token budget — mục tiêu p95 ≤ 500ms trên POSIX; trên Windows đo thật ~3s/commit (chi phí spawn `sh` + regen doc-status mục 5 — hướng tối ưu: chuyển regen sang pre-push). Mọi việc nặng (symbol-scan, full doc report, semantic check, learning review) dồn về pre-push / merge queue / CI / doctor / audit. Hook chậm = dev `--no-verify` = toàn bộ cơ chế chết. `covers:` khai quá rộng → hạ xuống **warn** (`gate: warn`), không block oan — block oan cũng dẫn tới `--no-verify`.
-
-**Claim fast gate (hạng mục Phase 2 ưu tiên cao nhất của NT13):** staged file ∩ write_paths của claim ACTIVE thuộc branch KHÁC → BLOCK. Chỉ là đọc JSON + so path — nằm gọn trong budget 500ms, không cần CLI đầy đủ. Lease không có fencing tại commit-time chỉ là lời hứa.
+**Fast vs Heavy (nguyên tắc thiết kế gate):** pre-commit CHỈ chạy fast hard gates — staged paths, migration↔doc, covers overlap, encoding/token budget — mục tiêu p95 ≤ 500ms trên POSIX; trên Windows đo thật ~3s/commit (chi phí spawn `sh`). Mọi việc nặng (symbol-scan, full doc report, semantic check, learning review) dồn về pre-push / merge queue / CI. Hook chậm = dev `--no-verify` = toàn bộ cơ chế chết. `covers:` khai quá rộng → hạ xuống **warn** (`gate: warn`), không block oan — block oan cũng dẫn tới `--no-verify`.
 
 ---
 
@@ -87,8 +85,8 @@ Nguyên tắc gốc định nghĩa 4 metric (onboard time, doc-lag, hallucinatio
 ## Checklist áp dụng / Adoption checklist
 
 - [ ] Hook cài **versioned**: `.githooks/pre-commit` (commit vào repo) + `git config core.hooksPath .githooks` trên mỗi máy clone — KHÔNG copy vào `.git/hooks/` (chỉ 1 máy được enforce → drift quay lại, vi phạm chính rule 08)
-- [ ] `sh .githooks/pre-commit --self-test` chạy OK sau khi sửa 3 biến CONFIG
-- [ ] Pattern migration→doc đã sửa đúng cho project (default: Supabase)
+- [ ] Hook của project có self-test (1 ca phải chặn, 1 ca phải cho qua) và chạy OK
+- [ ] Pattern migration→doc đã sửa đúng cho project
 - [ ] Token budget threshold đã set (mặc định 24.000 chars; lưu ý ratchet: chỉ check khi CLAUDE.md có trong commit — vi phạm tồn đọng được ân hạn tới lần sửa kế)
-- [ ] `templates/doc-health-report.sh.template` chạy định kỳ (cron tuần), output đến kênh có người đọc (Telegram/Slack)
+- [ ] Report doc-lag (đếm doc SUSPECT theo nguyên tắc 12) chạy định kỳ, output đến kênh có người đọc (Telegram/Slack)
 - [ ] Quy ước nhóm: `--no-verify` chỉ dùng khi hotfix, phải trả nợ doc trong 24h

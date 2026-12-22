@@ -3,9 +3,12 @@
 > Ba vòng, một nguyên tắc: **mọi thay đổi của hệ phải có bằng chứng đo được từ Git**. Vòng A — doc mục khi code đổi, coupling map + 2 cổng giữ doc đúng LÚC DÙNG. Vòng B — học từ **diff được user chấp nhận** (SHA + diff là evidence, không phải cảm giác). Vòng C — nâng cấp skill qua Git branch + regression test + rollback. Không tạo nguyên tắc mới cho việc học: học là phần mở rộng của tự tối ưu.
 > *(EN: Three loops, one rule: every change to the system needs Git-measurable evidence. Loop A — docs rot when code changes; the coupling map + two gates keep docs correct AT USE TIME. Loop B — learn from user-ACCEPTED diffs. Loop C — evolve skills via Git branches + regression tests + rollback.)*
 
+> **Trong atelier (đọc trước):** dùng được ngay là khai báo `covers:` / `last_verified:` / `ttl_days:`, 3 trạng thái doc và **cổng đọc** (agent tự so git trước khi tin doc). Atelier **không ship** hook cổng ghi, report `--ci` / `--status`, file `_generated/doc-status.md`, routing-log, lệnh audit hay lệnh ghi learning event. Chỗ nào bên dưới nhắc tới chúng là mô tả của ai-simple: làm tay, tự viết cho project, hoặc bỏ qua. Không báo cáo là "hook đã chặn" khi project chưa có hook đó.
+> Kiểm một doc bằng tay: `git log --oneline --since=<last_verified> -- <các path trong covers>` có dòng nào thì doc là SUSPECT.
+
 **v2 — 2026-06-12**: thiết kế lại theo nghiên cứu (EMSE 2024: 28,9% repo top GitHub document thứ không còn tồn tại, trung bình sai 4,7 năm mới bị phát hiện; ICPC 2019: doc chỉ được sửa trong đúng commit đổi code, lỡ là sai mãi; STALE benchmark 2026: AI agent tuân theo tiền đề cũ ~70% số lần nếu staleness không được đánh dấu tường minh). Bản v1 dùng lịch tuần/tháng/quý làm trục chính — sai trục: lịch chỉ còn vai trò phụ.
 
-**v3 — 2026-07-28**: thêm vòng B (interaction learning) + vòng C (skill evolution) theo ADR-001, đã qua hội đồng phản biện (R10–R14): hợp nhất NT07 làm fast-path của vòng B; metric là survival/correction rate đo từ git (không dùng precision/confidence tự chấm); acceptance có tầng; learned rule cũng chịu cơ chế vòng A (last_verified/SUSPECT); từng bước gắn nhãn **[ACTIVE]** (prompt-level chạy được ngay) hoặc **[CONTRACT]** (chờ scripts Phase 4–5 — audit KHÔNG chấm phần CONTRACT, chấm DEFERRED).
+**v3 — 2026-07-28**: thêm vòng B (interaction learning) + vòng C (skill evolution), đã qua hội đồng phản biện: hợp nhất NT07 làm fast-path của vòng B; metric là survival/correction rate đo từ git (không dùng precision/confidence tự chấm); acceptance có tầng; learned rule cũng chịu cơ chế vòng A (last_verified/SUSPECT); từng bước gắn nhãn **[ACTIVE]** (prompt-level chạy được ngay) hoặc **[CONTRACT]** (chờ scripts Phase 4–5 — audit KHÔNG chấm phần CONTRACT, chấm DEFERRED).
 
 ---
 
@@ -39,11 +42,11 @@ ttl_days: 180
 
 ## Hai cổng đảm bảo / The two gates
 
-**CỔNG GHI (per-commit, hook — đã ship trong template):** commit đổi code nằm trong `covers` của doc nào → doc đó PHẢI được sửa hoặc bump `last_verified` trong CÙNG commit (xác nhận "tôi đã check, nội dung vẫn đúng"). Đây là quy tắc same-commit mà toàn bộ bằng chứng hội tụ về — lỡ cửa sổ commit là doc sai trung bình nhiều năm.
+**CỔNG GHI (per-commit; cần hook do project tự viết):** commit đổi code nằm trong `covers` của doc nào → doc đó PHẢI được sửa hoặc bump `last_verified` trong CÙNG commit (xác nhận "tôi đã check, nội dung vẫn đúng"). Đây là quy tắc same-commit mà toàn bộ bằng chứng hội tụ về — lỡ cửa sổ commit là doc sai trung bình nhiều năm.
 
-**CỔNG ĐỌC (verify-on-use, router + main agent):** context-router đánh dấu trạng thái từng doc trong output (đọc từ `_generated/doc-status.md` — hook regenerate MỖI COMMIT nên luôn fresh; không có status file → doc có covers bị coi là SUSPECT, **fail-closed**). Doc SUSPECT → main agent **BẮT BUỘC đối chiếu các khẳng định nó sắp dựa vào với code thật trước khi dùng** (bound phạm vi: chỉ các claim sắp dùng, không cả doc), rồi bump `last_verified` ngay trong task. `--status` còn chèn marker `<!-- DOC-STATUS: SUSPECT -->` vào CHÍNH doc — đường đọc trực tiếp không qua `/fl` cũng thấy cờ.
+**CỔNG ĐỌC (verify-on-use, router + main agent):** context-router đánh dấu trạng thái từng doc trong output (đọc từ `_generated/doc-status.md` — hook regenerate MỖI COMMIT nên luôn fresh; không có status file → doc có covers bị coi là SUSPECT, **fail-closed**). Doc SUSPECT → main agent **BẮT BUỘC đối chiếu các khẳng định nó sắp dựa vào với code thật trước khi dùng** (bound phạm vi: chỉ các claim sắp dùng, không cả doc), rồi bump `last_verified` ngay trong task. `--status` còn chèn marker `<!-- DOC-STATUS: SUSPECT -->` vào CHÍNH doc — đường đọc trực tiếp không qua router cũng thấy cờ.
 
-**Ranh giới của lời bảo đảm (nói thẳng, không nói quá):** điều được đảm bảo bằng cơ chế là *sai sót không vượt qua được thời điểm sử dụng* khi: (1) doc-status fresh — hook regenerate mỗi commit; cửa sổ mù gồm thay đổi chưa commit **và commit lách hook bằng `--no-verify` cho tới hooked-commit hoặc lần CI kế tiếp** (defense-in-depth bắt được, nhưng có độ trễ); (2) agent đi qua `/fl` hoặc thấy marker trong doc; (3) agent tuân thủ lệnh verify — tầng cuối này là prompt-level, được gia cố bằng marker hiển thị tại chỗ (STALE: staleness phải machine-visible thì agent mới không tin tiền đề cũ) và bằng audit spot-check các lần bump (bump phải kèm commit message `re-verify(<doc>): <claims đã check>` — bump không có claims là red flag rubber-stamp); (4) attestation là gate-1-shaped, kế thừa đúng giới hạn của cổng ghi: máy xác nhận *co-change*, không xác nhận *nội dung* — và có residual hẹp: bypass trên path A của doc multi-covers có thể được "xí xóa" bởi lần làm việc hợp lệ sau đó trên path B + sửa doc (marker thường vẫn nằm trong doc nhắc người sửa, nhưng đây là lỗ được NÊU TÊN, audit soi được). Đây là giảm rủi ro rất mạnh có điều kiện nêu rõ — không phải phép màu tuyệt đối, và chính vì nêu rõ nên audit đo được từng điều kiện một.
+**Ranh giới của lời bảo đảm (nói thẳng, không nói quá):** điều được đảm bảo bằng cơ chế là *sai sót không vượt qua được thời điểm sử dụng* khi: (1) doc-status fresh — hook regenerate mỗi commit; cửa sổ mù gồm thay đổi chưa commit **và commit lách hook bằng `--no-verify` cho tới hooked-commit hoặc lần CI kế tiếp** (defense-in-depth bắt được, nhưng có độ trễ); (2) agent đi qua `router` hoặc thấy marker trong doc; (3) agent tuân thủ lệnh verify — tầng cuối này là prompt-level, được gia cố bằng marker hiển thị tại chỗ (STALE: staleness phải machine-visible thì agent mới không tin tiền đề cũ) và bằng audit spot-check các lần bump (bump phải kèm commit message `re-verify(<doc>): <claims đã check>` — bump không có claims là red flag rubber-stamp); (4) attestation là gate-1-shaped, kế thừa đúng giới hạn của cổng ghi: máy xác nhận *co-change*, không xác nhận *nội dung* — và có residual hẹp: bypass trên path A của doc multi-covers có thể được "xí xóa" bởi lần làm việc hợp lệ sau đó trên path B + sửa doc (marker thường vẫn nằm trong doc nhắc người sửa, nhưng đây là lỗ được NÊU TÊN, audit soi được). Đây là giảm rủi ro rất mạnh có điều kiện nêu rõ — không phải phép màu tuyệt đối, và chính vì nêu rõ nên audit đo được từng điều kiện một.
 
 Chi phí cổng đọc tự giảm dần: mỗi lần verify là một lần bump `last_verified` → doc nóng (được dùng nhiều) gần như luôn VERIFIED; chỉ doc lạnh quay lại sau thời gian dài mới trả phí verify — đúng lúc đáng trả nhất.
 
@@ -57,7 +60,7 @@ Chi phí cổng đọc tự giảm dần: mỗi lần verify là một lần bum
 | **Mỗi lần dùng doc** (sự kiện) | router + main agent | Cổng đọc: SUSPECT → verify trước khi tin → bump last_verified |
 | **Mỗi PR / tuần** | report `--ci` | Doc-lag (xem Đo lường), escaped-drift, broken ref, `_generated` stale, regenerate `doc-status.md` |
 | **Tháng** (lịch — việc không có sự kiện trigger) | AI session, người đọc 5' | Promote buffer 20-recent → file riêng; root diet nếu ≥ 80% budget; consolidate memory |
-| **Quý** (lịch) | `/audit` | CHỈ còn 3 việc lịch thật sự cần: trend report, verify doc KHÔNG có covers (vision/decision), fire-drill runbook. Mọi verify doc-có-covers đã chạy theo sự kiện |
+| **Quý** (lịch) | audit làm tay | CHỈ còn 3 việc lịch thật sự cần: trend report, verify doc KHÔNG có covers (vision/decision), fire-drill runbook. Mọi verify doc-có-covers đã chạy theo sự kiện |
 
 ---
 
@@ -96,7 +99,7 @@ Chi phí cổng đọc tự giảm dần: mỗi lần verify là một lần bum
 
 ## Tự chấm điểm — judge phải neo vào số đo / De-noised audit
 
-Quý 1 lần, `/audit` (slash command, read-only trừ `docs/audit-history.md`):
+Quý 1 lần, audit làm tay (chỉ đọc, trừ `docs/audit-history.md`):
 1. Điểm mỗi nguyên tắc phải **neo vào sub-metric deterministic có sẵn lệnh đo** (doc-lag, escaped-drift, budget, hook self-test, covers coverage %...) — LLM chỉ diễn giải và bắt vùng xám, không chấm cảm tính
 2. **"Hệ đang mục" chỉ được tuyên bố khi metric deterministic cũng xấu đi** — điểm judge LLM dao động giữa các lần chạy; 2 mẫu của máy đo nhiễu không phải trend
 3. Semantic verify sâu: 3 doc hotspot cao nhất (theo công thức hotspot) — claim-by-claim vs code
@@ -106,7 +109,7 @@ Quý 1 lần, `/audit` (slash command, read-only trừ `docs/audit-history.md`):
 
 # VÒNG B — Interaction learning (v3): học từ diff được chấp nhận
 
-> **STATUS từng bước**: capture qua `/learn` cuối phiên = **[ACTIVE]** (template `learn.command.md.template` — `ai-simple init` cài thành `.claude/commands/learn.md`); scripts decision-extract/compile/telemetry tự động = **[CONTRACT — Phase 4]**. Audit chấm phần CONTRACT là DEFERRED, không chấm vòng lặp không tồn tại.
+> **STATUS từng bước**: ghi tay learning event cuối phiên = **[ACTIVE]**; scripts decision-extract/compile/telemetry tự động = **[CONTRACT — Phase 4]**. Audit chấm phần CONTRACT là DEFERRED, không chấm vòng lặp không tồn tại.
 
 ## Evidence chain — SHA là bằng chứng, không phải cảm giác
 
@@ -115,7 +118,7 @@ base_sha (mốc bắt đầu) → initial_sha (bản AI làm đầu) → revisio
 → accepted_sha (bản cuối được chấp nhận)
 ```
 
-Learning event (JSON, per-session; **[ACTIVE]** = ghi tay qua `/learn`, **[CONTRACT]** = script extract):
+Learning event (JSON, per-session; **[ACTIVE]** = ghi tay, **[CONTRACT]** = script extract):
 
 ```json
 {
@@ -235,21 +238,6 @@ Candidate (mức 3) → xác định owner logic (skill nào/NT nào sở hữu)
 
 ---
 
-## Phối hợp NT12 ↔ NT13 (parallel mode)
-
-Worker KHÔNG cùng commit các file global — đụng nhau chính là loại conflict NT13 sinh ra để tránh:
-
-| Dữ liệu | Worker | Integrator |
-|---|---|---|
-| Entity code/doc/test | Commit trong lot | Review |
-| `_generated/doc-status.md` | Tính on-demand, không commit | Regenerate canonical sau merge |
-| `docs/.fl-routing-log` | Per-session buffer | Aggregate |
-| Learning events (vòng B) | Per-session/lot (`docs/learning/events/<run>-<lot>.jsonl`) | **[ACTIVE — thủ công]**: integrator gom vào `docs/learning/events.jsonl` khi chạy `/learn` cấp run, SAU accepted integration SHA (bước có trong end-of-run checklist doc 13) |
-| `docs/.escaped-drift.log` | Per-session | Aggregate |
-| `docs/audit-history.md` | Không sửa | Single writer |
-
-Accepted integration SHA của run là mốc tổng hợp learning events toàn run — diff được merge mới là diff "được chấp nhận". **REMAP SHA khi gom (bắt buộc)**: merge queue REBASE lot branch → `accepted_sha` per-lot thành orphan (sau `git gc` là SHA ma). Khi integrator gom event vào `events.jsonl`: ghi `accepted_sha` = **integration SHA sau merge của lot đó** (giữ SHA cũ vào trường `lot_sha_pre_rebase` làm archive). Đây chính là bài "so SHA sau rebase" của NT13 áp vào learning — không remap thì survival đo sai và audit spot-check false-positive trên event hợp lệ.
-
 ## State taxonomy — cái gì sống ở đâu
 
 | Loại state | Ví dụ | Nơi lưu |
@@ -257,7 +245,7 @@ Accepted integration SHA của run là mốc tổng hợp learning events toàn 
 | Canonical authored | CLAUDE.md, app-map, ADR, contract | Git |
 | Generated cache | `_generated/` schema, routes, doc-status | Integrator/CI regenerate |
 | Telemetry | routing-log, drift-log, learning events | Per-session → aggregate |
-| Ephemeral coordination | claims, lease, lock (NT13) | `GIT_COMMON_DIR` — KHÔNG commit |
+| Ephemeral coordination | lock của phiên đang chạy | `GIT_COMMON_DIR` — KHÔNG commit |
 | Active learned rules | project/user/domain rule files | Canonical scoped file (Git, có last_verified) |
 | Raw evidence | before/after, diffs | Archive — không auto-load vào context |
 
@@ -287,11 +275,10 @@ Accepted integration SHA của run là mốc tổng hợp learning events toàn 
 ## Checklist áp dụng / Adoption checklist
 
 - [ ] Mọi app-map doc gắn code có `covers:` + `last_verified:` + `ttl_days:` (audit đo % coverage)
-- [ ] Hook có check covers-sync (cổng ghi) — `--self-test` pass
-- [ ] `_generated/doc-status.md` được regenerate (report `--status`) và router đọc nó (cổng đọc)
-- [ ] `docs/.fl-routing-log` + `docs/audit-history.md` được commit (append-only)
-- [ ] `/audit` kỳ đầu đã chạy: điểm neo metric, backlog có owner + deadline
+- [ ] Cổng đọc: agent so `covers` với git trước khi tin doc (lệnh ở đầu file)
+- [ ] (nếu project tự viết hook) check covers-sync có self-test pass
+- [ ] Audit kỳ đầu đã làm: điểm neo metric, backlog có owner + deadline
 - [ ] Đã xóa mọi rule "drift % thấp → siết hook" nếu retrofit từ v1
-- [ ] (v3) Cuối phiên có revision đáng nhớ → `/learn` ghi learning event (evidence enum, không confidence số)
+- [ ] (v3) Cuối phiên có revision đáng nhớ → ghi tay learning event (evidence enum, không confidence số)
 - [ ] (v3) Active learned rules có evidence links + `last_verified` + rollback condition
 - [ ] (v3) Audit chấm vòng B/C bằng survival/correction rate khi có dữ liệu — chưa có → DEFERRED

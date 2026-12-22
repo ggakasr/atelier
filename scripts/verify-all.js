@@ -86,7 +86,9 @@ for (const f of ['git-guard.js', 'danger-guard.js', 'pre-tool-guard.js', 'giveup
 
 for (const s of ['selftest-wire.js', 'selftest-project-template.js']) run(`scripts/${s}`, process.execPath, [path.join('scripts', s)]);
 
-// 5. Footprint budget check
+// 5. Dead references and footprint budget
+run('scripts/check-links.js --self-test', process.execPath, [path.join('scripts', 'check-links.js'), '--self-test']);
+run('scripts/check-links.js', process.execPath, [path.join('scripts', 'check-links.js')]);
 run('scripts/measure-footprint.js --check', process.execPath, [path.join('scripts', 'measure-footprint.js'), '--check']);
 
 // 6. Bash-based lint & self-tests (when bash is available)

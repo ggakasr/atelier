@@ -15,7 +15,7 @@ the agent has to load every session.
 | 07 | [Memory as feedback](07-memory-as-feedback.md) | Active (Claude Code memory) |
 | 08 | [Automated enforcement](08-automated-enforcement.md) | Reference only. Atelier ships only the opt-in hooks in `hooks/` and the per-skill `*-verify.sh` linters |
 | 11 | [Ops layer](11-ops-layer.md) | Active when a project has background processes |
-| 12 | [Self-optimization](12-self-optimization.md) | Partly active: the coupling map and verify-on-use read gate. Loops B and C assume upstream tooling |
+| 12 | [Self-optimization](12-self-optimization.md) | Partly active: the coupling map and verify-on-use read gate. Loops B and C work by hand only |
 | 14 | [Security gate](14-security-gate.md) | Active, through `security-logic` |
 | 15 | [Build discipline](15-build-discipline.md) | Active |
 
@@ -38,5 +38,5 @@ workflows, `/audit` and `/learn` commands, evals, and principles 09 (generated d
 10 (cross-repo contracts) and 13 (parallel sessions). Claude Code's own worktree isolation
 covers most solo parallel work. Read upstream ai-simple if a project outgrows this.
 
-Mentions of `npx ai-simple ...`, `doctor`, `doc-health-report`, `/audit` or hook items such as `1d`/`1e`/`1f`
-in these files refer to upstream tooling that atelier does not install.
+Files 08, 12, 14 and 15 open with a note on what atelier ships and what stays upstream. Anything still marked
+"upstream", or a hook item such as `1d` / `1e` / `1f`, is ai-simple tooling that atelier does not install.

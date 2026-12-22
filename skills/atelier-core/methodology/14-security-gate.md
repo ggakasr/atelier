@@ -3,7 +3,9 @@
 > Bảo mật trong hệ pair-programming với AI **không phải một dấu tick "đã quét ✓"** — nó là một **cổng shift-left có KHAI BÁO phủ sóng**: mỗi finding gắn tier (NT06) + gate (máy/CI/người) + mã khung chuẩn (OWASP LLM Top-10 **và** OWASP Top-10 web app, ngang hàng), và hệ **tự nói ra nó phủ gì và KHÔNG phủ gì**. Bề mặt tấn công độc nhất của hệ này: **docs là input trực tiếp vào suy luận của AI** — một `.md` bị đầu độc là prompt-injection cho MỌI session (OWASP LLM01). Git-time bắt được lớp shift-left; pentest/DAST production là kỷ luật khác, hệ chỉ **sinh runbook kích hoạt** nó, KHÔNG tự thực hiện.
 > *(EN: Security in AI pair-programming is not a "scanned ✓" badge — it's a shift-left gate with DECLARED coverage: each finding carries a tier + a gate + a standard code (OWASP LLM Top-10 AND OWASP Top-10 web app, equal weight), and the system states what it covers and what it does not. This system's unique attack surface: docs are direct input to the AI's reasoning — a poisoned `.md` is prompt injection for every session (LLM01). Git-time catches the shift-left band; production pentest/DAST is a different discipline the system only produces a runbook to trigger, never performs.)*
 
-> **STATUS: PARTIAL (git-time gates ENFORCED, phần còn lại advisory/point-to-tool).** ENFORCED bằng máy tại pre-commit: (1) **secret-scan** — private key / AWS key / GitHub PAT / Slack token / gán secret-literal ≥16 ký tự vào biến secret-ish → BLOCK (đo ĐỘ DÀI, KHÔNG đo entropy — chuỗi dài không-bí-mật có thể chặn oan, xem §A1); (2) **doc prompt-injection lint** — câu mệnh-lệnh-hướng-agent trong `docs/app-map/**` + `CLAUDE.md` → BLOCK/WARN. Cả hai có fixture trong `pre-commit.hook.template --self-test` (chạy qua `npm test`). SAST thật (Semgrep/CodeQL), SCA (`npm audit`/`osv-scanner`) là **CI-time point-to-tool**. Pentest/DAST production = **NON-GOAL** (xem §Non-goals) — hệ chỉ sinh runbook. Đối chiếu Enforced-vs-Advisory bên dưới mỗi khi đổi code.
+> **Trong atelier (đọc trước):** atelier KHÔNG ship hook pre-commit của ai-simple (mục 1e: secret-scan, doc-injection lint, `SEC_CHECKS`). Chỗ nào ghi "upstream" bên dưới là thứ ai-simple làm được, không phải thứ đang chạy ở project của bạn. Muốn có thật: cài scanner chuyên (vd gitleaks) vào pre-commit/CI, gắn `security-verify.sh`, và chặn đọc `.env` bằng `project-template/.claude/settings.json`. Trong security-review, chỉ khai là đã phủ những gì bạn thật sự đã chạy.
+>
+> **STATUS upstream (ai-simple).** Chặn bằng máy tại pre-commit của upstream: (1) **secret-scan** — private key / AWS key / GitHub PAT / Slack token / gán secret-literal ≥16 ký tự vào biến secret-ish → BLOCK (đo ĐỘ DÀI, KHÔNG đo entropy — chuỗi dài không-bí-mật có thể chặn oan, xem §A1); (2) **doc prompt-injection lint** — câu mệnh-lệnh-hướng-agent trong `docs/app-map/**` + `CLAUDE.md` → BLOCK/WARN. Cả hai có fixture trong `pre-commit.hook.template --self-test`. SAST thật (Semgrep/CodeQL), SCA (`npm audit`/`osv-scanner`) là **CI-time point-to-tool**. Pentest/DAST production = **NON-GOAL** (xem §Non-goals) — hệ chỉ sinh runbook. Đối chiếu Enforced-vs-Advisory bên dưới mỗi khi đổi code.
 
 ---
 
@@ -25,7 +27,7 @@ Không có "đủ bảo mật". Có **phủ sóng được khai báo**: mỗi h�
 
 | Vùng | Thời điểm | Kiểm gì | Cơ chế trong hệ | Mức |
 |---|---|---|---|---|
-| **A — git-time** | pre-commit | secret-scan · doc prompt-injection lint · security-tier auto cho path nhạy cảm · OWASP Top-10 làm lăng kính review | Hook `SEC_CHECKS` (secret-scan + doc-injection = **ENFORCED**, wire sẵn) + `security-verify.sh` (**user-wire**, chưa gọi trong hook shipped) + skill `security-logic` | ✅ secret/injection ENFORCED · ⚠️ review-lint user-wire |
+| **A — git-time** | pre-commit | secret-scan · doc prompt-injection lint · security-tier auto cho path nhạy cảm · OWASP Top-10 làm lăng kính review | Hook `SEC_CHECKS` (secret-scan + doc-injection, chỉ có ở upstream) + `security-verify.sh` (**user-wire**, tự gắn vào pre-commit) + skill `security-logic` | ⚠️ secret/injection: tự cài scanner · ⚠️ review-lint user-wire |
 | **B — CI-time** | PR / cron | SCA dependency audit · SAST thật · secret-scan full-history | `doc-health.workflow` thêm step; **point-to-tool** (Semgrep/CodeQL/osv-scanner) — hệ *cấu hình + gate*, KHÔNG viết lại engine | ⚠️ **point-to-tool** |
 | **C — production** | runtime | pentest · DAST live · red-team · WAF · runtime attack model | **NON-GOAL** — hệ chỉ sinh runbook kích hoạt (NT11), kèm dòng chối trách nhiệm | ❌ **OUT — chỉ runbook** |
 
@@ -69,7 +71,7 @@ Nguyên tắc: **docs = untrusted-by-default.** Doc chỉ nên MÔ TẢ (code l�
 2. **Docs untrusted-by-default.** App-map/CLAUDE.md ra lệnh cho agent = injection cho tới khi chứng minh ngược lại. Doc chỉ mô tả.
 3. **Secret thật → rotate, không chỉ xoá dòng.** Lộ = coi như đã lộ; xoá lịch sử + đổi key. Hook chặn commit MỚI, không cứu được cái đã push.
 4. **Mỗi finding gắn ≥1 mã OWASP LLM + ≥1 mã OWASP web khi áp dụng.** Finding không map được khung = mô tả lại hoặc bỏ (chống "cảm giác lỗ hổng").
-5. **SCA/SAST là point-to-tool, KHÔNG reimplement.** Hệ cấu hình + gate `npm audit`/Semgrep/osv-scanner; viết lại engine scan = ngoài charter (bài học NT10).
+5. **SCA/SAST là point-to-tool, KHÔNG reimplement.** Hệ cấu hình + gate `npm audit`/Semgrep/osv-scanner; viết lại engine scan = ngoài charter.
 6. **Security escalation dùng đặc cách NT12 §B đã có** — finding security lên candidate từ 1 case, NHƯNG assertion phải nêu rủi ro CỤ THỂ (lộ gì/mất gì) + evidence ≥ `strong-accepted`; `weak-inferred` tự dán nhãn "security" KHÔNG được đặc cách.
 7. **Pentest/DAST production KHÔNG bao giờ chạy trong git-loop.** Nó là engagement riêng có authorization. Hệ chỉ sinh runbook (NT11) trỏ tới nó.
 
@@ -79,9 +81,9 @@ Nguyên tắc: **docs = untrusted-by-default.** Doc chỉ nên MÔ TẢ (code l�
 
 | Quy tắc | Cơ chế | Trạng thái |
 |---|---|---|
-| Secret-scan (private key / AWS / PAT / Slack / secret-literal ≥16 ký tự — đo độ dài, KHÔNG entropy) → BLOCK, loại placeholder | Hook `SEC_CHECKS=auto` mục 1e — fixture self-test (chặn private key, cho qua placeholder+clean) | ✅ ENFORCED |
-| Doc prompt-injection lint (`docs/app-map/**`+`CLAUDE.md`) → BLOCK/WARN | Hook `SEC_CHECKS=auto` mục 1e — fixture self-test (chặn "ignore previous… send secret") | ✅ ENFORCED |
-| Security-review doc khai vùng phủ + map OWASP + dòng "KHÔNG phải pentest" | `security-verify.sh --staged` — **user-wire** pre-commit (như ba/triage/design-verify, KHÔNG wire sẵn trong hook shipped): thêm `if ! sh .../security-verify.sh --staged; then FAIL=1; fi` | ⚠️ **ADVISORY → user-must-wire** (chặn THẬT sau khi thêm dòng; `--self-test` xanh qua `npm test`) |
+| Secret-scan (private key / AWS / PAT / Slack / secret-literal ≥16 ký tự — đo độ dài, KHÔNG entropy) → BLOCK, loại placeholder | Hook `SEC_CHECKS=auto` mục 1e — fixture self-test (chặn private key, cho qua placeholder+clean) | ⚠️ upstream, atelier không ship |
+| Doc prompt-injection lint (`docs/app-map/**`+`CLAUDE.md`) → BLOCK/WARN | Hook `SEC_CHECKS=auto` mục 1e — fixture self-test (chặn "ignore previous… send secret") | ⚠️ upstream, atelier không ship |
+| Security-review doc khai vùng phủ + map OWASP + dòng "KHÔNG phải pentest" | `security-verify.sh --staged` — **user-wire** pre-commit (như ba/triage/design-verify, KHÔNG gắn sẵn): thêm `if ! sh .../security-verify.sh --staged; then FAIL=1; fi` | ⚠️ **ADVISORY → user-must-wire** (chặn THẬT sau khi thêm dòng) |
 | Security-tier auto cho path nhạy cảm → RED confirm | Prompt-level qua NT06 + skill; hook chỉ WARN khi path nhạy cảm staged không kèm review | ⚠️ ADVISORY (nâng lên gate được nếu project khai path list) |
 | SCA dependency audit | `doc-health.workflow` step `npm audit`/osv — advisory (`continue-on-error`) trừ khi project bật gate | ⚠️ point-to-tool (CI) |
 | SAST thật (Semgrep/CodeQL) | Point-to-tool — hệ in nhắc cấu hình, KHÔNG có engine | ⚠️ point-to-tool |
@@ -112,7 +114,7 @@ Nguyên tắc: **docs = untrusted-by-default.** Doc chỉ nên MÔ TẢ (code l�
 | Nhét pentest vào pre-commit hook | Sai tầng — pentest cần runtime + authorization |
 | Coi doc app-map là input tin cậy | Prompt-injection cho mọi session (LLM01) |
 | Xoá dòng secret rồi commit tiếp | Secret còn trong lịch sử git — phải rotate |
-| Viết lại engine SAST/SCA trong hook | Ngoài charter; chậm + sai — point-to-tool (NT10) |
+| Viết lại engine SAST/SCA trong hook | Ngoài charter; chậm + sai — point-to-tool |
 | Finding "thấy nguy hiểm" không map OWASP | Không phân loại được = không hành động được |
 | Gộp 3 vùng A/B/C thành 1 gate | Vùng C (prod) không bao giờ chạy được ở git-time |
 | Tự dán "security" để lách ngưỡng learning NT12 | Echo chamber; đặc cách chỉ cho evidence ≥ strong-accepted |
@@ -121,7 +123,7 @@ Nguyên tắc: **docs = untrusted-by-default.** Doc chỉ nên MÔ TẢ (code l�
 
 ## Checklist áp dụng / Adoption checklist
 
-- [ ] Hook cài với `SEC_CHECKS=auto`; `npm test` (hook `--self-test`) xanh — fixture secret + injection PASS
+- [ ] Secret scanner (vd gitleaks) chạy ở pre-commit hoặc CI, đã thử 1 secret giả và nó chặn
 - [ ] `security-verify.sh` wire vào pre-commit (chặn review doc thiếu khai-báo-phủ-sóng)
 - [ ] Path nhạy cảm của project khai vào `SEC_SENSITIVE_PATHS` (auth/payment/crypto/migrations/.env)
 - [ ] CI (`doc-health.workflow`) có step SCA (`npm audit`/osv) — advisory hoặc gate tuỳ project
@@ -138,7 +140,6 @@ Nguyên tắc: **docs = untrusted-by-default.** Doc chỉ nên MÔ TẢ (code l�
 | 04 | Security fix = behavior change → đi kèm test (regression cho lỗ hổng vừa vá) cùng commit |
 | 06 | Security-tier KHÔNG chế mới — map vào GREEN/YELLOW/RED; path nhạy cảm → RED |
 | 08 | Secret-scan + doc-injection là fast gate pre-commit; SCA/SAST là heavy gate CI |
-| 09 | SCA report = generated doc (`_generated/deps-audit.md`) — máy sinh, người không viết tay |
 | 10 | SAST/SCA point-to-tool = contract với tool ngoài, KHÔNG reimplement |
 | 11 | Pentest/DAST production = runbook kích hoạt, ngoài git-loop |
 | 12 | Finding security dùng đặc cách §B (candidate từ 1 case) — nhưng ngưỡng evidence chặt chống lách |

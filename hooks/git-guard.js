@@ -130,7 +130,7 @@ function scan(text, cwd, depth) {
   return '';
 }
 
-const PATCH = 'revert chỉ qua patch-file của chính loop (git apply -R), xem skills/ui-ux-triage/references/02-team.md §4.4 (NT13/ADR-001).';
+const PATCH = 'revert chỉ qua patch-file của chính loop (git apply -R), xem skills/ui-ux-triage/references/02-team.md §4.4.';
 const ASK = 'nói rõ cho user bạn định làm gì và để user tự chạy.';
 const ADVICE = {
   reset: `${PATCH} Chỉ muốn unstage: git reset HEAD <file>.`,

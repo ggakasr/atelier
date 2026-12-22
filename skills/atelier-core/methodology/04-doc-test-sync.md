@@ -2,7 +2,7 @@
 
 > **Behavior change ↔ test. Documented change ↔ doc. Cùng commit.** Code đổi HÀNH VI mà không có test = future bug; code đổi thứ ĐƯỢC DOCUMENT (nằm trong `covers:` của doc nào đó) mà không sửa/re-verify doc = doc sai ngay commit sau. Code ngoài cả hai vùng (pure UI tweak, config nhỏ) đi tự do — invariant cứng nhưng có ranh giới, không phải "mọi commit phải kèm đủ bộ ba".
 
-**v2 — 2026-07-28 (ADR-001 Phase 1):** phát biểu lại invariant từ "mọi code change bắt buộc doc + test" thành cặp điều kiện behavior↔test / documented↔doc như trên — hợp thức hóa đúng cách hook đã enforce từ trước (covers-based, xem §Cách enforce). **Parallel mode (NT13):** doc + test của entity đi CÙNG LOT với code; riêng doc thuộc shared zone (`docs/contracts/`, app-map README) worker không được commit → **deferred-doc-at-integration**: integrator commit phần doc đó ở bước merge queue, cùng lần regenerate global outputs.
+**v2 — 2026-07-28:** phát biểu lại invariant từ "mọi code change bắt buộc doc + test" thành cặp điều kiện behavior↔test / documented↔doc như trên (covers-based, xem §Cách enforce). Làm song song trên nhiều worktree: doc + test đi cùng nhánh với code; doc dùng chung (app-map README) sửa một lần khi merge.
 
 ---
 
@@ -21,9 +21,9 @@ Code change → doc update bắt buộc:
 | Code change | Doc bắt buộc update |
 |---|---|
 | Thêm/xoá file trong `src/<module>/` | `src/<module>/CLAUDE.md` (count + entry) |
-| Thêm route mới hoặc xoá route | `docs/app-map/01-pages-and-navigation.md` (+ regenerate `_generated/routes.md`) |
+| Thêm route mới hoặc xoá route | `docs/app-map/01-pages-and-navigation.md` (+ regenerate doc máy sinh nếu có) |
 | Thêm/sửa Dialog/Sheet/Drawer | `docs/app-map/02-dialogs-and-forms.md` |
-| Migration (table/column/RLS) | `docs/app-map/03-database-and-automation.md` + regenerate types + `_generated/schema.md` |
+| Migration (table/column/RLS) | `docs/app-map/03-database-and-automation.md` + regenerate types (và doc máy sinh nếu có) |
 | Edge function mới / xoá | `docs/app-map/04-edge-functions.md` |
 | Permission / role matrix change | `docs/app-map/05-permissions-and-gates.md` |
 | User flow mới | `docs/app-map/06-user-flows.md` |
@@ -78,7 +78,7 @@ Phải note rõ trong commit message: `style(ui): đổi padding card — skip t
 
 > **v2 — 2026-06-11**: enforcement chi tiết chuyển sang [08-automated-enforcement.md](08-automated-enforcement.md). Tóm tắt phân tầng:
 
-1. **Pre-commit hook** (`templates/pre-commit.hook.template`): **BLOCK** cho invariant cốt tử — (a) migration đổi mà doc database không đổi (hoặc không regenerate `_generated/schema.md`, nguyên tắc 09); (b) **covers-sync** (nguyên tắc 12 v2): code đổi trong vùng `covers:` của doc nào thì doc đó phải được sửa hoặc bump `last_verified:` cùng commit — đây là phiên bản máy-enforce của chính invariant này. Code ngoài mọi vùng covers không bị chặn (pure UI tweak tự do)
+1. **Pre-commit hook** (của project; atelier không ship hook mẫu): **BLOCK** cho invariant cốt tử — (a) migration đổi mà doc database không đổi; (b) **covers-sync** (nguyên tắc 12 v2): code đổi trong vùng `covers:` của doc nào thì doc đó phải được sửa hoặc bump `last_verified:` cùng commit — đây là phiên bản máy-enforce của chính invariant này. Code ngoài mọi vùng covers không bị chặn (pure UI tweak tự do)
 2. **Pull request template**: checklist 6 ô trên, force tick
 3. **AI agent rule**: rule trong `CLAUDE.md` — "Trước khi say done, verify checklist 6 ô"
 4. **Code reviewer**: reject PR thiếu doc/test, không exception
