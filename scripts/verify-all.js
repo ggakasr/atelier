@@ -84,7 +84,7 @@ for (const f of ['git-guard.js', 'danger-guard.js', 'pre-tool-guard.js', 'giveup
   run(`hooks/${f} --self-test`, process.execPath, [path.join('hooks', f), '--self-test']);
 }
 
-run('scripts/selftest-wire.js', process.execPath, [path.join('scripts', 'selftest-wire.js')]);
+for (const s of ['selftest-wire.js', 'selftest-project-template.js']) run(`scripts/${s}`, process.execPath, [path.join('scripts', s)]);
 
 // 5. Footprint budget check
 run('scripts/measure-footprint.js --check', process.execPath, [path.join('scripts', 'measure-footprint.js'), '--check']);

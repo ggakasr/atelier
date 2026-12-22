@@ -25,4 +25,5 @@
 
 - Docs layout: `docs/app-map/` (ba-spec, design-spec, security-review — canonical, with `covers:` / `last_verified:` frontmatter) · `docs/work-orders/` (work orders + `deferred.md`) · `docs/decision-log/` (append-only per-task logs) · `docs/decisions/` (ADRs).
 - Workflow and delegation: skill `atelier-core`. Templates live in the skills (`ba-flow-logic/templates`, `ui-design-logic/design-spec.md.template`, `work-order/templates`, `decision-log/templates`) and in `docs/*/_template*.md` here.
-- Test command: `{{vd npm test}}` · Lint: `{{vd npm run lint}}`
+- Chạy mọi kiểm tra bằng 1 lệnh: `node scripts/check.cjs` (tự lấy typecheck/lint/test/build trong `package.json`; stack khác thì khai trong file đó). Test riêng: `{{vd npm test}}`
+- `.claude/settings.json`: chặn đọc `.env`, hỏi trước khi `git push`.

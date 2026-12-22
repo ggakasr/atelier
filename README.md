@@ -122,7 +122,7 @@ atelier/
 ├── adapters/README.md              light multi-agent notes (Claude Code canonical; Codex & Antigravity)
 ├── hooks/                          pure Node hooks: pre-tool-guard (git-guard + danger-guard), giveup-guard + wire.js + .sh shims + hooks.json (plugin)
 ├── scripts/                        verify-all.js, measure-footprint.js, analyze-agents.js, lint-skills.sh, check-hidden-chars.js, selftests
-└── project-template/               drop into a new repo: CLAUDE.md (tiny) + docs/
+└── project-template/               drop into a new repo: CLAUDE.md (tiny) + .claude/settings.json + scripts/check.cjs + docs/
     └── docs/ app-map/ · work-orders/ · decision-log/ · decisions/
 ```
 
@@ -176,7 +176,8 @@ manifest, keeps your edited ones, and deletes empty folders. It leaves the `CLAU
 `.codex/AGENTS.md` block and the `settings.json` hooks alone unless you add `--remove-block` /
 `-RemoveBlock` (block only). With no manifest it refuses.
 
-To start a project, copy `project-template/` into the repo root, fill the `{{...}}` blanks in
+To start a project, copy `project-template/` into the repo root (`cp -r project-template/. <repo>/`, so the
+hidden `.claude/` folder comes along; merge `settings.json` by hand if the repo has one), fill the `{{...}}` blanks in
 `CLAUDE.md`, and delete the doc folders you don't need.
 
 ### Install as a Claude Code plugin (optional)
@@ -219,6 +220,9 @@ atelier hook entries from `settings.json`, then install the plugin.
 - `scripts/verify-all.js`: cross-platform runner checking `VERSION` vs `plugin.json`, `hooks.json`, JS syntax, all
   hook self-tests, `measure-footprint.js --check`, and bash lint/selftests when bash is available. The footprint check also caps each `SKILL.md` at about 5,000 tokens,
   the part Claude Code keeps after a compaction.
+- `project-template/.claude/settings.json` stops Claude's file tools from reading `.env` files (`.env.example` stays
+  readable) and asks before `git push`. A script that opens the file itself can still read it, so this is a guardrail
+  and not a vault. `project-template/scripts/check.cjs` runs the project's typecheck, lint, test and build in one command.
 - `scripts/analyze-agents.js`: read-only local scan of `~/.claude/projects` to diagnose `general-purpose` vs custom agent usage.
 - `*-verify.sh` inside four of the skills: read-only POSIX linters for spec docs, which you
   can wire into a project's pre-commit hook. On Windows they run under Git Bash.
