@@ -35,7 +35,7 @@ Status column is a pointer, not a promise. "Verify status" means check MDN/web-f
 
 ## 3. Conflict rule with the stack
 
-- shadcn/Radix already provides it (Dialog, Popover, Select, Tooltip, Dropdown): USE shadcn. The stack rule in SKILL.md wins; it is already accessible.
+- shadcn/Radix already provides it (Dialog, Popover, Select, Tooltip, Dropdown): USE shadcn. The stack rule in 00-rules.md wins; it is already accessible.
 - Native platform features win when shadcn does not cover the need, for a non-React fallback, for plain CSS, and for landing pages.
 - Never hand-roll a focus trap or scroll lock. Use shadcn, or native `<dialog>`.
 - Plain CSS features (`:has`, container queries, logical properties, `dvh`, `@layer`) do not conflict with shadcn: use them inside Tailwind projects too (arbitrary variants, `@container`).

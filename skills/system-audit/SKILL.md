@@ -5,7 +5,7 @@ description: "Evidence-based audit and QA of a whole RUNNING system: architectur
 
 # System Audit
 
-Orchestrator: chạy hệ thống thật, kiểm bằng bằng chứng, chấm điểm, ra **một** báo cáo, chỉ sửa thứ an toàn. Skill này mỏng, phần việc chi tiết nằm trong `references/` và `templates/`. Main session chỉ điều phối và tổng hợp (foreman rule); mọi việc chạy/đo/duyệt đi qua subagent.
+Orchestrator: chạy hệ thống thật, kiểm bằng bằng chứng, chấm điểm, ra **một** báo cáo, chỉ sửa thứ an toàn. Skill này mỏng, phần việc chi tiết nằm trong `references/` và `templates/`. Main session chỉ điều phối và tổng hợp; việc chạy/đo/duyệt đi qua subagent, vì các lane chạy song song và output dài (`atelier-core` §2).
 
 ## Quy tắc nền (đọc một lần, áp dụng cả skill)
 

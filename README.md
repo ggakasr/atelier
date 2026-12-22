@@ -217,7 +217,8 @@ atelier hook entries from `settings.json`, then install the plugin.
   git commands that discard uncommitted work or force a push, and allows their harmless forms) and `danger-guard.js` (blocks clearly catastrophic
   filesystem/disk commands) in one Node process.
 - `scripts/verify-all.js`: cross-platform runner checking `VERSION` vs `plugin.json`, `hooks.json`, JS syntax, all
-  hook self-tests, `measure-footprint.js --check`, and bash lint/selftests when bash is available.
+  hook self-tests, `measure-footprint.js --check`, and bash lint/selftests when bash is available. The footprint check also caps each `SKILL.md` at about 5,000 tokens,
+  the part Claude Code keeps after a compaction.
 - `scripts/analyze-agents.js`: read-only local scan of `~/.claude/projects` to diagnose `general-purpose` vs custom agent usage.
 - `*-verify.sh` inside four of the skills: read-only POSIX linters for spec docs, which you
   can wire into a project's pre-commit hook. On Windows they run under Git Bash.

@@ -22,7 +22,7 @@ Không khai Type = mặc định `product` = công cụ ngoài đứng ngoài.
 
 Khi bất kỳ công cụ/skill/theme ngoài nào chạy trong project dùng ai-simple:
 - **[INV] + [STACK] + [DEF] của ta override** toàn bộ đề xuất của công cụ ngoài. Font qua đúng 2 cửa
-  của rule FONT [DEF] (SKILL.md); màu theo "1 neutral + 1 accent + 4 semantic + categorical" (04 §1);
+  của rule FONT [DEF] (00-rules.md); màu theo "1 neutral + 1 accent + 4 semantic + categorical" (04 §1);
   token map vào `globals.css` theo 04 §5 — công cụ ngoài KHÔNG được emit hệ token riêng ở root.
 - **Một hệ cho cả app**: mọi màn hình share cùng token/macrostructure — không rotation/diversification
   giữa các màn. DESIGN-SPEC là oracle giao diện duy nhất (07 §1), không có bản sao thứ hai.

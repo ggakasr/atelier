@@ -39,7 +39,7 @@ khách-của-khách (portal) muốn tiến độ + minh bạch, không muốn th
 
 ### 1b. Trọng số thông tin theo loại user — từ cảm tính sang số đếm được
 
-> **Vai trò**: đây là CÔNG CỤ TƯ DUY sinh biến thể (SKILL.md xếp [DEF]) — không phải gate.
+> **Vai trò**: đây là CÔNG CỤ TƯ DUY sinh biến thể (00-rules.md xếp [DEF]) — không phải gate.
 > Không doc nào bắt buộc lưu bảng trọng số; gate đo được là density budget (02 §1) + checklist 06.
 > Dùng khi màn phục vụ ≥ 2 loại user và cần lý do cho "ai thấy gì ở đâu".
 
@@ -243,7 +243,7 @@ Màn hình phục vụ ≥ 2 loại user → mỗi biến thể 1 dòng (vd: `1a
 ## Quyết định đã chốt (không hỏi lại)
 - <ví dụ: tạo/sửa khách dùng drawer, không page riêng>
 
-## Ngoại lệ đã duyệt (cơ chế [DEF] — SKILL.md)
+## Ngoại lệ đã duyệt (cơ chế [DEF] — 00-rules.md)
 <!-- Mỗi dòng: quy tắc [DEF] nào bị làm khác · giá trị thay thế · LÝ DO audience/kỹ thuật · nguồn + ngày.
      Lý do "đẹp/trendy/gu" không được tính. Không có dòng ở đây = mọi [DEF] áp nguyên. -->
 - <ví dụ: FONT → Plus Jakarta Sans (body) — audience ngư dân 40–60 tuổi, UI chữ to ≥18px ngoài nắng,

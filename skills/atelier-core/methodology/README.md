@@ -19,8 +19,24 @@ the agent has to load every session.
 | 14 | [Security gate](14-security-gate.md) | Active, through `security-logic` |
 | 15 | [Build discipline](15-build-discipline.md) | Active |
 
-Not shipped: 09 (generated vs authored docs), 10 (cross-repo contracts) and 13 (git-native parallel
-sessions). They depend on the ai-simple Node CLI. For those, see upstream ai-simple.
+## Bước 0 — chọn profile (upstream, rút gọn cho atelier)
+
+| Profile | Khi nào | Nguyên tắc |
+|---|---|---|
+| tiny | Project < 10 file / thử nghiệm vứt đi | 01 + 06 (CLAUDE.md mỏng + risk tier) |
+| core | Mọi project nghiêm túc | 01–07 |
+| ops | Có process chạy nền (cron/agent/pipeline) | + 11 |
+| optimization | Hệ chạy > 3 tháng / muốn học từ revisions | + 12 |
+| security | Code chạm auth/payment/crypto/migration / có dependency ngoài / docs từ nhiều nguồn | + 14 (skill `security-logic`) |
+
+**Đường tắt: Core profile + task GREEN = bước 1→2→4→5→8→9→13** (Nhận yêu cầu → Phân loại LOGIC/REQUEST → Route minimal context → GREEN/YELLOW/RED → Implement đúng scope → Validate code/test/doc → Commit/tích hợp theo quyền được cấp).
+
+## Not shipped from ai-simple
+
+The Node CLI (`init`, `doctor`, `parallel`), the 1000-line pre-commit hook template, CI
+workflows, `/audit` and `/learn` commands, evals, and principles 09 (generated docs),
+10 (cross-repo contracts) and 13 (parallel sessions). Claude Code's own worktree isolation
+covers most solo parallel work. Read upstream ai-simple if a project outgrows this.
 
 Mentions of `npx ai-simple ...`, `doctor`, `doc-health-report`, `/audit` or hook items such as `1d`/`1e`/`1f`
 in these files refer to upstream tooling that atelier does not install.

@@ -14,7 +14,7 @@ skill này bắt buộc vòng lặp đó. **Cấm tuyên bố "xong" khi chưa s
 3. Tự chấm theo checklist mục 2 — nhìn ảnh thật, không nhìn code mà đoán. Hai phép thử nhanh trên
    MỖI ảnh viewport chính, làm TRƯỚC checklist:
    - **Squint test**: làm mờ ảnh (blur ~8px hoặc thu nhỏ còn 25%) — còn nhận ra primary và step tiếp
-     theo là khối nổi nhất? Có ≥ 2 khối tranh nhau nổi = thứ bậc hỏng (SKILL.md, luật thứ bậc)
+     theo là khối nổi nhất? Có ≥ 2 khối tranh nhau nổi = thứ bậc hỏng (00-rules.md, luật thứ bậc)
    - **Trunk test** (Krug): che hết chữ giải thích, chỉ nhìn màn như vừa được thả vào giữa app — trả lời
      được ngay: đây là app gì · đang ở màn nào · việc chính làm được ở đây là gì · về trang chủ bằng đâu ·
      đang ở mục nav nào (mục active có đánh dấu)?
@@ -38,9 +38,9 @@ Task mới cả app: đủ ma trận màn hình × viewport.
 - [ ] Số liệu/metric/testimonial BỊA trên UI — "+47% conversion", "10.000+ khách" không có nguồn:
       dùng số thật, "—" kèm nhãn "chờ số liệu", hoặc bỏ khối đó (Hallmark gate 46)
 - [ ] Focus ring bị huỷ trắng: `outline-none` mà không có vòng thay thế trên cùng element —
-      người dùng bàn phím bị chặn hẳn (SKILL.md [INV]; hook 1d-e cũng BLOCK, đây là lưới thứ hai)
+      người dùng bàn phím bị chặn hẳn (00-rules.md [INV]; hook 1d-e cũng BLOCK, đây là lưới thứ hai)
 - [ ] `onClick` trên `div/span/li/td` không role/tabIndex/onKeyDown — sửa mặc định: đổi sang
-      `<button>` (SKILL.md [INV]; hook 1d-f)
+      `<button>` (00-rules.md [INV]; hook 1d-f)
 - [ ] Control tương tác thiếu bộ trạng thái sàn 5 (mặc định/hover/focus/active/disabled;
       +loading nếu gọi mạng, +lỗi nếu nhận input); border-width đổi giữa state làm xô layout;
       ô lỗi không giữ chỗ đẩy cả form (03 §6)
@@ -58,7 +58,7 @@ Task mới cả app: đủ ma trận màn hình × viewport.
 - [ ] Demo bằng lorem ipsum/dữ liệu đẹp thay vì dữ liệu thật cực đoan (tên dài, số 0, list dài)
 - [ ] Spacing ngoài thang 4/8/12/16/24/32/48/64/80/96 — grep arbitrary CHỈ trên prefix spacing
       (p/m/gap/space, xem 07 §5); sizing 40/44/48/56 (row height, touch target) là thang RIÊNG,
-      không tính vi phạm (SKILL.md, hội đồng 2026-08-13)
+      không tính vi phạm (00-rules.md, hội đồng 2026-08-13)
 - [ ] Cột số trong table thiếu `tabular-nums` hoặc không căn phải; hero KPI không đạt 2–3× cỡ label
 - [ ] 2 primary button trong 1 màn hình; hàng > 3 button
 - [ ] Title cùng cấp lệch ngữ pháp / có cái 2 dòng / lệch casing
@@ -90,9 +90,9 @@ Task mới cả app: đủ ma trận màn hình × viewport.
 - [ ] Trượt squint test (≥ 2 khối tranh nổi, primary chìm khi làm mờ) hoặc trunk test (không biết
       đang ở đâu / không có mục nav active / không thấy đường về) — §1 bước 3
 - [ ] Primary đặt xa nơi tay/con trỏ vừa kết thúc (nút gửi ở đầu form dài, mobile primary ở góc trên);
-      action phá huỷ đứng sát primary (SKILL.md, luật vị trí Fitts)
+      action phá huỷ đứng sát primary (00-rules.md, luật vị trí Fitts)
 - [ ] Nhãn lặp lại thứ dữ liệu đã tự nói ("Email: a@b.com"), nhãn đậm hơn giá trị, hoặc > 3 mức màu chữ
-      trong 1 màn (SKILL.md, luật thứ bậc)
+      trong 1 màn (00-rules.md, luật thứ bậc)
 - [ ] Thao tác > 100ms không đổi trạng thái gì (bấm xong màn đứng im); chờ > 1s không skeleton/progress;
       hành động thuận nghịch bắt user chờ spinner thay vì cập nhật ngay (04 §7)
 

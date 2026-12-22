@@ -74,7 +74,7 @@ Quá 30% số hàng có badge đỏ/vàng = badge mất nghĩa cảnh báo → x
 - Label form: danh từ ngắn, không dấu hai chấm, không "Vui lòng nhập..."
 - Placeholder là VÍ DỤ ("vd: 0901 234 567"), không lặp lại label, không chứa hướng dẫn quan trọng (gõ là mất)
 - Lỗi validate: nói cách sửa ("Số điện thoại cần 10 chữ số") không nói lỗi suông ("Không hợp lệ")
-- Empty state — CÂU CHUẨN DUY NHẤT (SKILL.md và 01 trỏ về đây): 1 cụm ngắn nêu lý do
+- Empty state — CÂU CHUẨN DUY NHẤT (00-rules.md và 01 trỏ về đây): 1 cụm ngắn nêu lý do
   ("Chưa có đơn") + 1 CTA hành động. CẤM văn thuyết minh cơ chế kiểu AI. Ngoại lệ duy nhất:
   bậc user MỚI được empty state = onboarding (1 CTA + checklist 2–3 bước, 01 §1)
 

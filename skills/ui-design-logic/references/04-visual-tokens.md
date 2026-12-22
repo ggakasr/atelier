@@ -53,11 +53,11 @@ B4. Logo luôn đặt trên nền neutral (trắng/xám nhạt/sidebar sẫm) v�
 
 ## 3. Typography
 
-- 1 font duy nhất cho UI nghiệp vụ — MẶC ĐỊNH SYSTEM FONT STACK (rule FONT [DEF] trong SKILL.md):
+- 1 font duy nhất cho UI nghiệp vụ — MẶC ĐỊNH SYSTEM FONT STACK (rule FONT [DEF] trong 00-rules.md):
   `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`.
   Không serif/display trang trí, không font trendy cho UI sản phẩm. Font riêng (kể cả Inter) chỉ khi
   (a) user chỉ đích danh font, hoặc (b) design-spec ghi `## Ngoại lệ đã duyệt` với lý do
-  audience/kỹ thuật (xem SKILL.md — lý do "đẹp/trendy" không được tính). Font user đã chê đích danh
+  audience/kỹ thuật (xem 00-rules.md — lý do "đẹp/trendy" không được tính). Font user đã chê đích danh
   → mục Anti-references của spec project đó, không phải luật toàn cục.
   Landing page ĐƯỢC PHÉP thêm 1 display font cho hero — cũng chỉ qua 2 cửa (a)/(b) trên.
   Được phép +1 font MONO chỉ cho code, ID, phím tắt, data label kỹ thuật (10–14px; label uppercase
@@ -98,7 +98,7 @@ Các bề mặt trình duyệt tự vẽ sẽ TỐ CÁO app "chưa xong" nếu �
 Khai trong `globals.css` cùng chỗ với token *(nguồn ý tưởng IMP-browser-surfaces · ép bởi hook 1d-p WARN)*:
 - `::selection` — nền chọn từ palette, chữ trên nó ĐO ≥ 4.5:1 (đừng accent nhạt + chữ trắng)
 - `caret-color` — con nháy theo accent, không đen mặc định trên theme màu
-- Focus ring: MỘT token cho cả app (width + `outline-offset` ≥ 2px + màu) — khớp luật focus [INV] ở SKILL.md
+- Focus ring: MỘT token cho cả app (width + `outline-offset` ≥ 2px + màu) — khớp luật focus [INV] ở 00-rules.md
 - Thanh cuộn của vùng cuộn DO MÌNH TẠO (panel/table/sheet) — style cho khớp nền; KHÔNG vẽ lại
   scrollbar của cả trang, không tự chế form control
 - `text-underline-offset` 2–3px cho link trong body — gạch chân sát chân chữ có dấu tiếng Việt rất xấu

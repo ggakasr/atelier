@@ -12,7 +12,7 @@ model and effort that can do the job well.
 
 This skill is a slimmed version of ai-simple's `ai-simple-product-dev`. The English sections are
 atelier's own. The Vietnamese sections are upstream text kept as written. Principle files live
-in `methodology/` (index: [methodology/README.md](methodology/README.md)).
+in `methodology/` ([methodology/README.md](methodology/README.md): index, profiles by project size, what atelier does not ship).
 
 ## 1. Every request: four quick gates
 
@@ -105,18 +105,6 @@ plan broke ─────► course-correct        artifact feels thin ─► e
 Reverse handoffs are normal: triage finds the spec is wrong → `ba-flow-logic`; design finds a
 missing behaviour → `ba-flow-logic`; security finds an unsafe AC → `ba-flow-logic`.
 
-## Bước 0 — chọn profile (upstream, rút gọn cho atelier)
-
-| Profile | Khi nào | Nguyên tắc |
-|---|---|---|
-| tiny | Project < 10 file / thử nghiệm vứt đi | 01 + 06 (CLAUDE.md mỏng + risk tier) |
-| core | Mọi project nghiêm túc | 01–07 |
-| ops | Có process chạy nền (cron/agent/pipeline) | + 11 |
-| optimization | Hệ chạy > 3 tháng / muốn học từ revisions | + 12 |
-| security | Code chạm auth/payment/crypto/migration / có dependency ngoài / docs từ nhiều nguồn | + 14 (skill `security-logic`) |
-
-**Đường tắt: Core profile + task GREEN = bước 1→2→4→5→8→9→13** (Nhận yêu cầu → Phân loại LOGIC/REQUEST → Route minimal context → GREEN/YELLOW/RED → Implement đúng scope → Validate code/test/doc → Commit/tích hợp theo quyền được cấp).
-
 ## Nguyên tắc (bản atelier giữ lại)
 
 1. **Hierarchical Context** — root CLAUDE.md < 6K token, link xuống module → [01](methodology/01-hierarchical-context.md)
@@ -161,10 +149,3 @@ Agent bị CẤM tự nâng quyền cho chính mình: không tự set env consen
   don't, fix the doc first, then code.
 - Code change that alters behaviour ships with its test and its doc update in the same commit.
   The only exemptions: pure UI tweak, config-only, doc-only.
-
-## 5. Not shipped from ai-simple
-
-The Node CLI (`init`, `doctor`, `parallel`), the 1000-line pre-commit hook template, CI
-workflows, `/audit` and `/learn` commands, evals, and principles 09 (generated docs),
-10 (cross-repo contracts) and 13 (parallel sessions). Claude Code's own worktree isolation
-covers most solo parallel work. Read upstream ai-simple if a project outgrows this.

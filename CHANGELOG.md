@@ -16,6 +16,10 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - `hooks/wire.js`: new `retire` mode. Every installer run drops the `settings.json` entries of hooks atelier no longer
   ships (backup first, your own hooks kept), so deleted hook files leave no failing entries. Covered by the new
   `scripts/selftest-wire.js`.
+- `ui-ux-triage`, `ui-design-logic`, `ba-flow-logic` and `security-logic` load 4,600 to 4,800 tokens each instead of
+  7,100 to 11,500, so nothing is cut when a long session is compacted. Every upstream line is still there: the moved
+  sections are in `references/` under their old numbers. `atelier-core` drops under 5,000 the same way.
+- `scripts/measure-footprint.js --check` fails when a `SKILL.md` passes about 5,000 tokens.
 - `hooks/git-guard.js` rewritten on danger-guard's quote-aware parser. Now allowed: `stash list/show`,
   `restore --staged`, `reset HEAD <path>`. Now denied: `checkout .`, `checkout -f`, `checkout <commit> <path>`,
   `switch --discard-changes`, `clean -f`, `worktree remove --force`, a forced push, `rm -rf .git`, and any of these inside

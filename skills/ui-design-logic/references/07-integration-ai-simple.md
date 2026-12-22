@@ -65,7 +65,7 @@ Khớp với 01 §8: màn hình mới phá budget → đề xuất tái cấu tr
   - Grep spacing arbitrary — CHỈ scope prefix spacing, CẤM blanket mọi `[..px]`:
     `grep -E 'className="[^"]*\b(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|gap-x|gap-y|space-x|space-y)-\[[0-9]'`
     trên file staged → BLOCK: vi phạm thang spacing (04 §5). KHÔNG match `min-h-`/`h-`/`w-`/`text-`:
-    blanket từng đếm `min-h-[2.75rem]` (= touch target 44px SKILL.md BẮT BUỘC) thành vi phạm
+    blanket từng đếm `min-h-[2.75rem]` (= touch target 44px 00-rules.md BẮT BUỘC) thành vi phạm
     (hội đồng 2026-08-13) — sizing là thang riêng, cỡ chữ đã có gate type-ramp (hook 1d)
   - Route/page mới trong code mà screen map không có dòng tương ứng → WARN (đối chiếu
     `_generated/routes.md`, xem mục 6)
