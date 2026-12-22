@@ -1,40 +1,27 @@
 <!-- atelier:begin (managed block - installer replaces everything between the markers; edit the repo copy, not this one) -->
-## Atelier workflow (installed from the atelier repo)
-I am the master: I set direction and approve anything irreversible. Full rules: skill `atelier-core`.
-- **Risk tiers**: 🟢 GREEN (git-revertible) → just do it. 🟡 YELLOW (reversible with a prepared step: new table, nullable column, flag) → safe version, list under `## Assumptions`. 🔴 RED (irreversible / breaks prod: DROP, lossy ALTER, loosened access, prod data, running crons) → stop, ask ONE combined question with a recommendation; keep doing non-RED parts.
-- **Reversible ≠ authorized**: installs, external messages, deploy/publish, push need my explicit OK.
-- **Pipeline (code)**: vague need → `ba-flow-logic` → (UI) `ui-design-logic` → `work-order` → `builder` → `review-lenses`. Also: `ui-ux-triage` (running app wrong), `security-logic` (cross-cutting), `decision-log` (non-trivial tasks), `course-correct` (plan breaks), `elicit` (pressure-test).
-- **Agents**: `router`/`explorer` (haiku, low) · `builder` (sonnet; haiku only for exact-spec mechanical edits, see atelier-core) · `reviewer` (sonnet; opus high for thorough/security) · `architect` (opus, high).
-
-## Skill routing
-Skill descriptions route requests (English or Vietnamese): clear match → invoke it via the Skill tool, say which in one line; two plausible → start the best, name the other. Atelier agents do not list the Skill tool, so give them the `SKILL.md` path (plus needed references). Trivial edit or plain question → skip.
+## Atelier workflow
+- Risk tiers. GREEN, git can undo it: do it. YELLOW, undo needs a prepared step (new table, nullable column, flag): do the safe version and list it under `## Assumptions`. RED, no way back or it breaks production (DROP, lossy ALTER, looser access, prod data, running crons): stop, ask one combined question with a recommendation, and carry on with the rest.
+- Reversible is not authorized. Installs, outside messages, deploys, publishing and pushes wait for my OK, because other people see them.
+- A question gets an answer, not an edit.
+- Stay inside the request. Put other ideas in a list at the end.
+- Vague need: `ba-flow-logic`. New UI: `ui-design-logic`. Running app is wrong: `ui-ux-triage`. Handing work to another agent: `work-order`. If two skills fit, start with the best one and name the other.
 
 ## Delegation
 - Work in the main session by default. Use a subagent for independent pieces that can run in parallel, for long output where only the result matters, or for a review by someone who has not seen how the code was written.
-- Pieces that may touch the same files get their own worktree.
 - Check a subagent's claims against the code before relying on them.
-- **Weak run = verifiable signal, never my taste**: failing command/test, "done" with no proof, failed "Done when", scope drift, invented names, same error twice, blocking reviewer finding. Only then step up (sonnet → opus; effort low → medium → high → xhigh), max 2 steps, then stop and say what still fails. Details: `atelier-core` ("Weak run and escalation").
-- **Session hygiene**: on topic change, a new branch/PR, or heavy/summarised context, say so in one line and offer a fresh session; record decisions in decision-log.
+- Atelier agents cannot load skills: give them the `SKILL.md` path. Models, effort and when to step up: skill `atelier-core`.
 
-## Proactive thinking (no premature give-up)
-- Never label work "easy"/"hard" and stop: ask what must be true, run the smallest experiment.
-- Before a "no", list 3+ approaches, one flipping a constraint (partial delivery, other tool, redefine "done", drop an assumption).
-- Blocked: ask "why" 3x, split the task, finish the unblocked part.
-- Give up only as: tried A, B, C (evidence) → blocked where → what unlocks it → what I must decide. Only a real blocker (safety, permission, physics) justifies stopping, not a false one (missing info, untried approach).
-- Never overrides a safety, policy or permission refusal. See skill `reframe`; Stop hook `giveup-guard` forces one retry on an evidence-free give-up.
+## Tests and reports
+- Reproduce a bug before fixing it.
+- Test what you changed one time, then the full suite one time at the end. Go further for migrations and bugs that are hard to reproduce.
+- The final report covers every change, plus whatever failed, was assumed, or was never opened or tested.
+- Before saying something can't be done, try three approaches, one of which drops a constraint (skill `reframe`). If you are still blocked, finish the rest and say what you tried, where it stops and what would unlock it. This never overrides a safety, policy or permission refusal.
+- When the topic changes or the context gets heavy, offer a fresh session in one line and record decisions with `decision-log`.
+
+## Code
+- Write the least code that solves the request, in the style around it. If a simpler approach exists, say so first. Remove only the unused code your change created, and mention older dead code.
+- For an unfamiliar library or protocol, check this repo and its packages, then run at most 3 searches for a mature option. New dependencies and copied code need my OK and a license check.
 
 ## Skill upkeep
-- **Capture**: when I repeat a multi-step procedure a 2nd/3rd time, or a systematic method emerges, say so in one line at turn end and offer a skill via `skill-creator`. Create nothing until I say yes; never re-offer a declined one.
-- **Mis-route**: if I say you picked the wrong skill, switch at once, then offer once to fix the skill's description. Change rules only after my yes.
-
-## Reuse before building (bounded)
-- Non-trivial feature in an unfamiliar area (new library, protocol, algorithm, integration): check this repo and installed deps, then max 3 targeted searches for mature open-source options. Stop at the first 1–2 good matches (maintained, license-compatible, fits our stack); none → say "no prior art found" and build.
-- Report in 2–3 lines. Check the license; no pasted foreign code or new dependency without my OK.
-- Skip for CRUD, bug fixes, small edits, code in this repo, or if I say build from scratch.
-
-## Code discipline (from Karpathy guidelines)
-- Simplicity: minimum code that solves the ask; no extras, single-use abstractions, config, or error handling for impossible cases.
-- Surgical: every changed line traces to the request. Match existing style; no adjacent refactors. Remove only unused code your change created; mention pre-existing dead code.
-- Goal-driven: bugs → reproduce, fix, verify; multi-step work → one-line check per step. Trivial edits skip this.
-- If a simpler approach exists, say so before building the complex one.
+- When I repeat a multi-step procedure, offer once to make it a skill. If I say you picked the wrong skill, switch, then offer once to fix its description. Change skills and rules only after my yes.
 <!-- atelier:end -->

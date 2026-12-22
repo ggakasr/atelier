@@ -9,6 +9,10 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - Delegation: the main session works directly by default and uses a subagent for parallel pieces, long output or a
   fresh-eyes review. Replaces the "foreman rule" with its ~5-call quota in `global/CLAUDE.md`, `atelier-core`,
   `work-order` and the notes in `tdd`, `diagnosing-bugs`, `pr` and `handoff`.
+- `global/CLAUDE.md` rewritten: about 890 tokens instead of 1,900. New: stay inside the request, test once then run the
+  full suite once, report what failed or was assumed or not tested, check a subagent's claims. A question gets an
+  answer, not an edit, moved up from `atelier-core`. Details that live in a skill (agent models, escalation, reframe
+  steps) are now only there.
 - `hooks/wire.js`: new `retire` mode. Every installer run drops the `settings.json` entries of hooks atelier no longer
   ships (backup first, your own hooks kept), so deleted hook files leave no failing entries. Covered by the new
   `scripts/selftest-wire.js`.

@@ -114,7 +114,7 @@ atelier/
 ├── install.ps1 · install.sh        install into ~/.claude (hash manifest, timestamped backups)
 ├── uninstall.ps1 · uninstall.sh    remove what the installer recorded, keep files you edited
 ├── .claude-plugin/                 plugin.json + marketplace.json (optional plugin install, see below)
-├── global/CLAUDE.md                atelier block (workflow, delegation, skill upkeep), merged into CLAUDE.md
+├── global/CLAUDE.md                atelier block (risk tiers, delegation, tests and reports, code, skill upkeep), merged into CLAUDE.md
 ├── skills/<name>/SKILL.md          17 core skills (+ references/, templates/, opt-in *-verify.sh)
 ├── extras/sdd/<name>/SKILL.md      10 optional sdd-* skills (opt-in --with-sdd / -WithSdd)
 ├── personal/<name>/SKILL.md        your own project skills: git-ignored, installed unless --no-personal
@@ -198,7 +198,7 @@ Use the plugin when you want a clean add/remove and plugin-managed updates. Use 
 `install.ps1` when you want the `CLAUDE.md` / Codex `AGENTS.md` block, your `personal/` skills, or
 hooks wired into `settings.json`. What the plugin does not do:
 
-- It does not load `global/CLAUDE.md` (a plugin cannot add a `CLAUDE.md` to context), so the delegation rule, risk tiers and skill upkeep text are absent. Merge that block yourself, or keep using the installer for it.
+- It does not load `global/CLAUDE.md` (a plugin cannot add a `CLAUDE.md` to context), so the risk tiers, delegation, test and report rules are absent. Merge that block yourself, or keep using the installer for it.
 - It has no `personal/` skills.
 - Plugin components are namespaced: `/atelier:work-order`, agent `atelier:builder`. The skill and agent text says `builder`, `reviewer` and so on; use the namespaced agent name when you spawn one.
 - Keep `version` in `plugin.json` equal to `VERSION`; installed plugin copies update only when it changes.

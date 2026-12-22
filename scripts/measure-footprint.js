@@ -8,7 +8,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const BUDGETS = {
-  globalClaudeChars: 5600,
+  globalClaudeChars: 3400,
   skillDescChars: 6500,
   agentDescChars: 1900,
 };
