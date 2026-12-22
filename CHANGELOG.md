@@ -16,6 +16,10 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - `hooks/wire.js`: new `retire` mode. Every installer run drops the `settings.json` entries of hooks atelier no longer
   ships (backup first, your own hooks kept), so deleted hook files leave no failing entries. Covered by the new
   `scripts/selftest-wire.js`.
+- `hooks/git-guard.js` rewritten on danger-guard's quote-aware parser. Now allowed: `stash list/show`,
+  `restore --staged`, `reset HEAD <path>`. Now denied: `checkout .`, `checkout -f`, `checkout <commit> <path>`,
+  `switch --discard-changes`, `clean -f`, `worktree remove --force`, a forced push, `rm -rf .git`, and any of these inside
+  `bash -c`. It needs `danger-guard.js` in the same folder.
 - `hooks/giveup-guard.js` no longer blocks finished replies: "out of scope", "impossible", "not possible" and their
   Vietnamese forms are dropped, and a reply that reports finished work passes.
 

@@ -96,7 +96,8 @@ function targets(args, cmd) {
 // text handed to another shell: one quoted word is the whole command string, otherwise the words as typed
 const tail = (ws) => ws.length === 1 && ws[0].q ? ws[0].t : ws.map((w) => w.raw).join(' ');
 
-function checkSegment(words, ctx, depth) {
+// index of the real command word, past sudo/env/if/... wrappers and VAR=x assignments
+function commandIndex(words) {
   let i = 0;
   while (i < words.length) {
     const n = cmdName(words[i].t);
@@ -110,6 +111,26 @@ function checkSegment(words, ctx, depth) {
     } else if (ENVASSIGN.test(words[i].t)) i++;
     else break;
   }
+  return i;
+}
+
+// the command string given to another shell (sh -c, cmd /c, powershell -Command, eval), or ''
+function innerCommand(cmd, args, rest) {
+  if (SHELLS.has(cmd)) {
+    const k = args.findIndex((a) => /^-[a-z]*c[a-z]*$/.test(a));
+    if (k !== -1 && args[k + 1] !== undefined) return args[k + 1];
+  } else if (cmd === 'cmd') {
+    const k = args.findIndex((a) => /^\/[ck]$/i.test(a));
+    if (k !== -1) return tail(rest.slice(k + 1));
+  } else if (cmd === 'powershell' || cmd === 'pwsh') {
+    const k = args.findIndex((a) => /^-c(?:o(?:m(?:m(?:a(?:nd?)?)?)?)?)?$/i.test(a));
+    if (k !== -1) return tail(rest.slice(k + 1));
+  } else if (cmd === 'eval') return rest.map((w) => w.raw).join(' ');
+  return '';
+}
+
+function checkSegment(words, ctx, depth) {
+  const i = commandIndex(words);
   if (i >= words.length) return null;
   const cmd = cmdName(words[i].t);
   const rest = words.slice(i + 1);
@@ -144,17 +165,7 @@ function checkSegment(words, ctx, depth) {
   } else if (cmd === 'clean' || /^(?:echo|printf|write-output|write-host)$/.test(cmd) && args.some((a) => /^clean$/i.test(a))) ctx.clean = true;
 
   if (depth < 3) { // look inside a command string handed to another shell
-    let inner = '';
-    if (SHELLS.has(cmd)) {
-      const k = args.findIndex((a) => /^-[a-z]*c[a-z]*$/.test(a));
-      if (k !== -1 && args[k + 1] !== undefined) inner = args[k + 1];
-    } else if (cmd === 'cmd') {
-      const k = args.findIndex((a) => /^\/[ck]$/i.test(a));
-      if (k !== -1) inner = tail(rest.slice(k + 1));
-    } else if (cmd === 'powershell' || cmd === 'pwsh') {
-      const k = args.findIndex((a) => /^-c(?:o(?:m(?:m(?:a(?:nd?)?)?)?)?)?$/i.test(a));
-      if (k !== -1) inner = tail(rest.slice(k + 1));
-    } else if (cmd === 'eval') inner = rest.map((w) => w.raw).join(' ');
+    const inner = innerCommand(cmd, args, rest);
     if (inner) return scan(inner, depth + 1);
   }
   return null;
@@ -325,7 +336,7 @@ function selfTest() {
   process.exitCode = rc;
 }
 
-module.exports = { decide };
+module.exports = { decide, tokenize, cmdName, commandIndex, innerCommand, extract, recursive, targets, DELETERS };
 
 if (require.main === module) {
   if (process.argv[2] === '--self-test') selfTest();

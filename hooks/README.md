@@ -32,17 +32,30 @@ Test: `node hooks/giveup-guard.js --self-test` or `bash scripts/selftest-giveup-
 
 ## git-guard.js (PreToolUse, Bash and PowerShell)
 
-This hook blocks the commands that destroy uncommitted user work: `git reset`, `git stash`,
-`git restore`, and `git checkout -- <path>`. It still allows `git checkout -b`,
-`git log --grep reset`, and similar commands. The source is ai-simple
-(`templates/pretooluse-git-guard.sh`), ported to node for speed (about 0.2 s per call on Windows instead of about 0.6 s). The hook matches command strings, so it stops
-accidents. It will not stop a deliberate workaround such as an alias or a wrapper script.
+This hook blocks the git commands that throw away the user's uncommitted work or someone else's commits, and lets
+their harmless forms through:
+
+| Command | Denied | Allowed |
+|---|---|---|
+| `reset` | any mode, a commit, or no path | `reset HEAD <path>`, `reset -- <path>` (only unstages) |
+| `stash` | bare, push, pop, apply, drop, clear, branch | `list`, `show`, `create` |
+| `restore` | `<path>`, or `--staged` with `--worktree` | `--staged <path>` (only unstages) |
+| `checkout` | `-- <path>`, `.`, `-f`, `-p`, `<commit> <path>`, an existing file | a branch, `-b <branch>` |
+| `switch` | `-f`, `--discard-changes` | a branch, `-c <branch>` |
+| `clean` | everything but a dry run | `-n`, `--dry-run` |
+| `worktree` | `remove --force` | add, list, prune, `remove` |
+| `push` | `--force`, `-f`, `--mirror`, `+<ref>` | a normal push, `--force-with-lease` |
+| recursive delete | a `.git` folder | anything else (see danger-guard below) |
+
+Quoted text is data (`git commit -m "git reset"` passes), but a string given to `bash -c`, `cmd /c`, `powershell -Command`
+or `eval` is scanned. The hook matches command strings, so it stops accidents. It will not stop a deliberate workaround
+such as an alias or a wrapper script. It started as ai-simple's `templates/pretooluse-git-guard.sh`.
 `git-guard.sh` is only a 2-line shim that runs the node script, so an old `sh ~/.claude/hooks/git-guard.sh` registration stays protected until you re-run the installer with `--wire-hooks`.
 
 Requirements: node (already required by the installer).
 
-1. Copy the file to `~/.claude/hooks/git-guard.js` (all projects) or to
-   `<repo>/.claude/git-guard.js` (one project).
+1. Copy `git-guard.js` and `danger-guard.js` (it uses that file's command parser) to `~/.claude/hooks/`
+   (all projects) or to `<repo>/.claude/` (one project).
 2. Add this to `~/.claude/settings.json` or `<repo>/.claude/settings.json`:
 
 ```json
@@ -59,7 +72,7 @@ Requirements: node (already required by the installer).
 3. Optional self-test: `node ~/.claude/hooks/git-guard.js --self-test`.
 
 Exit code 2 denies the call and shows the reason to the agent. Input it cannot parse is allowed
-through (fail-open). Compared with the old sh version it also catches a git call on a later line of a multi-line command, `git reset;` with a trailing semicolon and a tab between `git` and the subcommand (it never allows anything the old one denied).
+through (fail-open).
 
 ## danger-guard.js (PreToolUse, Bash and PowerShell)
 

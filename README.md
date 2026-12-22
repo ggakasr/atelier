@@ -214,7 +214,7 @@ atelier hook entries from `settings.json`, then install the plugin.
 - `hooks/giveup-guard.js`: pure Node Stop guard against evidence-free give-ups. Legacy `.sh`
   files are 2-line shims. See `hooks/README.md`.
 - `hooks/pre-tool-guard.js`: single PreToolUse dispatcher (Bash and PowerShell) running `git-guard.js` (blocks
-  `git reset`, `git stash`, `git restore`, `git checkout -- <path>`) and `danger-guard.js` (blocks clearly catastrophic
+  git commands that discard uncommitted work or force a push, and allows their harmless forms) and `danger-guard.js` (blocks clearly catastrophic
   filesystem/disk commands) in one Node process.
 - `scripts/verify-all.js`: cross-platform runner checking `VERSION` vs `plugin.json`, `hooks.json`, JS syntax, all
   hook self-tests, `measure-footprint.js --check`, and bash lint/selftests when bash is available.

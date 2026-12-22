@@ -1,56 +1,152 @@
 #!/usr/bin/env node
-// atelier: OPT-IN PreToolUse hook, node port of ai-simple templates/pretooluse-git-guard.sh (MIT, v1.11.0). See hooks/README.md.
-// Same rules and messages as the old POSIX version; node starts much faster than sh+awk+sed on Windows Git Bash.
+// atelier: OPT-IN PreToolUse hook. Started as a node port of ai-simple templates/pretooluse-git-guard.sh (MIT, v1.11.0);
+// the rules below are atelier's own since the 2026-12-22 rewrite. See hooks/README.md.
 //
 // Label: ENFORCED, narrow scope. It matches command strings, so it stops ACCIDENTS, not deliberate workarounds
-// (shell variables, `command git`, aliases, helper scripts). It blocks commands that destroy the user's dirty
-// work: git reset / git stash / git restore in SUBCOMMAND position, and git checkout -- <path>.
-// `git checkout -b`, `git log --grep reset`, `git commit -m "reset ..."` are valid and NOT blocked
-// (the false-positive fixtures in --self-test are mandatory).
+// (shell variables, aliases, helper scripts). It denies the git commands that throw away the user's uncommitted work
+// or someone else's commits, and lets their harmless forms through:
 //
-// Contract: PreToolUse JSON on stdin, reads tool_input.command. Exit 2 = DENY (stderr is shown to the agent),
-// exit 0 = allow. Stdin that cannot be parsed = allow (fail-open: an accidental guard must not lock the tools).
+//   denied                                                        allowed
+//   reset (any mode, a commit, or no path)                        reset HEAD <path>, reset -- <path>  (only unstages)
+//   stash, stash push/save/pop/apply/drop/clear/branch            stash list, show, create
+//   restore <path>, restore --staged --worktree                   restore --staged <path>             (only unstages)
+//   checkout -- <path>, ., -f, -p, <commit> <path>, <file>        checkout <branch>, -b <branch> [start]
+//   switch -f / --discard-changes                                 switch <branch>, -c <branch>
+//   clean                                                         clean -n / --dry-run
+//   worktree remove --force                                       worktree add, list, prune, remove
+//   push --force, -f, --mirror, +<ref>                            push, push --force-with-lease
+//   recursive delete of a .git folder                             deleting anything else
+//
+// Quoted text is DATA (`git commit -m "git reset"` is fine), but the string given to `bash -c`, `cmd /c`,
+// `powershell -Command` or `eval` is scanned. Tokenizer and shell handling come from danger-guard.js, next to this file.
+//
+// Contract: PreToolUse JSON on stdin, reads tool_input.command (and cwd, to tell a file from a branch in
+// `git checkout <name>`). Exit 2 = DENY (stderr is shown to the agent), exit 0 = allow. Stdin that cannot be parsed =
+// allow (fail-open: an accidental guard must not lock the tools).
 // Wiring: {"hooks":{"PreToolUse":[{"matcher":"Bash|PowerShell","hooks":[{"type":"command","command":"node ~/.claude/hooks/git-guard.js"}]}]}}
 // Test:   node hooks/git-guard.js --self-test
 'use strict';
+const fs = require('fs');
+const path = require('path');
+const { tokenize, cmdName, commandIndex, innerCommand, extract, recursive, targets, DELETERS } = require('./danger-guard.js');
 
-// Returns "reset" | "stash" | "restore" | "checkout--" for a violating command string, or '' when it is fine.
-function scan(cmd) {
-  const t = String(cmd).split(/\s+/); // any whitespace, newlines included (a git call on a later line is still scanned)
-  const n = t.length;
-  for (let i = 0; i < n; i++) {
-    const w = t[i].replace(/^[(;]+|[);]+$/g, '');
-    if (w !== 'git') continue;
-    let j = i + 1;
-    while (j < n) {
-      if (t[j] === '-C' || t[j] === '-c') { j += 2; continue; }
-      if (/^--(git-dir|work-tree|namespace)=/.test(t[j]) || t[j] === '--no-pager' || t[j] === '-P') { j++; continue; }
-      break;
+const GLOBAL_WITH_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix', '--config-env', '--exec-path']);
+// commands whose arguments are only text or names, so a later `git` word is not a command
+const DATA_COMMANDS = new Set(['echo', 'printf', 'write-output', 'write-host', 'grep', 'rg', 'findstr', 'select-string', 'man', 'which', 'where', 'type', 'cat', 'ls', 'cd']);
+
+const long = (args, name) => args.some((a) => a === name || a.startsWith(`${name}=`));
+const short = (args, letter) => args.some((a) => /^-[A-Za-z]+$/.test(a) && a.includes(letter));
+const force = (args) => long(args, '--force') || short(args, 'f');
+
+// drops redirections and a trailing comment, which are not arguments
+function plainArgs(words) {
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    const { t, q } = words[i];
+    if (!q && t[0] === '#') break;
+    if (!q && /^\d*(?:>>?|<)$/.test(t)) { i++; continue; }
+    if (!q && /^\d*[<>]/.test(t)) continue;
+    out.push(t);
+  }
+  return out;
+}
+
+function isFile(cwd, p) {
+  try { return fs.statSync(path.resolve(cwd || '.', p)).isFile(); } catch (e) { return false; }
+}
+
+function checkoutHurts(args, cwd) {
+  if (args.includes('--') || force(args) || long(args, '--patch') || short(args, 'p') || args.some((a) => /^--pathspec-from-file/.test(a))) return true;
+  const names = [];
+  let creates = false;
+  for (let i = 0; i < args.length; i++) {
+    if (/^-[A-Za-z]*[bB]$/.test(args[i]) || args[i] === '--orphan') { creates = true; i++; continue; } // takes the new branch name
+    if (args[i] === '-' || args[i][0] !== '-') names.push(args[i]);
+  }
+  if (names.some((a) => /^\.{1,2}(?:[\\/]|$)|^:[/(!^]|\*/.test(a))) return true; // ., ./x, ../x, :/x, globs: only a path looks like that
+  if (creates) return false;
+  return names.length > 1 || names.length === 1 && isFile(cwd, names[0]); // <commit> <path>, or a file in the work tree
+}
+
+// words after `git` -> name of the denied rule, or ''
+function checkGit(words, cwd, depth) {
+  const all = plainArgs(words);
+  let i = 0;
+  let dir = cwd;
+  while (i < all.length && all[i][0] === '-') {
+    if (all[i] === '-C' && all[i + 1] !== undefined) dir = path.resolve(dir || '.', all[i + 1]);
+    i += GLOBAL_WITH_VALUE.has(all[i]) ? 2 : 1;
+  }
+  const args = all.slice(i + 1);
+  switch (all[i]) {
+    case 'reset': {
+      const rest = args.filter((a) => a !== '-q' && a !== '--quiet');
+      const onlyUnstages = (rest[0] === '--' && rest.length > 1)
+        || (/^(?:HEAD|@)$/.test(rest[0] || '') && rest.slice(1).filter((a) => a !== '--').length > 0 && !rest.slice(1).some((a) => a !== '--' && a[0] === '-'));
+      return onlyUnstages ? '' : 'reset';
     }
-    const sc = (t[j] || '').replace(/[);]+$/, ''); // "git reset;" and "(git stash)" count too
-    if (sc === 'reset' || sc === 'stash' || sc === 'restore') return sc;
-    if (sc === 'checkout') for (let k = j + 1; k < n; k++) if (t[k] === '--') return 'checkout--';
+    case 'stash': return /^(?:list|show|create)$/.test(args[0] || '') ? '' : 'stash';
+    case 'restore': {
+      const flag = (letter) => args.some((a) => /^-[SWqp]+$/.test(a) && a.includes(letter)); // not -s<commit>
+      const staged = args.includes('--staged') || flag('S');
+      const worktree = args.some((a) => /^--w/.test(a)) || flag('W');
+      return staged && !worktree ? '' : 'restore';
+    }
+    case 'checkout': return checkoutHurts(args, dir) ? (args.includes('--') ? 'checkout--' : 'checkout') : '';
+    case 'switch': return force(args) || args.some((a) => /^--di/.test(a)) ? 'switch' : '';
+    case 'clean': return long(args, '--dry-run') || short(args, 'n') ? '' : 'clean';
+    case 'worktree': return args[0] === 'remove' && force(args) ? 'worktree-remove' : '';
+    case 'push': return force(args) || args.includes('--mirror') || args.some((a) => /^\+./.test(a)) ? 'push-force' : '';
+    case 'submodule': case 'bisect': case 'rebase': { // foreach / run / --exec take another command
+      const k = args.findIndex((a) => /(?:^|[\s;&|=])git\s*(?:\s|$)/.test(a));
+      return k !== -1 && depth < 3 ? scan(args.slice(k).join(' ').replace(/^--exec=/, ''), dir, depth + 1) : '';
+    }
+    default: return '';
+  }
+}
+
+// command string -> name of the denied rule, or '' when it is fine
+function scan(text, cwd, depth) {
+  for (const words of tokenize(text)) {
+    const i = commandIndex(words);
+    if (i >= words.length) continue;
+    const cmd = cmdName(words[i].t);
+    const rest = words.slice(i + 1);
+    const args = rest.map((w) => w.t);
+    let hit = '';
+    if (cmd === 'git') hit = checkGit(rest, cwd, depth);
+    else if (DELETERS.has(cmd)) {
+      if (recursive(args, cmd) && targets(args, cmd).some((a) => /(?:^|[\\/])\.git(?:[\\/]\*?)?$/i.test(a))) hit = 'delete-.git';
+    } else if (!DATA_COMMANDS.has(cmd)) { // `find -exec git ...`, `$x = git ...`: a later bare git word is a command too
+      const k = rest.findIndex((w) => !w.q && cmdName(w.t) === 'git');
+      if (k !== -1) hit = checkGit(rest.slice(k + 1), cwd, depth);
+    }
+    if (!hit && depth < 3) {
+      const inner = innerCommand(cmd, args, rest);
+      if (inner) hit = scan(inner, cwd, depth + 1);
+    }
+    if (hit) return hit;
   }
   return '';
 }
 
-// stdin text -> command string ('' when none). JSON first; for malformed JSON fall back to the old regex
-// extraction so a guard-relevant command in damaged input is still seen (never loosens the old behaviour).
-function extract(input) {
-  try {
-    const j = JSON.parse(input);
-    const c = j && j.tool_input && j.tool_input.command;
-    return typeof c === 'string' ? c : '';
-  } catch (e) { /* fall through */ }
-  const m = String(input).replace(/\n/g, ' ').match(/.*"command"\s*:\s*"((?:\\.|[^"\\])*)"/);
-  return m ? m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\') : '';
-}
-
-const MSG = (v) => `atelier git-guard DENY (deny:${v}): lệnh phá dirty user bị chặn — revert chỉ qua patch-file của chính loop (git apply -R), xem skills/ui-ux-triage/SKILL.md §4.4 (NT13/ADR-001).\n`;
+const PATCH = 'revert chỉ qua patch-file của chính loop (git apply -R), xem skills/ui-ux-triage/references/02-team.md §4.4 (NT13/ADR-001).';
+const ASK = 'nói rõ cho user bạn định làm gì và để user tự chạy.';
+const ADVICE = {
+  reset: `${PATCH} Chỉ muốn unstage: git reset HEAD <file>.`,
+  restore: `${PATCH} Chỉ muốn unstage: git restore --staged <file>.`,
+  clean: `lệnh xoá file chưa track, git không khôi phục được. Xem trước bằng git clean -n; ${ASK}`,
+  'worktree-remove': `worktree còn thay đổi chưa commit. Bỏ --force; nếu vẫn cần, ${ASK}`,
+  'push-force': 'lệnh có thể đè commit của người khác. Hỏi user trước; user đồng ý thì dùng git push --force-with-lease.',
+  'delete-.git': `mất toàn bộ lịch sử và thay đổi chưa push. ${ASK}`,
+};
+const MSG = (v) => `atelier git-guard DENY (deny:${v}): lệnh phá dirty user bị chặn — ${ADVICE[v] || PATCH}\n`;
 
 // returns { code, err } for a stdin text
 function decide(input) {
-  const v = scan(extract(input));
+  let cwd;
+  try { const c = JSON.parse(input).cwd; if (typeof c === 'string') cwd = c; } catch (e) { /* extract() copes with damaged JSON */ }
+  const v = scan(extract(input), cwd, 0);
   return v ? { code: 2, err: MSG(v) } : { code: 0, err: '' };
 }
 
@@ -91,6 +187,67 @@ function selfTest() {
   runCase('git status && git stash (second git call)', 'git status && git stash', 'deny');
   runCase('git call on a later line', 'echo hi\ngit reset --hard', 'deny');
   runCase('git checkout main (no --)', 'git checkout main', 'allow');
+  runCase('git reset HEAD~1', 'git reset HEAD~1', 'deny');
+  runCase('git reset --soft HEAD~1', 'git reset --soft HEAD~1', 'deny');
+  runCase('git reset HEAD (no path)', 'git reset HEAD', 'deny');
+  runCase('git reset --hard HEAD x', 'git reset --hard HEAD x', 'deny');
+  runCase('git reset HEAD --hard', 'git reset HEAD --hard', 'deny');
+  // harmless forms that used to be blocked
+  runCase('git stash list', 'git stash list', 'allow');
+  runCase('git stash show -p stash@{0}', 'git stash show -p stash@{0}', 'allow');
+  runCase('git restore --staged file', 'git restore --staged src/a.js', 'allow');
+  runCase('git restore -S .', 'git restore -S .', 'allow');
+  runCase('git reset HEAD file', 'git reset HEAD src/a.js', 'allow');
+  runCase('git reset -q -- file', 'git reset -q -- src/a.js', 'allow');
+  runCase('git clean -nd', 'git clean -nd', 'allow');
+  runCase('commit message that names git reset', 'git commit -m "undo the git reset --hard; git stash"', 'allow');
+  runCase('echo "git reset --hard"', 'echo "git reset --hard"', 'allow');
+  runCase('grep for git stash', 'grep -rn git stash docs/', 'allow');
+  // destructive forms that used to pass
+  runCase('git stash pop', 'git stash pop', 'deny');
+  runCase('git stash drop after list', 'git stash list && git stash drop', 'deny');
+  runCase('git restore --staged --worktree file', 'git restore --staged --worktree a.js', 'deny');
+  runCase('git restore -SW file', 'git restore -SW a.js', 'deny');
+  runCase('git checkout .', 'git checkout .', 'deny');
+  runCase('git checkout ./src', 'git checkout ./src', 'deny');
+  runCase('git checkout -f', 'git checkout -f', 'deny');
+  runCase('git checkout --force main', 'git checkout --force main', 'deny');
+  runCase('git checkout HEAD src/a.js', 'git checkout HEAD src/a.js', 'deny');
+  runCase('git checkout <existing file>', `git -C "${__dirname}" checkout ${require('path').basename(__filename)}`, 'deny');
+  runCase('git switch --discard-changes main', 'git switch --discard-changes main', 'deny');
+  runCase('git switch -f main', 'git switch -f main', 'deny');
+  runCase('git clean -fdx', 'git clean -fdx', 'deny');
+  runCase('git clean -d --force', 'git clean -d --force', 'deny');
+  runCase('git worktree remove --force', 'git worktree remove --force ../wt', 'deny');
+  runCase('git worktree remove ../wt -f', 'git worktree remove ../wt -f', 'deny');
+  runCase('rm -rf .git', 'rm -rf .git', 'deny');
+  runCase('rm -rf ./repo/.git/', 'rm -rf ./repo/.git/', 'deny');
+  runCase('Remove-Item -Recurse -Force .git', 'Remove-Item -Recurse -Force .\\.git', 'deny', 'PowerShell');
+  runCase('git push --force', 'git push --force', 'deny');
+  runCase('git push -uf origin x', 'git push -uf origin x', 'deny');
+  runCase('git push origin +main', 'git push origin +main', 'deny');
+  runCase('bash -c "git reset --hard"', 'bash -c "git reset --hard"', 'deny');
+  runCase('sudo -u me git clean -fd', 'sudo -u me git clean -fd', 'deny');
+  runCase('find -exec git checkout --', 'find . -name "*.js" -exec git checkout -- {} \\;', 'deny');
+  runCase('$(git stash)', 'X=$(git stash)', 'deny');
+  runCase('git submodule foreach git reset --hard', 'git submodule foreach git reset --hard', 'deny');
+  runCase("git submodule foreach 'git clean -fdx'", "git submodule foreach 'git clean -fdx'", 'deny');
+  runCase('git submodule foreach git status', 'git submodule foreach git status', 'allow');
+  runCase('timeout 10 git stash', 'timeout 10 git stash', 'deny');
+  runCase('/usr/bin/git reset --hard', '/usr/bin/git reset --hard', 'deny');
+  // everyday commands stay open
+  runCase('git checkout -b x origin/main', 'git checkout -b x origin/main', 'allow');
+  runCase('git checkout main with redirect and comment', 'git checkout main > /dev/null 2>&1 # back to main', 'allow');
+  runCase('git checkout - ', 'git checkout -', 'allow');
+  runCase('git checkout -t origin/x', 'git checkout -t origin/x', 'allow');
+  runCase('git checkout release/1.2', 'git checkout release/1.2', 'allow');
+  runCase('git switch -c x', 'git switch -c x', 'allow');
+  runCase('git worktree add / remove / prune', 'git worktree add ../wt -b x && git worktree remove ../wt && git worktree prune', 'allow');
+  runCase('git push -u origin x', 'git push -u origin x', 'allow');
+  runCase('git push --force-with-lease', 'git push --force-with-lease origin x', 'allow');
+  runCase('git push --follow-tags', 'git push --follow-tags', 'allow');
+  runCase('rm -rf .github and .gitignore', 'rm -rf .github .gitignore', 'allow');
+  runCase('rm -f .git/index.lock', 'rm -f .git/index.lock', 'allow');
   const mal = run('{"tool_name":"Bash","tool_input":{"command":"git reset --hard"'); // truncated JSON, command still extractable
   if (mal.status === 2) console.log('PASS: deny  - malformed JSON with an extractable git reset'); else { console.log('FAIL: malformed JSON with git reset must DENY'); rc = 1; }
   const empty = run('');
