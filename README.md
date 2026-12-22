@@ -116,12 +116,12 @@ atelier/
 ├── .claude-plugin/                 plugin.json + marketplace.json (optional plugin install, see below)
 ├── global/CLAUDE.md                atelier block (workflow, delegation, skill upkeep), merged into CLAUDE.md
 ├── skills/<name>/SKILL.md          17 core skills (+ references/, templates/, opt-in *-verify.sh)
-├── extras/sdd/<name>/SKILL.md      10 optional sdd-* skills (opt-in --with-sdd / -WithSdd) + router-rules.json
+├── extras/sdd/<name>/SKILL.md      10 optional sdd-* skills (opt-in --with-sdd / -WithSdd)
 ├── personal/<name>/SKILL.md        your own project skills: git-ignored, installed unless --no-personal
 ├── agents/*.md                     router, explorer, builder, reviewer, architect
 ├── adapters/README.md              light multi-agent notes (Claude Code canonical; Codex & Antigravity)
-├── hooks/                          pure Node hooks: skill-router, pre-tool-guard (git-guard + danger-guard), giveup-guard, skill-gap + wire.js + .sh shims + hooks.json (plugin)
-├── scripts/                        verify-all.js, eval-router.js, measure-footprint.js, analyze-agents.js, lint-skills.sh, check-hidden-chars.js, selftests
+├── hooks/                          pure Node hooks: pre-tool-guard (git-guard + danger-guard), giveup-guard + wire.js + .sh shims + hooks.json (plugin)
+├── scripts/                        verify-all.js, measure-footprint.js, analyze-agents.js, lint-skills.sh, check-hidden-chars.js, selftests
 └── project-template/               drop into a new repo: CLAUDE.md (tiny) + docs/
     └── docs/ app-map/ · work-orders/ · decision-log/ · decisions/
 ```
@@ -160,8 +160,8 @@ copied: only the block between the `atelier:begin/end` markers is replaced, the 
 `CLAUDE.md` stays. The same block is merged into `~/.codex/AGENTS.md` (Codex copy, never `~/AGENTS.md`, which Claude Code would load a second time; created if missing,
 one-time migration if it has no markers; a block left in a legacy `~/AGENTS.md` is reported, and `--remove-block` strips it), skipped with `--no-claude-md` / `-NoClaudeMd`. Before it replaces anything, it copies the old version to
 `~/.claude/atelier-backups/<yyyyMMdd-HHmmss>/`. It edits
-`settings.json` only with `--wire-hooks` / `-WireHooks`, which registers skill-router, skill-gap,
-git-guard and giveup-guard (needs node). Every run also removes the entries of hooks atelier no
+`settings.json` only with `--wire-hooks` / `-WireHooks`, which registers pre-tool-guard
+and giveup-guard (needs node). Every run also removes the entries of hooks atelier no
 longer ships, after a backup, because their files are deleted. Restart Claude Code
 afterwards so it picks up the new agents.
 
@@ -199,7 +199,7 @@ Use the plugin when you want a clean add/remove and plugin-managed updates. Use 
 hooks wired into `settings.json`. What the plugin does not do:
 
 - It does not load `global/CLAUDE.md` (a plugin cannot add a `CLAUDE.md` to context), so the delegation rule, risk tiers and skill upkeep text are absent. Merge that block yourself, or keep using the installer for it.
-- It has no `personal/` skills and no `skill-gap` hook (that hook reads `~/.claude/skills`).
+- It has no `personal/` skills.
 - Plugin components are namespaced: `/atelier:work-order`, agent `atelier:builder`. The skill and agent text says `builder`, `reviewer` and so on; use the namespaced agent name when you spawn one.
 - Keep `version` in `plugin.json` equal to `VERSION`; installed plugin copies update only when it changes.
 
@@ -211,16 +211,13 @@ atelier hook entries from `settings.json`, then install the plugin.
 
 ## Hooks and extras
 
-- `hooks/skill-router.js`: a UserPromptSubmit hook that spots what a request is about and tells the
-  model which skill to invoke (e.g. "UI/UX needs improvement" -> `ui-design-logic`, "báo cáo tuần" -> `decision-log`).
-  Personal or external skill rules live outside the repo in `~/.atelier/router-rules.json` (JSON regexes, optional).
-- `hooks/giveup-guard.js`, `hooks/skill-gap.js`: pure Node Stop guard against evidence-free give-ups, and SessionStart gap check (skills with no router keyword). Legacy `.sh`
+- `hooks/giveup-guard.js`: pure Node Stop guard against evidence-free give-ups. Legacy `.sh`
   files are 2-line shims. See `hooks/README.md`.
 - `hooks/pre-tool-guard.js`: single PreToolUse dispatcher (Bash and PowerShell) running `git-guard.js` (blocks
   `git reset`, `git stash`, `git restore`, `git checkout -- <path>`) and `danger-guard.js` (blocks clearly catastrophic
   filesystem/disk commands) in one Node process.
 - `scripts/verify-all.js`: cross-platform runner checking `VERSION` vs `plugin.json`, `hooks.json`, JS syntax, all
-  hook self-tests, `eval-router.js`, `measure-footprint.js --check`, and bash lint/selftests when bash is available.
+  hook self-tests, `measure-footprint.js --check`, and bash lint/selftests when bash is available.
 - `scripts/analyze-agents.js`: read-only local scan of `~/.claude/projects` to diagnose `general-purpose` vs custom agent usage.
 - `*-verify.sh` inside four of the skills: read-only POSIX linters for spec docs, which you
   can wire into a project's pre-commit hook. On Windows they run under Git Bash.

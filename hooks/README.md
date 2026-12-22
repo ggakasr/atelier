@@ -3,39 +3,17 @@
 The installer copies these into `~/.claude/hooks/`. They only run once registered: pass
 `--wire-hooks` (`-WireHooks` on Windows) to the installer, which merges them into
 `~/.claude/settings.json` (backup made, safe to repeat). Or wire them yourself as shown below.
-`hooks.json` in this folder is for the plugin install only (it registers `skill-router.js`, `pre-tool-guard.js` and `giveup-guard.js` in pure `node` exec form through `${CLAUDE_PLUGIN_ROOT}`; see the README); the installers do not copy it.
+`hooks.json` in this folder is for the plugin install only (it registers `pre-tool-guard.js` and `giveup-guard.js` in pure `node` exec form through `${CLAUDE_PLUGIN_ROOT}`; see the README); the installers do not copy it.
 
-Atelier no longer ships `foreman-nudge` (it pushed work into subagents after a fixed number of calls). Every installer
+Atelier no longer ships `foreman-nudge` (it pushed work into subagents after a fixed number of calls), nor
+`skill-router` and `skill-gap` (a keyword list that suggested skills; Claude Code already shows Claude every installed
+skill with its description). A `~/.atelier/router-rules.json` you made for the router is no longer read. Every installer
 run removes leftover entries of retired hooks from `~/.claude/settings.json` (backup first), because their files are
 deleted and the entry would fail on every event. Entries in a project's `.claude/settings.json` are yours to delete.
-
-## Local router rules (`~/.atelier/router-rules.json`)
-
-Core `hooks/skill-router.js` contains only reusable atelier rules (plus `sdd-converge` and `decision-log` weekly report/planning keywords).
-Add personal, external, or optional `extras/sdd/` rules in `~/.atelier/router-rules.json` (override path with `ATELIER_ROUTER_LOCAL`; set `ATELIER_ROUTER_LOCAL=""` to disable):
-
-```json
-{
-  "rules": [
-    { "skill": "week-usage", "pattern": "usage tu[aầ]n|week.?usage", "flags": "i", "priority": "top" }
-  ]
-}
-```
-
-Invalid JSON or invalid regex entries are skipped safely (fail-open). See `extras/sdd/router-rules.json` for a ready-to-copy set.
 
 ## pre-tool-guard.js (PreToolUse, Bash and PowerShell)
 
 Single Node dispatcher that runs `git-guard.js` and then `danger-guard.js` in one process, cutting per-command spawn latency roughly in half on Windows. `wire.js` replaces older separate `git-guard` / `danger-guard` registrations with this dispatcher in place. Test: `node hooks/pre-tool-guard.js --self-test`.
-
-## skill-router.js (UserPromptSubmit)
-
-Matches keywords in your prompt (English and Vietnamese) and adds a `[skill-router]` line to the
-model's context naming the skills that fit, so e.g. "the UI/UX needs improvement" points at
-`ui-design-logic`. It only suggests, never blocks. It is a node script (needs only node, starts in a fraction of a second). Test:
-`node hooks/skill-router.js --self-test`. To add a keyword or skill, edit the `RULES` list in the
-script (one `['skill', /regex/i],` per line, most specific first; the hint is capped at 3 skills).
-Re-running the installer with `--wire-hooks` swaps an older `skill-router.sh` registration for this one, swaps older `sh` registrations of git-guard for the node one, and widens an older `Bash`-only git-guard matcher to `Bash|PowerShell` (in place, no duplicate entries).
 
 ## giveup-guard.js (Stop)
 
@@ -50,12 +28,6 @@ Design: one retry only (`stop_hook_active` true or "true" => allow), replies und
 It reads `last_assistant_message`, else the text of the LAST assistant entry in `transcript_path` (no text there => allow).
 Needs node only. Wired as a `Stop` hook by `--wire-hooks`.
 Test: `node hooks/giveup-guard.js --self-test` or `bash scripts/selftest-giveup-guard.sh`.
-
-## skill-gap.js (SessionStart)
-
-Pure Node port of `skill-gap.sh` (`skill-gap.sh` stays as a 2-line shim). Lists skills installed in `~/.claude/skills`
-that have no keyword in `skill-router.js` or `~/.atelier/router-rules.json`, so a skill you just added gets wired in.
-Silent when nothing is missing. Test: `node hooks/skill-gap.js --self-test`.
 
 ## git-guard.js (PreToolUse, Bash and PowerShell)
 
@@ -119,7 +91,7 @@ It does not affect plugin skills. Rarely used skills can be collapsed without ed
                      "sdd-checklist": "name-only", "sdd-bug": "name-only" } }
 ```
 
-Routing still works for them (the CLAUDE.md table row and the skill-router keyword stay). To undo:
+Claude then sees only the name, so it picks them less often; ask for them by name. To undo:
 delete the keys, or set a value to `"on"`, in `~/.claude/settings.json`; or press Space on the skill
 in the `/skills` menu. `/skill-doctor` (Claude Code v2.1.252+) shows each skill's cost and use.
 

@@ -7,7 +7,7 @@ I am the master: I set direction and approve anything irreversible. Full rules: 
 - **Agents**: `router`/`explorer` (haiku, low) · `builder` (sonnet; haiku only for exact-spec mechanical edits, see atelier-core) · `reviewer` (sonnet; opus high for thorough/security) · `architect` (opus, high).
 
 ## Skill routing
-Skill descriptions and the `[skill-router]` hook line route requests (English or Vietnamese): clear match → invoke via Skill tool, say which in one line; two plausible → start the best, name the other. Load the skill in the main session BEFORE delegating; atelier agents do not list the Skill tool, so give them the `SKILL.md` path (plus needed references). Trivial edit or plain question → skip.
+Skill descriptions route requests (English or Vietnamese): clear match → invoke it via the Skill tool, say which in one line; two plausible → start the best, name the other. Atelier agents do not list the Skill tool, so give them the `SKILL.md` path (plus needed references). Trivial edit or plain question → skip.
 
 ## Delegation
 - Work in the main session by default. Use a subagent for independent pieces that can run in parallel, for long output where only the result matters, or for a review by someone who has not seen how the code was written.
@@ -25,8 +25,7 @@ Skill descriptions and the `[skill-router]` hook line route requests (English or
 
 ## Skill upkeep
 - **Capture**: when I repeat a multi-step procedure a 2nd/3rd time, or a systematic method emerges, say so in one line at turn end and offer a skill via `skill-creator`. Create nothing until I say yes; never re-offer a declined one.
-- **Mis-route**: if I say you picked the wrong skill, switch at once, then offer once to fix the cause (keyword in `hooks/skill-router.js` or skill description). Change rules only after my yes.
-- **Gap**: a `[skill-gap]` line = installed skills lack a router keyword. Offer once to add keywords in `hooks/skill-router.js` in the atelier repo, then reinstall. Wait for my yes.
+- **Mis-route**: if I say you picked the wrong skill, switch at once, then offer once to fix the skill's description. Change rules only after my yes.
 
 ## Reuse before building (bounded)
 - Non-trivial feature in an unfamiliar area (new library, protocol, algorithm, integration): check this repo and installed deps, then max 3 targeted searches for mature open-source options. Stop at the first 1–2 good matches (maintained, license-compatible, fits our stack); none → say "no prior art found" and build.

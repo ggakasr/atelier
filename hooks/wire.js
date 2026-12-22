@@ -53,7 +53,7 @@ function mergeAgentsMd() {
 }
 
 // Hooks atelier used to ship. Their files are deleted on upgrade, so a leftover entry would fail on every event.
-const RETIRED = ['foreman-nudge'];
+const RETIRED = ['foreman-nudge', 'skill-router', 'skill-gap'];
 
 // Removes the entries of retired hooks (…/hooks/<name>.js or .sh) from a settings object; returns the removed names.
 function dropRetired(s) {
@@ -110,12 +110,6 @@ function wireSettings() {
   const migrate = (event, oldKey, command) => {
     for (const g of s.hooks[event] || []) for (const h of g.hooks || []) if ((h.command || '').includes(oldKey)) h.command = command;
   };
-  // UserPromptSubmit: pure Node skill-router.js
-  migrate('UserPromptSubmit', 'skill-router.sh', 'node ~/.claude/hooks/skill-router.js');
-  add('UserPromptSubmit', null, 'node ~/.claude/hooks/skill-router.js');
-  // SessionStart: migrate skill-gap.sh -> skill-gap.js
-  migrate('SessionStart', 'skill-gap.sh', 'node ~/.claude/hooks/skill-gap.js');
-  add('SessionStart', null, 'node ~/.claude/hooks/skill-gap.js');
   // PreToolUse: replace separate git-guard/danger-guard atelier entries with single pre-tool-guard.js dispatcher
   if (Array.isArray(s.hooks.PreToolUse)) {
     const kept = [];

@@ -15,6 +15,9 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 
 ### Removed
 - `hooks/foreman-nudge.js` and its `.sh` shim.
+- `hooks/skill-router.js`, `hooks/skill-gap.js` and its shim, `scripts/eval-router.js` and `extras/sdd/router-rules.json`.
+  Claude Code already lists every installed skill with its description, and the keyword list often named the wrong one.
+  `~/.atelier/router-rules.json` is no longer read; you can delete it.
 - The project-specific skill that was tracked in `personal/`. **Upgrade note:** re-running the installer backs up and
   deletes its installed copy unless you first copy it back into `personal/` (see `personal/README.md`).
 

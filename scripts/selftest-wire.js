@@ -31,13 +31,17 @@ function check(desc, ok, got) {
 const commands = (s) => Object.values((s && s.hooks) || {}).flat().flatMap(g => g.hooks || []).map(h => h.command);
 
 const RETIRED = [
-  'node ~/.claude/hooks/foreman-nudge.js',
-  'sh ~/.claude/hooks/foreman-nudge.sh',
-  'node "C:\\Users\\me\\.claude\\hooks\\foreman-nudge.js"',
+  ['PostToolUse', 'node ~/.claude/hooks/foreman-nudge.js'],
+  ['PostToolUse', 'sh ~/.claude/hooks/foreman-nudge.sh'],
+  ['UserPromptSubmit', 'node ~/.claude/hooks/skill-router.js'],
+  ['UserPromptSubmit', 'sh ~/.claude/hooks/skill-router.sh'],
+  ['SessionStart', 'node ~/.claude/hooks/skill-gap.js'],
+  ['SessionStart', 'sh ~/.claude/hooks/skill-gap.sh'],
+  ['PostToolUse', 'node "C:\\Users\\me\\.claude\\hooks\\foreman-nudge.js"'],
 ];
-for (const c of RETIRED) {
-  const r = wire('retire', { hooks: { PostToolUse: [cmd(c)] } });
-  check(`retire removes: ${c}`, r.code === 0 && commands(r.json).length === 0 && !('PostToolUse' in r.json.hooks) && r.backups === 1, r);
+for (const [ev, c] of RETIRED) {
+  const r = wire('retire', { hooks: { [ev]: [cmd(c)] } });
+  check(`retire removes: ${c}`, r.code === 0 && commands(r.json).length === 0 && !(ev in r.json.hooks) && r.backups === 1, r);
 }
 
 const mine = { model: 'opus', hooks: { PostToolUse: [{ matcher: 'Edit', hooks: [{ type: 'command', command: 'node ~/.claude/hooks/foreman-nudge.js' }, { type: 'command', command: 'npx prettier --write' }] }, cmd('node ~/work/foreman-nudge.js')], Stop: [cmd('node ~/.claude/hooks/giveup-guard.js')] } };
@@ -53,9 +57,9 @@ check('retire leaves unreadable JSON alone and warns', r.code === 0 && r.text ==
 r = wire('retire', null);
 check('retire does not create a missing file', r.code === 0 && r.text === null, r);
 
-r = wire('settings', { hooks: { PostToolUse: [cmd(RETIRED[1])], PreToolUse: [cmd('sh ~/.claude/hooks/git-guard.sh')] } });
+r = wire('settings', { hooks: { PostToolUse: [cmd(RETIRED[1][1])], PreToolUse: [cmd('sh ~/.claude/hooks/git-guard.sh')] } });
 const once = commands(r.json);
-check('settings drops retired entries and registers the current hooks', !once.some(c => /foreman-nudge/.test(c)) && once.some(c => /pre-tool-guard\.js/.test(c)) && once.some(c => /giveup-guard\.js/.test(c)), once);
+check('settings drops retired entries and registers the current hooks', !once.some(c => /foreman-nudge|skill-router|skill-gap/.test(c)) && once.some(c => /pre-tool-guard\.js/.test(c)) && once.some(c => /giveup-guard\.js/.test(c)), once);
 r = wire('settings', r.json);
 check('settings is idempotent', JSON.stringify(commands(r.json)) === JSON.stringify(once), commands(r.json));
 const missing = once.map(c => path.basename(c)).filter(f => !fs.existsSync(path.join(ROOT, 'hooks', f)));

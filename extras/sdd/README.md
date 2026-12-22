@@ -17,7 +17,3 @@ These 10 skills ported from [github/spec-kit](https://github.com/github/spec-kit
 # macOS / Linux / Git Bash
 ./install.sh --with-sdd
 ```
-
-## Optional router rules
-
-To auto-route prompts for these skills, merge the entries from [router-rules.json](router-rules.json) into `~/.atelier/router-rules.json` (read by `hooks/skill-router.js` when present).
