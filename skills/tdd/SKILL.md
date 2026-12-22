@@ -5,7 +5,7 @@ description: "Test-driven development with the red-green-refactor loop and rules
 
 > **Atelier notes** (English, added by atelier)
 > - **Source.** Adapted from mattpocock/skills (MIT); see `LICENSE-mattpocock.md`. The body below is upstream, unchanged.
-> - **Who runs it.** The main session is the foreman: heavy steps (test runs, writing tests and code) go to `builder` (sonnet, medium), or `explorer` (haiku, low) for read-only digging; the main session relays short reports.
+> - **Who runs it.** The main session. Hand a step to a subagent only when it can run in parallel or prints long output you don't need (see `atelier-core` §2).
 > - **Related atelier skills.** `work-order` for the agreed scope, `review-lenses` for the diff.
 
 # Test-Driven Development

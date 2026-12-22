@@ -3,6 +3,7 @@
 //   node wire.js claude-md <target CLAUDE.md> <block file>   replace/insert the atelier block
 //   node wire.js agents-md <target AGENTS.md> <block file>   same, for the Codex file ~/.codex/AGENTS.md
 //   node wire.js settings <settings.json>                   register the atelier hooks
+//   node wire.js retire <settings.json>                     drop entries of hooks atelier no longer ships (writes only if it finds one)
 const fs = require('fs');
 const [, , cmd, target, blockFile] = process.argv;
 const BEGIN = '<!-- atelier:begin', END = '<!-- atelier:end -->';
@@ -51,8 +52,52 @@ function mergeAgentsMd() {
   console.log(`merged atelier block into ${target}`);
 }
 
+// Hooks atelier used to ship. Their files are deleted on upgrade, so a leftover entry would fail on every event.
+const RETIRED = ['foreman-nudge'];
+
+// Removes the entries of retired hooks (…/hooks/<name>.js or .sh) from a settings object; returns the removed names.
+function dropRetired(s) {
+  const removed = new Set();
+  if (!s || !s.hooks || typeof s.hooks !== 'object') return [];
+  const re = new RegExp(`[\\\\/]hooks[\\\\/](${RETIRED.join('|')})\\.(?:js|sh)\\b`);
+  for (const event of Object.keys(s.hooks)) {
+    if (!Array.isArray(s.hooks[event])) continue;
+    let hit = false;
+    const groups = [];
+    for (const g of s.hooks[event]) {
+      const all = (g && Array.isArray(g.hooks)) ? g.hooks : null;
+      if (!all) { groups.push(g); continue; }
+      const kept = all.filter(h => {
+        const m = String((h && h.command) || '').match(re);
+        if (m) { removed.add(m[1]); hit = true; }
+        return !m;
+      });
+      if (kept.length === all.length) groups.push(g);
+      else if (kept.length) groups.push(Object.assign({}, g, { hooks: kept }));
+    }
+    if (!hit) continue;
+    if (groups.length) s.hooks[event] = groups; else delete s.hooks[event];
+  }
+  return [...removed];
+}
+
+function retireSettings() {
+  if (!fs.existsSync(target)) return;
+  let s;
+  try { s = JSON.parse(fs.readFileSync(target, 'utf8')); } catch (e) {
+    console.log(`WARN     could not read ${target} (${e.message}); if it still names ${RETIRED.join(', ')}, delete those hook entries by hand`);
+    return;
+  }
+  const removed = dropRetired(s);
+  if (!removed.length) return;
+  backup(target);
+  fs.writeFileSync(target, JSON.stringify(s, null, 2) + '\n');
+  console.log(`removed retired hook entries from ${target}: ${removed.join(', ')}`);
+}
+
 function wireSettings() {
   const s = fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : {};
+  dropRetired(s);
   s.hooks = s.hooks || {};
   const add = (event, matcher, command) => {
     const list = (s.hooks[event] = s.hooks[event] || []);
@@ -71,9 +116,6 @@ function wireSettings() {
   // SessionStart: migrate skill-gap.sh -> skill-gap.js
   migrate('SessionStart', 'skill-gap.sh', 'node ~/.claude/hooks/skill-gap.js');
   add('SessionStart', null, 'node ~/.claude/hooks/skill-gap.js');
-  // PostToolUse: migrate foreman-nudge.sh -> foreman-nudge.js
-  migrate('PostToolUse', 'foreman-nudge.sh', 'node ~/.claude/hooks/foreman-nudge.js');
-  add('PostToolUse', null, 'node ~/.claude/hooks/foreman-nudge.js');
   // PreToolUse: replace separate git-guard/danger-guard atelier entries with single pre-tool-guard.js dispatcher
   if (Array.isArray(s.hooks.PreToolUse)) {
     const kept = [];
@@ -99,4 +141,5 @@ function wireSettings() {
 if (cmd === 'claude-md' && target && blockFile) mergeClaudeMd();
 else if (cmd === 'agents-md' && target && blockFile) mergeAgentsMd();
 else if (cmd === 'settings' && target) wireSettings();
-else { console.error('usage: wire.js claude-md <target> <block> | agents-md <target> <block> | settings <settings.json>'); process.exit(2); }
+else if (cmd === 'retire' && target) retireSettings();
+else { console.error('usage: wire.js claude-md <target> <block> | agents-md <target> <block> | settings <settings.json> | retire <settings.json>'); process.exit(2); }

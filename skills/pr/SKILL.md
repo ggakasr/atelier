@@ -11,7 +11,7 @@ metadata:
 
 > **Atelier notes** (English, added by atelier)
 > - **Source.** Adapted from mattpocock/skills (MIT); see `LICENSE-mattpocock.md`. The body below is upstream, unchanged.
-> - **Who runs it.** The main session is the foreman: heavy steps (reading the diff and gathering evidence) go to `builder` (sonnet, medium), or `explorer` (haiku, low) for read-only digging; the main session relays short reports.
+> - **Who runs it.** The main session. Hand a step to a subagent only when it can run in parallel or prints long output you don't need (see `atelier-core` §2).
 > - **Related atelier skills.** `review-lenses` to check the change first, `decision-log` for decisions worth recording.
 
 Use this template for writing the PR body:

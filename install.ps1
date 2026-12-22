@@ -4,7 +4,8 @@
 .DESCRIPTION
   Copies skills\, personal\, agents\ and hooks\ into ~\.claude, merges the atelier block
   from global\CLAUDE.md into ~\.claude\CLAUDE.md and the Codex file ~\.codex\AGENTS.md (under the
-  parent folder of -ClaudeHome; never ~\AGENTS.md, which would load twice). Hooks are only wired into settings.json with -WireHooks.
+  parent folder of -ClaudeHome; never ~\AGENTS.md, which would load twice). Hooks are only wired into settings.json with -WireHooks;
+  entries of hooks atelier no longer ships are always removed from it (backup first), because their files are gone.
 
   Every copied file is recorded with its SHA-256 in ~\.claude\.atelier-manifest (same format
   as install.sh / sha256sum, so the two installers and the two uninstallers are interchangeable).
@@ -240,6 +241,11 @@ if (-not $NoClaudeMd) {
   if ((Test-Path -LiteralPath $LegacyAgents -PathType Leaf) -and (Select-String -LiteralPath $LegacyAgents -Pattern 'atelier:begin' -Quiet)) {
     Write-Host "WARN     $LegacyAgents still has an atelier block (loads twice). Move it to $AgentsMd or strip it with: .\uninstall.ps1 -RemoveBlock"
   }
+}
+$SettingsPath = Join-Path $ClaudeHome 'settings.json'
+if (Test-Path -LiteralPath $SettingsPath -PathType Leaf) {
+  Say "check    $SettingsPath for hooks atelier no longer ships (entries removed after a backup)"
+  if (-not $DryRun) { node (Join-Path $Repo 'hooks\wire.js') retire $SettingsPath; if ($LASTEXITCODE) { throw 'node retire failed' } }
 }
 if ($WireHooks) {
   Say "wire     hooks -> $ClaudeHome\settings.json"

@@ -80,9 +80,11 @@ for (const dir of ['hooks', 'scripts']) {
 }
 
 // 4. All Node hook self-tests
-for (const f of ['skill-router.js', 'foreman-nudge.js', 'git-guard.js', 'danger-guard.js', 'pre-tool-guard.js', 'giveup-guard.js', 'skill-gap.js']) {
+for (const f of ['skill-router.js', 'git-guard.js', 'danger-guard.js', 'pre-tool-guard.js', 'giveup-guard.js', 'skill-gap.js']) {
   run(`hooks/${f} --self-test`, process.execPath, [path.join('hooks', f), '--self-test']);
 }
+
+run('scripts/selftest-wire.js', process.execPath, [path.join('scripts', 'selftest-wire.js')]);
 
 // 5. Router eval & footprint budget check
 run('scripts/eval-router.js', process.execPath, [path.join('scripts', 'eval-router.js')]);

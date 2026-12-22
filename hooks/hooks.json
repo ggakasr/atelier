@@ -15,13 +15,6 @@
         ]
       }
     ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/foreman-nudge.js"] }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [

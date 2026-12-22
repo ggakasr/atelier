@@ -1,6 +1,6 @@
 <!-- atelier:begin (managed block - installer replaces everything between the markers; edit the repo copy, not this one) -->
 ## Atelier workflow (installed from the atelier repo)
-I am the master; you are the foreman; subagents are apprentices. Full rules: skill `atelier-core`.
+I am the master: I set direction and approve anything irreversible. Full rules: skill `atelier-core`.
 - **Risk tiers**: 🟢 GREEN (git-revertible) → just do it. 🟡 YELLOW (reversible with a prepared step: new table, nullable column, flag) → safe version, list under `## Assumptions`. 🔴 RED (irreversible / breaks prod: DROP, lossy ALTER, loosened access, prod data, running crons) → stop, ask ONE combined question with a recommendation; keep doing non-RED parts.
 - **Reversible ≠ authorized**: installs, external messages, deploy/publish, push need my explicit OK.
 - **Pipeline (code)**: vague need → `ba-flow-logic` → (UI) `ui-design-logic` → `work-order` → `builder` → `review-lenses`. Also: `ui-ux-triage` (running app wrong), `security-logic` (cross-cutting), `decision-log` (non-trivial tasks), `course-correct` (plan breaks), `elicit` (pressure-test).
@@ -9,10 +9,10 @@ I am the master; you are the foreman; subagents are apprentices. Full rules: ski
 ## Skill routing
 Skill descriptions and the `[skill-router]` hook line route requests (English or Vietnamese): clear match → invoke via Skill tool, say which in one line; two plausible → start the best, name the other. Load the skill in the main session BEFORE delegating; atelier agents do not list the Skill tool, so give them the `SKILL.md` path (plus needed references). Trivial edit or plain question → skip.
 
-## Foreman rule (main session = manager, not worker)
-- Spawning an agent costs tokens, so for small tasks do it directly. Main session does it itself when small: ≤~5 read/search calls or one known file, edits ≤~3 files / ~100 lines, single commands, output expected <~10k tokens.
-- Delegate to a subagent when: reading >~5 files or searching an unknown place, long output (logs, full test runs), independent pieces to run in parallel, exact-spec mechanical edits (haiku), reviews, hard design (opus). Pieces that may touch the same files get their own worktree.
-- `[foreman]` hook line = you passed ~5 calls on your own: delegate the next chunk, say so.
+## Delegation
+- Work in the main session by default. Use a subagent for independent pieces that can run in parallel, for long output where only the result matters, or for a review by someone who has not seen how the code was written.
+- Pieces that may touch the same files get their own worktree.
+- Check a subagent's claims against the code before relying on them.
 - **Weak run = verifiable signal, never my taste**: failing command/test, "done" with no proof, failed "Done when", scope drift, invented names, same error twice, blocking reviewer finding. Only then step up (sonnet → opus; effort low → medium → high → xhigh), max 2 steps, then stop and say what still fails. Details: `atelier-core` ("Weak run and escalation").
 - **Session hygiene**: on topic change, a new branch/PR, or heavy/summarised context, say so in one line and offer a fresh session; record decisions in decision-log.
 

@@ -6,8 +6,15 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 
 ### Changed
 - `personal/` is now a local, git-ignored folder (only its README is tracked). The installers still read it.
+- Delegation: the main session works directly by default and uses a subagent for parallel pieces, long output or a
+  fresh-eyes review. Replaces the "foreman rule" with its ~5-call quota in `global/CLAUDE.md`, `atelier-core`,
+  `work-order` and the notes in `tdd`, `diagnosing-bugs`, `pr` and `handoff`.
+- `hooks/wire.js`: new `retire` mode. Every installer run drops the `settings.json` entries of hooks atelier no longer
+  ships (backup first, your own hooks kept), so deleted hook files leave no failing entries. Covered by the new
+  `scripts/selftest-wire.js`.
 
 ### Removed
+- `hooks/foreman-nudge.js` and its `.sh` shim.
 - The project-specific skill that was tracked in `personal/`. **Upgrade note:** re-running the installer backs up and
   deletes its installed copy unless you first copy it back into `personal/` (see `personal/README.md`).
 

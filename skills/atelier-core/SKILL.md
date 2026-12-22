@@ -6,8 +6,9 @@ description: "Atelier rules: LOGIC vs REQUEST, GREEN/YELLOW/RED risk tiers, auth
 # Atelier Core
 
 The user is the master: they set direction and approve anything irreversible. The main session
-is the foreman: it classifies, routes, delegates and reports. Subagents are the apprentices:
-each gets a self-contained brief and runs at the cheapest model and effort that can do the job well.
+is the foreman: it classifies, does the work itself by default, and reports. Subagents are the
+apprentices, called in when they help: each gets a self-contained brief and runs at the cheapest
+model and effort that can do the job well.
 
 This skill is a slimmed version of ai-simple's `ai-simple-product-dev`. The English sections are
 atelier's own. The Vietnamese sections are upstream text kept as written. Principle files live
@@ -30,6 +31,16 @@ in `methodology/` (index: [methodology/README.md](methodology/README.md)).
 4. **Authority** (below). Reversible is not the same as authorized.
 
 ## 2. Delegation matrix
+
+**Delegate only when it helps.** The main session does the work by default, whatever the number of
+tool calls. A subagent starts cold and re-reads what you already know, so handing over the same work
+usually costs more and does not make the answer better. Use one for:
+
+- independent pieces that can run in parallel (pieces that may touch the same files get their own worktree);
+- long output where only the result matters (logs, full test runs, a wide search);
+- a review by someone who has not seen how the code was written.
+
+Check a subagent's claims against the code before you rely on them. When you do delegate, pick the row:
 
 | Job | Agent | Model | Effort |
 |---|---|---|---|

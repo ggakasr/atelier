@@ -6,10 +6,11 @@ In a workshop the master sets the direction and the apprentices do the work, eac
 to a job that fits their skill. Atelier applies the same idea to Claude Code:
 
 - **You are the master.** You decide what to build and approve anything irreversible.
-- **The main session is the foreman.** It classifies requests, routes context, writes briefs,
-  triages results and reports back.
-- **Subagents are the apprentices.** Each gets a self-contained brief and runs at the
-  cheapest model and effort that can do the job well.
+- **The main session is the foreman.** It classifies requests, routes context, does the work itself
+  by default, triages results and reports back.
+- **Subagents are the apprentices.** They are called in when they help: parallel pieces, long output,
+  or a review with fresh eyes. Each gets a self-contained brief and runs at the cheapest model and
+  effort that can do the job well.
 
 Atelier draws on four upstream projects (see NOTICE.md): ai-simple, BMAD-METHOD, mattpocock/skills and github/spec-kit. From **ai-simple** it takes risk tiers, minimal context
 routing, the ba-spec acceptance criteria used as the behaviour oracle, doc/code drift
@@ -35,7 +36,7 @@ plain Markdown plus two small installers. There is no Node CLI. GitHub Actions C
                                     work-order  (kernel + route + review depth)
                                        │ oneshot (≤~100 lines) │ full (written work order)
                                        ▼                       ▼
-                                    builder (sonnet) ── code + tests + docs
+                                    main session or builder ── code + tests + docs
                                        │
                                        ▼
                      review-lenses: none | quick | thorough (reviewer, sonnet/opus)
@@ -113,13 +114,13 @@ atelier/
 ├── install.ps1 · install.sh        install into ~/.claude (hash manifest, timestamped backups)
 ├── uninstall.ps1 · uninstall.sh    remove what the installer recorded, keep files you edited
 ├── .claude-plugin/                 plugin.json + marketplace.json (optional plugin install, see below)
-├── global/CLAUDE.md                atelier block (workflow, foreman rule, skill upkeep), merged into CLAUDE.md
+├── global/CLAUDE.md                atelier block (workflow, delegation, skill upkeep), merged into CLAUDE.md
 ├── skills/<name>/SKILL.md          17 core skills (+ references/, templates/, opt-in *-verify.sh)
 ├── extras/sdd/<name>/SKILL.md      10 optional sdd-* skills (opt-in --with-sdd / -WithSdd) + router-rules.json
 ├── personal/<name>/SKILL.md        your own project skills: git-ignored, installed unless --no-personal
 ├── agents/*.md                     router, explorer, builder, reviewer, architect
 ├── adapters/README.md              light multi-agent notes (Claude Code canonical; Codex & Antigravity)
-├── hooks/                          pure Node hooks: skill-router, pre-tool-guard (git-guard + danger-guard), foreman-nudge, giveup-guard, skill-gap + wire.js + .sh shims + hooks.json (plugin)
+├── hooks/                          pure Node hooks: skill-router, pre-tool-guard (git-guard + danger-guard), giveup-guard, skill-gap + wire.js + .sh shims + hooks.json (plugin)
 ├── scripts/                        verify-all.js, eval-router.js, measure-footprint.js, analyze-agents.js, lint-skills.sh, check-hidden-chars.js, selftests
 └── project-template/               drop into a new repo: CLAUDE.md (tiny) + docs/
     └── docs/ app-map/ · work-orders/ · decision-log/ · decisions/
@@ -160,7 +161,8 @@ copied: only the block between the `atelier:begin/end` markers is replaced, the 
 one-time migration if it has no markers; a block left in a legacy `~/AGENTS.md` is reported, and `--remove-block` strips it), skipped with `--no-claude-md` / `-NoClaudeMd`. Before it replaces anything, it copies the old version to
 `~/.claude/atelier-backups/<yyyyMMdd-HHmmss>/`. It edits
 `settings.json` only with `--wire-hooks` / `-WireHooks`, which registers skill-router, skill-gap,
-foreman-nudge, git-guard and giveup-guard (needs node). Restart Claude Code
+git-guard and giveup-guard (needs node). Every run also removes the entries of hooks atelier no
+longer ships, after a backup, because their files are deleted. Restart Claude Code
 afterwards so it picks up the new agents.
 
 Upgrade and uninstall are hash-safe. Every installed file is recorded with its SHA-256 in
@@ -196,7 +198,7 @@ Use the plugin when you want a clean add/remove and plugin-managed updates. Use 
 `install.ps1` when you want the `CLAUDE.md` / Codex `AGENTS.md` block, your `personal/` skills, or
 hooks wired into `settings.json`. What the plugin does not do:
 
-- It does not load `global/CLAUDE.md` (a plugin cannot add a `CLAUDE.md` to context), so the foreman rule, risk tiers and skill upkeep text are absent. Merge that block yourself, or keep using the installer for it.
+- It does not load `global/CLAUDE.md` (a plugin cannot add a `CLAUDE.md` to context), so the delegation rule, risk tiers and skill upkeep text are absent. Merge that block yourself, or keep using the installer for it.
 - It has no `personal/` skills and no `skill-gap` hook (that hook reads `~/.claude/skills`).
 - Plugin components are namespaced: `/atelier:work-order`, agent `atelier:builder`. The skill and agent text says `builder`, `reviewer` and so on; use the namespaced agent name when you spawn one.
 - Keep `version` in `plugin.json` equal to `VERSION`; installed plugin copies update only when it changes.
@@ -212,8 +214,7 @@ atelier hook entries from `settings.json`, then install the plugin.
 - `hooks/skill-router.js`: a UserPromptSubmit hook that spots what a request is about and tells the
   model which skill to invoke (e.g. "UI/UX needs improvement" -> `ui-design-logic`, "báo cáo tuần" -> `decision-log`).
   Personal or external skill rules live outside the repo in `~/.atelier/router-rules.json` (JSON regexes, optional).
-- `hooks/foreman-nudge.js`, `hooks/giveup-guard.js`, `hooks/skill-gap.js`: pure Node PostToolUse delegation reminder,
-  Stop guard against evidence-free give-ups, and SessionStart gap check (skills with no router keyword). Legacy `.sh`
+- `hooks/giveup-guard.js`, `hooks/skill-gap.js`: pure Node Stop guard against evidence-free give-ups, and SessionStart gap check (skills with no router keyword). Legacy `.sh`
   files are 2-line shims. See `hooks/README.md`.
 - `hooks/pre-tool-guard.js`: single PreToolUse dispatcher (Bash and PowerShell) running `git-guard.js` (blocks
   `git reset`, `git stash`, `git restore`, `git checkout -- <path>`) and `danger-guard.js` (blocks clearly catastrophic

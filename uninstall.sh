@@ -129,7 +129,7 @@ else
   echo "atelier: left in place - the atelier block in $CLAUDE_HOME/CLAUDE.md and $AGENTS_MD,"
   echo "         and the hook entries in $CLAUDE_HOME/settings.json (they point at ~/.claude/hooks/*, now gone)."
   echo "         Strip the block with: ./uninstall.sh --remove-block   (only the text between the atelier:begin/end markers)."
-  echo "         Remove the hooks by hand: delete the skill-router.js, skill-gap.js, foreman-nudge.js, pre-tool-guard.js and giveup-guard.js entries (older installs: skill-gap.sh, foreman-nudge.sh, git-guard.sh, git-guard.js, danger-guard.js, giveup-guard.sh) under \"hooks\" in settings.json."
+  echo "         Remove the hooks by hand: delete the skill-router.js, skill-gap.js, pre-tool-guard.js and giveup-guard.js entries (older installs: skill-gap.sh, foreman-nudge.sh, git-guard.sh, git-guard.js, danger-guard.js, giveup-guard.sh) under \"hooks\" in settings.json."
   echo "         If you ran --sync-agents, ~/.agents/skills/.atelier-manifest tracks mirrored skills separately."
 fi
 

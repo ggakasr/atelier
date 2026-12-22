@@ -5,7 +5,7 @@ description: "Disciplined diagnosis loop for hard bugs and performance regressio
 
 > **Atelier notes** (English, added by atelier)
 > - **Source.** Adapted from mattpocock/skills (MIT); see `LICENSE-mattpocock.md`. The body below is upstream, unchanged.
-> - **Who runs it.** The main session is the foreman: heavy steps (reproduction, test runs, fixes) go to `builder` (sonnet, medium), or `explorer` (haiku, low) for read-only digging; the main session relays short reports.
+> - **Who runs it.** The main session. Hand a step to a subagent only when it can run in parallel or prints long output you don't need (see `atelier-core` §2).
 > - **Related atelier skills.** `work-order` for the fix, `review-lenses` for the diff, `ui-ux-triage` when the defect is in a running UI.
 
 # Diagnosing Bugs

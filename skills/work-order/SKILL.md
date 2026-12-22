@@ -60,7 +60,7 @@ code**: no pasted code or full file contents; name the file and the change.
 | Route | When | How |
 |---|---|---|
 | **oneshot** | About 100 changed lines or fewer, at most ~5 files, simple or mechanical, GREEN/YELLOW | Main session or `builder` implements straight from a short inline brief. No work-order file needed. |
-| **full** | Anything bigger, multi-module, or any RED part | Save the work order to `docs/work-orders/<YYYY-MM-DD>-<slug>.md`. Launch `builder` cold with: "Read <path> fully and implement it; it is the sole source of truth. Load every file under Context first. Report what changed, how you verified it, and what is left or risky." |
+| **full** | Anything bigger, multi-module, or any RED part | Save the work order to `docs/work-orders/<YYYY-MM-DD>-<slug>.md`. Implement it in the main session, or, when delegating helps (`atelier-core` §2), launch `builder` cold with: "Read <path> fully and implement it; it is the sole source of truth. Load every file under Context first. Report what changed, how you verified it, and what is left or risky." |
 
 Estimate from what you already know. Don't do extra reading just to choose a route.
 

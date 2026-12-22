@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # atelier installer (macOS / Linux / Git Bash on Windows).
 # Copies skills/, personal/, agents/ and hooks/ into ~/.claude and merges the atelier block into CLAUDE.md and the Codex
-# AGENTS.md (<parent of --claude-home>/.codex/AGENTS.md; never ~/AGENTS.md, which would load twice). Hooks are only wired into settings.json with --wire-hooks.
+# AGENTS.md (<parent of --claude-home>/.codex/AGENTS.md; never ~/AGENTS.md, which would load twice). Hooks are only wired into settings.json with --wire-hooks;
+# entries of hooks atelier no longer ships are always removed from it (backup first), because their files are gone.
 # Every copied file is recorded with its SHA-256 in ~/.claude/.atelier-manifest (sha256sum format; install.ps1 reads it too).
 # Per file: missing -> installed; identical -> left alone; unchanged since last install -> backed up, replaced;
 #   edited by you -> KEPT, new version written as <file>.atelier-new plus a WARN (--force backs up and overwrites);
@@ -23,7 +24,7 @@ CLAUDE_HOME="${CLAUDE_HOME:-$HOME/.claude}"
 AGENTS_HOME=""
 
 usage() {
-  sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
   echo "Options:"
   echo "  --dry-run          print what would happen; change nothing"
   echo "  --no-personal      skip personal/ skills"
@@ -242,6 +243,10 @@ if [ "$WITH_CLAUDE_MD" -eq 1 ]; then
   if [ -f "$LEGACY_AGENTS" ] && grep -q 'atelier:begin' "$LEGACY_AGENTS"; then
     echo "WARN     $LEGACY_AGENTS still has an atelier block (loads twice). Move it to $AGENTS_MD or strip it with: ./uninstall.sh --remove-block"
   fi
+fi
+if [ -f "$CLAUDE_HOME/settings.json" ]; then
+  say "check    $CLAUDE_HOME/settings.json for hooks atelier no longer ships (entries removed after a backup)"
+  run node "$REPO/hooks/wire.js" retire "$CLAUDE_HOME/settings.json"
 fi
 if [ "$WIRE_HOOKS" -eq 1 ]; then
   say "wire     hooks -> $CLAUDE_HOME/settings.json"

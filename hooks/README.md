@@ -3,7 +3,11 @@
 The installer copies these into `~/.claude/hooks/`. They only run once registered: pass
 `--wire-hooks` (`-WireHooks` on Windows) to the installer, which merges them into
 `~/.claude/settings.json` (backup made, safe to repeat). Or wire them yourself as shown below.
-`hooks.json` in this folder is for the plugin install only (it registers `skill-router.js`, `pre-tool-guard.js`, `foreman-nudge.js` and `giveup-guard.js` in pure `node` exec form through `${CLAUDE_PLUGIN_ROOT}`; see the README); the installers do not copy it.
+`hooks.json` in this folder is for the plugin install only (it registers `skill-router.js`, `pre-tool-guard.js` and `giveup-guard.js` in pure `node` exec form through `${CLAUDE_PLUGIN_ROOT}`; see the README); the installers do not copy it.
+
+Atelier no longer ships `foreman-nudge` (it pushed work into subagents after a fixed number of calls). Every installer
+run removes leftover entries of retired hooks from `~/.claude/settings.json` (backup first), because their files are
+deleted and the entry would fail on every event. Entries in a project's `.claude/settings.json` are yours to delete.
 
 ## Local router rules (`~/.atelier/router-rules.json`)
 
@@ -31,14 +35,7 @@ model's context naming the skills that fit, so e.g. "the UI/UX needs improvement
 `ui-design-logic`. It only suggests, never blocks. It is a node script (needs only node, starts in a fraction of a second). Test:
 `node hooks/skill-router.js --self-test`. To add a keyword or skill, edit the `RULES` list in the
 script (one `['skill', /regex/i],` per line, most specific first; the hint is capped at 3 skills).
-Re-running the installer with `--wire-hooks` swaps an older `skill-router.sh` registration for this one, swaps older `sh` registrations of foreman-nudge and git-guard for the node ones, and widens an older `Bash`-only git-guard matcher to `Bash|PowerShell` (in place, no duplicate entries).
-
-## foreman-nudge.js (PostToolUse)
-
-Counts the main session's own tool calls (subagent calls, recognised by `agent_id`, are ignored).
-After 6 in a row (the rule allows ~5 small calls) with no subagent call it adds a `[foreman]` reminder: delegate the next chunk.
-A subagent call resets the count. Change the threshold with `ATELIER_FOREMAN_N`. It runs after
-every tool call, so it adds a small delay per call (node: about 0.2 s on Windows; the old sh version took about 0.9 s). It is a node script; `foreman-nudge.sh` is only a 2-line shim that runs it, so a settings.json that still says `sh ~/.claude/hooks/foreman-nudge.sh` keeps working. Test: `node hooks/foreman-nudge.js --self-test`.
+Re-running the installer with `--wire-hooks` swaps an older `skill-router.sh` registration for this one, swaps older `sh` registrations of git-guard for the node one, and widens an older `Bash`-only git-guard matcher to `Bash|PowerShell` (in place, no duplicate entries).
 
 ## giveup-guard.js (Stop)
 
