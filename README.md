@@ -114,7 +114,7 @@ atelier/
 ├── install.ps1 · install.sh        install into ~/.claude (hash manifest, timestamped backups)
 ├── uninstall.ps1 · uninstall.sh    remove what the installer recorded, keep files you edited
 ├── .claude-plugin/                 plugin.json + marketplace.json (optional plugin install, see below)
-├── global/CLAUDE.md                atelier block (risk tiers, delegation, tests and reports, code, skill upkeep), merged into CLAUDE.md
+├── global/CLAUDE.md                atelier block (risk tiers, delegation, tests and reports, code, corrections and skill upkeep), merged into CLAUDE.md
 ├── skills/<name>/SKILL.md          17 core skills (+ references/, templates/, opt-in *-verify.sh)
 ├── extras/sdd/<name>/SKILL.md      10 optional sdd-* skills (opt-in --with-sdd / -WithSdd)
 ├── personal/<name>/SKILL.md        your own project skills: git-ignored, installed unless --no-personal

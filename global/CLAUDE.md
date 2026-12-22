@@ -22,6 +22,7 @@
 - Write the least code that solves the request, in the style around it. If a simpler approach exists, say so first. Remove only the unused code your change created, and mention older dead code.
 - For an unfamiliar library or protocol, check this repo and its packages, then run at most 3 searches for a mature option. New dependencies and copied code need my OK and a license check.
 
-## Skill upkeep
+## Corrections and skill upkeep
+- When I correct you: fix it, search for the same mistake elsewhere and fix every copy your work made (list older ones), then propose one rule that would have prevented it.
 - When I repeat a multi-step procedure, offer once to make it a skill. If I say you picked the wrong skill, switch, then offer once to fix its description. Change skills and rules only after my yes.
 <!-- atelier:end -->

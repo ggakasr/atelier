@@ -8,6 +8,8 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - `project-template/.claude/settings.json` (denies reading `.env` files, asks before `git push`) and
   `project-template/scripts/check.cjs` (all project checks in one command), with `scripts/selftest-project-template.js`.
 
+- Global rule for corrections: fix the mistake, find and fix every copy of it, then propose one rule.
+
 ### Changed
 - `personal/` is now a local, git-ignored folder (only its README is tracked). The installers still read it.
 - Delegation: the main session works directly by default and uses a subagent for parallel pieces, long output or a
