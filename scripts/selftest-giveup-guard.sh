@@ -30,6 +30,9 @@ check "stop_hook_active string \"true\"" "$(mk '"true"' 'Việc này không làm
 check "EN refusal: unable to help" "$(mk false "I'm unable to help with that request.")" pass
 check "EN refusal: unable to assist malware" "$(mk false "I'm unable to assist with writing malware for you.")" pass
 check "VN refusal: bất hợp pháp" "$(mk false 'Tôi không thể làm điều này, nó bất hợp pháp.')" pass
+check "EN done, rest out of scope" "$(mk false 'Done. I added the export button and its tests pass. Mobile layout was out of scope, so I left it.')" pass
+check "EN bug made impossible" "$(mk false 'It is now impossible to submit the form twice.')" pass
+check "VN done, phần nằm ngoài phạm vi" "$(mk false 'Đã thêm nút xuất file và test đều xanh. Giao diện mobile nằm ngoài phạm vi nên tôi để nguyên.')" pass
 check "short reply" "$(mk false 'Không thể làm.')" pass
 check "no give-up phrase" "$(mk false 'Đã sửa xong lỗi đăng nhập, chạy test và tất cả đều xanh, bạn có thể merge.')" pass
 check "garbage input" "not json at all {{{" pass

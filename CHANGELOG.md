@@ -12,6 +12,8 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - `hooks/wire.js`: new `retire` mode. Every installer run drops the `settings.json` entries of hooks atelier no longer
   ships (backup first, your own hooks kept), so deleted hook files leave no failing entries. Covered by the new
   `scripts/selftest-wire.js`.
+- `hooks/giveup-guard.js` no longer blocks finished replies: "out of scope", "impossible", "not possible" and their
+  Vietnamese forms are dropped, and a reply that reports finished work passes.
 
 ### Removed
 - `hooks/foreman-nudge.js` and its `.sh` shim.

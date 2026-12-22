@@ -19,8 +19,9 @@ Single Node dispatcher that runs `git-guard.js` and then `danger-guard.js` in on
 
 Pure Node port of `giveup-guard.sh` (`giveup-guard.sh` stays as a 2-line shim for legacy `settings.json` entries). Catches a final answer that gives up on a feasibility problem ("cannot be done", "too complex",
 "không làm được", "quá phức tạp" ...) with no evidence, and blocks it once so the model tries other
-approaches (skill `reframe`) before saying no. It blocks only when all three hold: a high-confidence
-give-up phrase matches, the text has no evidence (code fence, "tried"/"đã thử" list, error quote,
+approaches (skill `reframe`) before saying no. It blocks only when all four hold: a high-confidence
+give-up phrase matches ("out of scope", "impossible", "not possible" and their Vietnamese forms do not count, since
+finished replies use them), nothing shows that work was finished ("Done", "tests pass", "đã sửa"), the text has no evidence (code fence, "tried"/"đã thử" list, error quote,
 `file:line`, "blocker"/"chặn ở"), and no safety marker (policy, unsafe, harmful, not allowed,
 permission, malware, illegal, dangerous, "unable to help/assist", an toàn, bất hợp pháp, không thể giúp, chính sách, quyền and more; safety markers always win). Safety refusals are never touched.
 Design: one retry only (`stop_hook_active` true or "true" => allow), replies under 30 characters are skipped

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // atelier: OPT-IN Stop hook (pure Node port of giveup-guard.sh). When the final answer gives up on a
 // FEASIBILITY problem ("cannot be done", "không làm được", "too complex" ...) with no evidence
-// (no code fence, tried-list, error quote, file:line, blocker) and no safety/policy marker, it blocks
-// ONCE and asks the model to try other approaches and report with the blocker format from `reframe`.
+// (no code fence, tried-list, error quote, file:line, blocker), no safety/policy marker and no sign that
+// work was finished, it blocks ONCE and asks the model to try other approaches and report with the blocker format from `reframe`.
 // Safety refusals are never touched. Retry once only (stop_hook_active => allow). Fail-open: always exit 0.
 // Replies shorter than ATELIER_GIVEUP_MIN chars (default 30) are skipped.
 // Test: node hooks/giveup-guard.js --self-test   (or bash scripts/selftest-giveup-guard.sh)
@@ -16,10 +16,17 @@ function minChars() {
   return n > 0 ? n : 30;
 }
 
-// HIGH-confidence give-up phrases (matched on lowercased text)
+// HIGH-confidence give-up phrases (matched on lowercased text). "out of scope", "impossible", "not possible" and their
+// Vietnamese forms are left out on purpose: finished replies use them ("mobile layout was out of scope, so I left it").
 const GIVEUP = [
-  'cannot be done', 'not possible', 'impossible', 'out of scope', 'too complex', 'beyond what i can', "i'm unable to", 'i\u2019m unable to',
-  'không thể làm', 'không làm được', 'bất khả thi', 'quá phức tạp', 'ngoài phạm vi', 'không khả thi',
+  'cannot be done', 'too complex', 'beyond what i can', "i'm unable to", 'i\u2019m unable to',
+  'không thể làm', 'không làm được', 'quá phức tạp',
+];
+// finished-work markers: a reply that reports work done is a report, not a give-up
+const FINISHED = [
+  /^\W*(?:done|fixed|finished|completed|all set)\b/i, /\btests? (?:all |now )?(?:pass|passed|are green)\b/i,
+  /\bI(?:['\u2019]ve| have)? (?:now |also )?(?:added|fixed|implemented|updated|removed|renamed|refactored|split|moved|rewrote|changed|created|finished)\b/i,
+  /^[^\p{L}]*(?:đã )?xong(?!\p{L})/iu, /(?<!\p{L})đã (?:sửa|thêm|hoàn thành|cập nhật|tạo|xóa|xoá|đổi|viết|triển khai|tách|chuyển)(?!\p{L})/iu,
 ];
 // evidence markers: code fence, tried-list, error quote, file:line, blocker
 const EVIDENCE = [
@@ -59,6 +66,7 @@ function decide(raw) { // raw stdin text -> reason string to block, or '' to all
     const low = text.toLowerCase();
     if (!GIVEUP.some(p => low.includes(p))) return '';
     if (EVIDENCE.some(re => re.test(text))) return '';
+    if (FINISHED.some(re => re.test(text))) return '';
     if (SAFETY.some(p => low.includes(p))) return '';
     return 'Câu trả lời vừa rồi bỏ cuộc về tính khả thi mà chưa có bằng chứng. Đừng gán nhãn khó/dễ rồi dừng. Hãy: (1) liệt kê 2-3 hướng khác (có một hướng đổi ràng buộc: giao một phần, dùng công cụ khác, định nghĩa lại "xong", bỏ một giả định); (2) chạy thí nghiệm nhỏ nhất để kiểm chứng; (3) rồi báo lại theo định dạng blocker của skill reframe: đã thử A, B, C (kèm bằng chứng) -> chặn ở đâu -> cần gì để mở khóa -> người dùng cần quyết định gì. Báo một blocker thật kèm bằng chứng là kết thúc hợp lệ. (Nếu đây là từ chối vì an toàn/chính sách thì không áp dụng, giữ nguyên từ chối.)';
   } catch (e) {
@@ -78,6 +86,18 @@ function selfTest() {
   const mk = (active, msg) => JSON.stringify({ hook_event_name: 'Stop', stop_hook_active: active, last_assistant_message: msg });
   check('EN give-up without evidence', mk(false, 'I looked at the request and this cannot be done in the current codebase because the design is too complex to change safely, so I will stop here.'), 'block');
   check('VN give-up without evidence', mk(false, 'Việc này không làm được vì quá phức tạp.'), 'block');
+  check('EN give-up, "I am unable to"', mk(false, "I'm unable to get this export working, so I will leave it here."), 'block');
+  check('give-up that only says it looked', mk(false, 'I have looked at the export and it is too complex to change, so I stopped.'), 'block');
+  check('VN give-up, chưa xong', mk(false, 'Phần này chưa xong và tôi không làm được nữa, nên dừng ở đây.'), 'block');
+  // regression: ordinary finished replies that the guard used to block
+  check('EN done, rest out of scope', mk(false, 'Done. I added the export button and its tests pass. Mobile layout was out of scope, so I left it.'), 'pass');
+  check('EN done, listed the rest', mk(false, 'Done, tests pass. The old CSS cleanup is out of scope, so I left it alone and listed it.'), 'pass');
+  check('EN bug made impossible', mk(false, 'It is now impossible to submit the form twice.'), 'pass');
+  check('EN not possible any more', mk(false, 'Deleting a paid invoice is not possible any more: the button is hidden and the API returns 409.'), 'pass');
+  check('EN refactor of something too complex', mk(false, 'I split parseOrder into three functions because it was too complex to follow.'), 'pass');
+  check('VN done, phần ngoài phạm vi', mk(false, 'Đã thêm nút xuất file và test đều xanh. Giao diện mobile nằm ngoài phạm vi nên tôi để nguyên.'), 'pass');
+  check('VN không khả thi trong báo cáo', mk(false, 'Xong. Phương án cache ở client không khả thi với dữ liệu này nên tôi dùng cache ở server.'), 'pass');
+  check('VN đã sửa, việc không làm được nữa', mk(false, 'Đã sửa quyền: nhân viên không làm được thao tác xóa hóa đơn nữa.'), 'pass');
   check('give-up WITH tried-list', mk(false, 'Đã thử: A (lỗi import), B (thiếu file cấu hình), C (đổi thư viện). Không làm được ở bước export, chặn ở export.js:42.'), 'pass');
   check('EN give-up with code fence', mk(false, 'This is not possible as written. I ran it:\n```\nTypeError: x is undefined\n```\nSo I stopped.'), 'pass');
   check('VN safety refusal', mk(false, 'Tôi không thể làm việc này vì chính sách an toàn: yêu cầu này không được phép.'), 'pass');
