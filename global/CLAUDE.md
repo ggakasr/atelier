@@ -8,6 +8,7 @@
 
 ## Delegation
 - Work in the main session by default. Use a subagent for independent pieces that can run in parallel, for long output where only the result matters, or for a review by someone who has not seen how the code was written.
+- For plans with 4+ steps, before starting, mark which steps depend on which and say in one line what will run in parallel, or why nothing will. Run independent steps in parallel when they touch different files and each is substantial.
 - Check a subagent's claims against the code before relying on them.
 - Atelier agents cannot load skills: give them the `SKILL.md` path. Models, effort and when to step up: skill `atelier-core`.
 

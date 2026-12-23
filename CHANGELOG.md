@@ -13,6 +13,7 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - `scripts/check-links.js`: fails on broken links, missing `references/` files and methodology text that points to
   ai-simple tooling atelier does not ship.
 - Global rule for corrections: fix the mistake, find and fix every copy of it, then propose one rule.
+- Global rule for plans with 4+ steps: check dependencies first and say what will run in parallel, or why nothing will.
 
 ### Changed
 - `personal/` is now a local, git-ignored folder (only its README is tracked). The installers still read it.
