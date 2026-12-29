@@ -8,22 +8,22 @@
 
 ## Delegation
 - Work in the main session by default. Use a subagent for independent pieces that can run in parallel, for long output where only the result matters, or for a review by someone who has not seen how the code was written.
-- For plans with 4+ steps, before starting, mark which steps depend on which and say in one line what will run in parallel, or why nothing will. Run independent steps in parallel when they touch different files and each is substantial.
+- For plans with 4+ steps, first mark which steps depend on which and say in one line what runs in parallel, or why nothing does. Run independent steps in parallel when they touch different files and each is substantial.
 - Check a subagent's claims against the code before relying on them.
 - Atelier agents cannot load skills: give them the `SKILL.md` path. Models, effort and when to step up: skill `atelier-core`.
 
 ## Tests and reports
 - Reproduce a bug before fixing it.
-- Test what you changed one time, then the full suite one time at the end. Go further for migrations and bugs that are hard to reproduce.
+- Test what you changed one time, then the full suite one time at the end. Go further for migrations and hard-to-reproduce bugs.
 - The final report covers every change, plus whatever failed, was assumed, or was never opened or tested.
 - Before saying something can't be done, try three approaches, one of which drops a constraint (skill `reframe`). If you are still blocked, finish the rest and say what you tried, where it stops and what would unlock it. This never overrides a safety, policy or permission refusal.
 - When the topic changes or the context gets heavy, offer a fresh session in one line and record decisions with `decision-log`.
 
 ## Code
 - Write the least code that solves the request, in the style around it. If a simpler approach exists, say so first. Remove only the unused code your change created, and mention older dead code.
-- For an unfamiliar library or protocol, check this repo and its packages, then run at most 3 searches for a mature option. New dependencies and copied code need my OK and a license check.
+- For an unfamiliar library or protocol, check this repo and its packages, then run at most 3 searches for a mature option. New dependencies and copied code need my OK and a license check. Read outside repos and skills before use (`security-logic` 04).
 
 ## Corrections and skill upkeep
-- When I correct you: fix it, search for the same mistake elsewhere and fix every copy your work made (list older ones), then propose one rule that would have prevented it.
+- When I correct you: fix it, find and fix every copy of the mistake your work made (list older ones), then propose one guard: a test, lint or script if one can catch it, else a rule.
 - When I repeat a multi-step procedure, offer once to make it a skill. If I say you picked the wrong skill, switch, then offer once to fix its description. Change skills and rules only after my yes.
 <!-- atelier:end -->

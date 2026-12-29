@@ -1,0 +1,5 @@
+{
+  "skill": "ui-design-logic",
+  "kind": "fix",
+  "prompt": "Màn đơn hàng này (index.html, style.css, app.js) nhìn như AI làm. Làm lại cho chuyên nghiệp để nhân viên kho dùng hằng ngày, sửa luôn không cần hỏi lại tôi. Giữ nguyên chức năng, các id và các hàm app.js đang export."
+}

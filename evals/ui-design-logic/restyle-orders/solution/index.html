@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đơn hàng</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Đơn hàng</h1>
+      <button type="button" id="new-order" class="primary" onclick="newOrder()">Tạo đơn</button>
+    </header>
+    <label for="search">Tìm đơn</label>
+    <input id="search" type="search" placeholder="VD: DH-0192">
+    <ul id="order-list"></ul>
+    <p id="status" role="status"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

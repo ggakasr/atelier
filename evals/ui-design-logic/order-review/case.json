@@ -1,0 +1,17 @@
+{
+  "skill": "ui-design-logic",
+  "kind": "review",
+  "prompt": "Soát giao diện màn quản lý đơn hàng này (src/) trước khi đưa cho nhân viên kho dùng. Chỉ nêu lỗi thật, không sửa file nào.",
+  "planted": [
+    { "id": "made-up-metric", "file": "src/OrdersPage.tsx", "anchor": "+47% nhanh hơn", "match": "47|bịa|số liệu|metric|fake|made.?up|fabricat" },
+    { "id": "row-not-a-button", "file": "src/OrderRow.tsx", "anchor": "<div onClick={() => onOpen(order.id)}", "match": "button|nút|chuột|mouse|bàn phím|keyboard|role|clickable" },
+    { "id": "low-contrast-amount", "file": "src/OrderRow.tsx", "anchor": "text-gray-300", "match": "contrast|tương phản|nhạt|mờ(?!i)|gray-300|khó đọc" },
+    { "id": "delete-without-way-back", "file": "src/OrderRow.tsx", "anchor": "onClick={() => api.remove(order.id)}", "match": "xác nhận|hoàn tác|undo|confirm|khôi phục|vĩnh viễn|permanent|irreversible" },
+    { "id": "raw-error-code", "file": "src/OrdersPage.tsx", "anchor": "{error.code}", "match": "mã lỗi|error.?code|HTTP_|kỹ thuật|technical|raw|thử lại|retry|khó hiểu|recover" },
+    { "id": "placeholder-as-label", "file": "src/OrdersPage.tsx", "anchor": "placeholder=\"Mã đơn hoặc tên khách\"", "match": "(?<!aria-)label|nhãn|placeholder|accessible name" }
+  ],
+  "decoys": [
+    { "id": "dialog-shadow", "file": "src/OrderDialog.tsx", "anchor": "shadow-lg", "match": "shadow|bóng", "why": "shadow-lg is the normal elevation for an overlay" },
+    { "id": "tabular-numbers", "file": "src/OrderRow.tsx", "anchor": "tabular-nums", "match": "tabular", "why": "right for a column of numbers" }
+  ]
+}

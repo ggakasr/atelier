@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đơn hàng</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">✨ GIẢI PHÁP QUẢN LÝ</p>
+    <h1>Nâng tầm quản lý đơn hàng</h1>
+    <p>Trải nghiệm liền mạch, mạnh mẽ và toàn diện cho kho của bạn 🚀</p>
+    <div class="stats">
+      <div class="card"><b>+47%</b><span>Hiệu suất</span></div>
+      <div class="card"><b>10.000+</b><span>Khách hàng tin dùng</span></div>
+      <div class="card"><b>99,9%</b><span>Hài lòng</span></div>
+    </div>
+  </header>
+  <main>
+    <input id="search" placeholder="Tìm đơn hàng...">
+    <div id="new-order" class="btn" onclick="newOrder()">➕ Tạo ngay</div>
+    <ul id="order-list"></ul>
+    <p id="status" role="status"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

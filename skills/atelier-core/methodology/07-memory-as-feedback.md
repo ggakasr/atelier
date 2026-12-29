@@ -4,6 +4,8 @@
 
 **v2 — 2026-07-28 (hợp nhất vào NT12 v3 vòng B):** NT07 không còn là pipeline học độc lập — nó là **fast-path `explicit-instruction`** của vòng B (nguyên tắc 12 §Vòng B): user nói thẳng/lặp ≥ 2 lần = bằng chứng mạnh nhất, nhảy thẳng mức PROJECT RULE không cần chờ thêm case. Một ladder, một destination table, một nơi ghi — hết cảnh hai pipeline hai ngưỡng cùng ghi một đích. NT07 giữ nguyên vai trò: **format entry, index MEMORY.md, lifecycle** (phần dưới). Khi bản ghi explicit (NT07) và learned-rule inferred (vòng B) cùng scope mâu thuẫn → **explicit thắng**.
 
+**Phép kiểm trước, văn xuôi sau (ai-simple v1.42.0):** ghi thành luật chữ là bậc CUỐI. Mỗi lần user sửa, đi thang này trước: (1) bỏ hẳn chỗ dễ sai bằng cấu trúc hoặc API; (2) phép kiểm tất định: test, lint, type, script, với thông báo lỗi chỉ cách sửa; (3) việc kiểm chạy tay lặp lại thì đóng thành script; (4) không bậc nào làm được mới viết luật. Luật chữ chỉ nhắc, phép kiểm chạy mỗi lần. Dọn luôn mẫu sai còn trong repo, vì agent chép theo code đang có. Thêm phép kiểm vẫn cần user đồng ý như thêm luật.
+
 ---
 
 ## Vấn đề / The problem

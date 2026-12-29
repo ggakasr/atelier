@@ -237,6 +237,8 @@ Màn hình phục vụ ≥ 2 loại user → mỗi biến thể 1 dòng (vd: `1a
 ## Flows
 <flow map như mục 3>
 
+## Hướng hình (app mới hoặc làm lại — cách điền: 13 §2)
+
 ## Thói quen cần nhớ (data-driven defaults)
 - <ví dụ: nhớ filter + chi nhánh lần trước; list đơn sort theo recent>
 

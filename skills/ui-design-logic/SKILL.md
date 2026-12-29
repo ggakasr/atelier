@@ -34,8 +34,8 @@ Phần lớn công sửa UI thật không đến từ màu hay token mà từ 8 
 0. Sự thật      → ĐỌC: Sổ đã chốt (design-spec + ba-spec), lời chủ dự án (chat/memory/thân commit vùng này), màn + component ĐANG CÓ (tái dùng trước, G5), ba-spec nếu app-map có (do ba-flow-logic sinh): user-ladder seed từ §User registry, flow/screen từ §Flows, AC làm ràng buộc hành vi, Từ vựng + Từ điển đại lượng → KHÔNG hỏi lại user/job. KHÔNG có ba-spec → tự thu brief: ai dùng, làm gì, platform, logo/brand; mọi khẳng định về user gắn nguồn, `[GIẢ ĐỊNH]` không thành luật (G1)
 1. IA + hành vi → THANG USER (loại × 3 câu — TIẾP NỐI từ ba-spec nếu có, không dựng lại) → object model, flow map, screen map + BUDGET, entry/step-tiếp/trạng thái/action→expectation → viết DESIGN-SPEC.md
 2. Layout       → grid, density budget từng màn hình, quy tắc collapse/expand
-3. Components   → tra decision table: component nào, text viết sao
-4. Tokens       → màu (hoà logo), font, spacing — stack khoá React+Tailwind+shadcn
+3. Components   → tra decision table: component nào, text viết sao (14)
+4. Hướng + token → app mới/làm lại: chốt Hướng hình (13 §2) trước; rồi màu (hoà logo), font, spacing — stack khoá React+Tailwind+shadcn
 5. Platforms    → desktop/tablet/mobile = 3 design con; iOS theo HIG, Android theo Material
 6. QA loop      → chạy preview, screenshot từng màn hình ở 3 kích thước, check, sửa, lặp. Trước khi báo xong soi từng screenshot theo §0b: phần tử nào không truy được nguồn (G3)? chỗ nào bắt user làm việc máy làm được (G4)? lộ id/enum/mã lỗi (G11)? Back đóng lớp trên cùng và giữ chữ đang gõ (G13)? có đổi gì ngoài yêu cầu (G10)?
 ```
@@ -69,8 +69,9 @@ Mỗi quy tắc mang đúng 1 nhãn. Vi phạm xử THEO NHÃN, không theo cả
 
 - Bước 1: `references/00-rules.md`, `references/01-information-architecture.md` (kèm template DESIGN-SPEC), `references/11-pattern-references.md` (mẫu tham chiếu)
 - Bước 2–5: `references/02-layout-and-density.md` · `references/03-component-decision-rules.md` · `references/04-visual-tokens.md` · `references/05-platform-adaptation.md`
+- Bước 4, 6: `references/13-visual-direction.md` (hướng hình, mặt AI mặc định, đo bằng `ui-fingerprint.js`) · Viết chữ trên màn: `references/14-ui-copy.md`
 - Bước 6: `references/06-qa-acceptance.md`
-- Viết HTML/CSS/client-JS: `references/09-modern-web.md` · Landing hoặc bị chê "nhìn như AI": `references/08-landing-and-external-sources.md`
+- Viết HTML/CSS/client-JS: `references/09-modern-web.md` · Landing: `references/08-landing-and-external-sources.md`
 - Soát/hiện đại hoá frontend có sẵn (chỉ báo cáo, KHÔNG sửa tới khi user chọn): `references/10-audit-existing.md` · Project dùng ai-simple: `references/07-integration-ai-simple.md`
 
 **[STACK]** Mặc định React + Tailwind + shadcn/ui; component chuẩn BẮT BUỘC dùng shadcn. Chi tiết: 00.

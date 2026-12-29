@@ -23,7 +23,8 @@ badge dùng bừa, popup vô tội vạ, logo chỏi màu. Skill này diệt s�
 - User chê UI hiện tại "xấu", "rối", "không đồng nhất", "chỏi" → diagnose bằng checklist 06
 - Thêm màn hình/feature vào app đã có → đọc DESIGN-SPEC.md hiện có trước, tuân theo budget
 - User đưa logo/brand color → chạy quy trình hoà màu (04)
-- Landing/marketing page (`Type: marketing-public`), UI bị chê "nhìn như AI", user đưa
+- UI bị chê "nhìn như AI" → 06 §3 phân loại, case B thì đọc 13
+- Landing/marketing page (`Type: marketing-public`), user đưa
   screenshot/URL tham khảo → đọc 08 (route theo Type; gate anti-slop đã nội hoá trong 06 §2 +
   hook 1d; màn `product` thì công cụ visual ngoài KHÔNG được đụng, xử lý bằng 06 §3)
 

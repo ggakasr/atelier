@@ -32,6 +32,15 @@ ttl_days: 90
 ## Không làm (đã cân nhắc, bỏ — để agent sau không tự thêm lại)
 - {{Lọc theo chủ đề trên feed — không ai đòi (G3)}}
 
+## Hướng hình (app mới hoặc làm lại; thêm màn vào app đã có thì ghi "theo app hiện tại")
+<!-- Cách điền: references/13-visual-direction.md §2; chữ trên màn: references/14-ui-copy.md -->
+- Luận điểm: {{màn chính làm đúng một việc gì, cho ai}}
+- Tính cách: {{2–3 từ cụ thể, không "hiện đại/sạch/cao cấp"}} · Chất liệu: {{thứ có thật trong nghề của user}}
+- Token: {{4–6 màu có vai + contrast · chữ · bo góc}} · Điểm nhấn: {{MỘT chi tiết chỉ sản phẩm này có, vì sao}}
+
+## Ngoại lệ đã duyệt
+- {{luật [DEF] làm khác}} — lý do audience/kỹ thuật: {{…}}
+
 ## Platform
 Mobile-first {{375px}} · desktop {{1280px}} — touch target 44/48, contrast 4.5:1 + dark mode, focus ring không bị huỷ.
 

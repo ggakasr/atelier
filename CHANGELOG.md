@@ -12,12 +12,20 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
   your own Claude usage.
 - `scripts/check-links.js`: fails on broken links, missing `references/` files and methodology text that points to
   ai-simple tooling atelier does not ship.
-- Global rule for corrections: fix the mistake, find and fix every copy of it, then propose one rule.
+- Global rule for corrections: fix the mistake, find and fix every copy of it, then propose one guard: a test, lint or
+  script if one can catch it, a text rule only otherwise (`global/CLAUDE.md`, methodology 07).
 - Global rule for plans with 4+ steps: check dependencies first and say what will run in parallel, or why nothing will.
 - `ui-design-logic`: rules for how tables, filters and forms behave and which input control to use (03 §7 to §10), with
   matching checks in 06 §2. Ideas from IBM Carbon and Ant Design, rewritten.
 - Global rule: load the matching skill before starting. It now also names `elicit`, `sdd-assess` and `sdd-converge`,
   which Claude missed in a 15-request test because long skill lists cut their descriptions.
+- `ui-design-logic` 13 (choose a visual direction, test it against generic defaults, list of looks to reject) and 14 (buttons,
+  errors, five kinds of empty state, signs of machine-written Vietnamese), linked from the pipeline, the QA checklist and
+  the design-spec template. Condensed from ai-simple v1.42.0.
+- `skills/ui-design-logic/ui-fingerprint.js`: measures the AI look of a UI folder before and after a redesign. A report, not a gate.
+- `security-logic` 04: read an outside repo, skill or plugin before using it, grade it green, yellow or red at a pinned
+  commit, and do not treat stars or install counts as evidence. `global/CLAUDE.md` points to it.
+- Two eval cases for `ui-design-logic`, which had none. Review cases can now give a decoy its own `match`.
 
 ### Changed
 - `personal/` is now a local, git-ignored folder (only its README is tracked). The installers still read it.

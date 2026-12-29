@@ -228,6 +228,8 @@ atelier hook entries from `settings.json`, then install the plugin.
 - `scripts/eval-skills.js`: runs a task with a skill and without it and compares score and cost, so you can see which
   skills are worth keeping. It is free until you add `--run`, which uses your own Claude usage. See [evals/](evals/README.md).
 - `scripts/analyze-agents.js`: read-only local scan of `~/.claude/projects` to diagnose `general-purpose` vs custom agent usage.
+- `skills/ui-design-logic/ui-fingerprint.js`: counts the usual signs of AI-made UI (gradients, default purple, glass, emoji,
+  stray colours) in a folder, to compare before and after a redesign. It mostly reads Tailwind classes and never blocks.
 - `*-verify.sh` inside four of the skills: read-only POSIX linters for spec docs, which you
   can wire into a project's pre-commit hook. On Windows they run under Git Bash.
 

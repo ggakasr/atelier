@@ -109,7 +109,7 @@ function grade(c, work, answer) {
   };
   const missed = c.planted.filter((s) => !hit(s)).map((s) => s.id);
   // a decoy needs the exact line: the real bugs are often a few lines away
-  const decoys = (c.decoys || []).filter((s) => findings.some((f, i) => !used.has(i) && samePath(f.file, s.file) && Number(f.line) === lineOf(c, s))).map((s) => s.id);
+  const decoys = (c.decoys || []).filter((s) => findings.some((f, i) => !used.has(i) && samePath(f.file, s.file) && Number(f.line) === lineOf(c, s) && (!s.match || new RegExp(s.match, 'i').test(f.issue)))).map((s) => s.id);
   const found = c.planted.length - missed.length;
   return { score: Math.max(0, (found - decoys.length) / c.planted.length), solved: !missed.length && !decoys.length, missed, decoys, other: findings.length - used.size - decoys.length };
 }

@@ -27,5 +27,5 @@ answer. Leave comments that give the answer away out of `repo/`. The free run ch
 - **`"kind": "fix"`**: `repo/` is the broken project and `solution/` one correct fix. `check.js <folder>` is hidden from
   Claude and prints `{"total": n, "failed": ["..."]}`. It must fail on `repo/` and pass with `solution/` applied.
 - **`"kind": "review"`**: `planted` lists the real bugs (`file`, `anchor` = a piece of the line, `match` = a regex the
-  finding must contain) and `decoys` the lines that look wrong and are not. An optional `change/` is copied over the
+  finding must contain) and `decoys` the lines that look wrong and are not (`match` optional). An optional `change/` is copied over the
   commit, so the case is about an uncommitted diff.

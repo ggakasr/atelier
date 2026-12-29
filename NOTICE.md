@@ -21,6 +21,13 @@ license notices and credits.
   `security-logic`. Not ported: v1.25 (CLI `update` merge), v1.27 onward (role agents, team log, company
   layer, `ui-fingerprint`), and the later UI references `09-lam-cho-dep`, `10-bo-component` and
   `11-soat-thiet-ke` (atelier's own `09`/`10` are different files).
+- Upstream update (2026-12-29): reviewed up to `f87d3d7` (v1.42.0, 2026-12-19). Upstream rewrote its git history, so
+  `92c69cd` can no longer be compared with it. Copied and adapted: `skills/ui-design-logic/ui-fingerprint.js` (from
+  `lib/ui-fingerprint.js`; limits changed to atelier's own reference 04, Tailwind v4 names added). Rewritten and
+  condensed: `ui-design-logic` 13 (from upstream 09, 11, 12), 14 (from upstream 14), `security-logic` 04 (from §11 of
+  its SKILL.md) and the "check before text rule" note in methodology 07. Not ported: the agent team and its new roles, the
+  HTML approval page, the touch/mouse/keyboard matrix, the background-agent watcher, client separation, `lan-ban` and
+  `source-vet-verify.sh`.
 - Atelier changes: merged skill descriptions (including trigger and handoff wording from the
   user's earlier local copies), English "Atelier notes" blocks, slimming, and removal of
   CLI-dependent parts. Removed: evals, Codex agent files, `research/`, the Node CLI, CI, and
@@ -58,7 +65,10 @@ ai-simple's own NOTICE says that some of its rules are rewritten ideas, not copi
 |---|---|---|---|
 | `PT-*` | Ponytail, github.com/DietrichGebert/ponytail | MIT | The anti-over-engineering decision ladder, the do-not-cut guardrails, and debt markers with an upgrade condition (methodology 15) |
 | `HM-*` | Hallmark, github.com/Nutlope/hallmark | MIT | Universal anti-AI-slop UI gates (ui-design-logic 06 §2 and 02/03/04) |
-| `IMP-*` | Impeccable, github.com/pbakaus/impeccable | Apache-2.0 | Undeclared-token gate, semantic HTML, browser surfaces, audience-based screen type, transform/opacity-only motion (ui-design-logic 01 §7, 04) |
+| `IMP-*` | Impeccable, github.com/pbakaus/impeccable | Apache-2.0 | Undeclared-token gate, semantic HTML, browser surfaces, audience-based screen type, transform/opacity-only motion (ui-design-logic 01 §7, 04); default rejections and rewriting copy by function (13 §4, 14 §2) |
+| `TS-*` | taste-skill, github.com/leonxlnx/taste-skill, Copyright (c) 2026 Leonxlnx | MIT | One component system per app, signs of machine-written copy, facts before voice (ui-design-logic 13 §3, 14 §3 and §4) |
+| `ADS-*` | Apple Design Skill, github.com/dickwu/apple-design-skill | MIT | Screen thesis, one point of emphasis, personality review, generic-plan test (ui-design-logic 13 §2 and §5) |
+| `FCL-*` | Flutter Component Library, fluttercomponentlibrary.com | commercial, nothing copied | One focal point per screen, even card grids (ui-design-logic 13 §3) |
 
 ### Ideas that atelier added to `ui-design-logic` (no text copied)
 

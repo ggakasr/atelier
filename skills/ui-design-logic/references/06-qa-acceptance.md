@@ -80,6 +80,10 @@ Task mới cả app: đủ ma trận màn hình × viewport.
       07 §5 và 08 §4 trỏ về đúng dòng này)
 - [ ] Gradient trang trí vô cớ (không mã hoá thông tin gì) hoặc bố cục "hero + 3 card giống hệt"
       kiểu template AI — thay bằng nội dung thật hoặc bỏ khối (triệu chứng case B của §3, chấm tại đây)
+- [ ] Dính một mục "từ chối theo mặc định" (13 §4) mà không có dòng ngoại lệ; app mới/làm lại mà design-spec không có
+      `## Hướng hình`, hoặc hướng đó trượt phép thử đổi tên (13 §2)
+- [ ] Chữ máy viết hoặc chữ sai chức năng: từ sáo ở màn `product`, nút "OK"/"Có"/"Không" cho việc phá huỷ, placeholder
+      thay nhãn, một câu trống dùng cho cả năm kiểu trống (14 §2, §3)
 - [ ] Card lồng card — một tầng chứa duy nhất; ranh giới trong dùng divider (03 §1)
 - [ ] Hàng ngang trộn phần tử khác chiều cao mà không căn giữa dọc — icon/badge "trôi" so với
       baseline chữ (02 §6)
@@ -118,7 +122,7 @@ Task mới cả app: đủ ma trận màn hình × viewport.
 | Xấu vì gì | Dấu hiệu | Đi đâu |
 |---|---|---|
 | (A) Nghiệp vụ đúng, giao diện rối | Flow/AC chạy đúng; rối layout, density, component, title | Chạy ngược checklist §2 — chính mục này |
-| (B) Nhìn như AI/slop/template | Metric bịa, fake chrome, hero+3-card generic, gradient vô cớ | §2 gate anti-slop; landing cần chấm sâu → contract 08 |
+| (B) Nhìn như AI/slop/template | Metric bịa, fake chrome, hero+3-card generic, gradient vô cớ | 13 (hướng hình, danh sách từ chối, đo trước/sau) + §2; landing thêm contract 08 |
 | (C) "Xấu" nhưng thật ra THIẾU hành vi | Màn thiếu trạng thái/nghiệp vụ mà spec cũng không có | KHÔNG sửa UI — handoff BA (ba-flow-logic), spec sai/thiếu |
 | (D) App thật đang lỗi chức năng | Button không bấm được, sai dữ liệu, sai role, treo | ui-ux-triage (test như user thật, phân bucket) |
 

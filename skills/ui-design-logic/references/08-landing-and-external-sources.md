@@ -12,8 +12,8 @@
 |---|---|---|
 | `product` (admin/dashboard/app — mặc định) | ui-design-logic 100% (pipeline 7 bước) | **KHÔNG** — kể cả khi user nói "làm đẹp" |
 | `read` (trợ giúp/điều khoản/bài viết) | ui-design-logic; mở khoá văn diễn giải, siết đo đọc (01 §7) | KHÔNG |
-| `marketing-public` (landing/marketing) | ui-design-logic bước 0–2 (IA, screen map, budget) → visual craft (tự làm theo 04, hoặc công cụ ngoài qua §4) → bước 5 platform → bước 6 QA | Có, trong ranh giới §2 |
-| UI có sẵn nhìn "AI/slop" | 06 §3 diagnose 4-case trước — case B chấm bằng 06 §2 (đã đủ gate nội hoá) | Audit-only nếu là landing |
+| `marketing-public` (landing/marketing) | ui-design-logic bước 0–2 (IA, screen map, budget) → hướng hình (13 §2), chữ (14 §4) → visual craft (tự làm theo 04, hoặc công cụ ngoài qua §4) → bước 5 platform → bước 6 QA | Có, trong ranh giới §2 |
+| UI có sẵn nhìn "AI/slop" | 06 §3 diagnose 4-case trước — case B: chốt hướng và soát theo 13, chấm bằng 06 §2 | Audit-only nếu là landing |
 | "Xấu" nhưng thiếu hành vi/nghiệp vụ | Handoff BA (06 §3 case C) — không phải việc design | KHÔNG |
 
 Không khai Type = mặc định `product` = công cụ ngoài đứng ngoài.
@@ -50,8 +50,8 @@ không công cụ ngoài nào thay được nghiệm thu của ta.
 
 Nói thẳng giới hạn: sau nội hoá, ta có **SÀN** anti-slop cho landing (không metric bịa, không chrome
 giả, không gradient trên chữ, contrast đo theo cặp, mobile không vỡ — tất cả trong 06 §2 + hook 1d)
-nhưng **không có TRẦN** visual craft — không catalog bố cục, không cơ chế trích DNA từ URL tham khảo.
-Landing của ta mặc định là "đúng, không sai gì", chưa phải "trang có cá tính".
+và cách chọn **hướng hình riêng** (13 §2). Vẫn **không có TRẦN** visual craft: không catalog bố cục, không cơ chế
+trích DNA từ URL tham khảo.
 
 Khi user cần landing khác biệt thật sự về hình: có thể ĐỀ XUẤT cài công cụ ngoài (vd skill visual-craft
 chuyên landing). **Cài công cụ ngoài là AUTHORITY L1 (foundation §Authority contract): phải được user
@@ -61,5 +61,5 @@ Ba điều kiện là ĐIỀU KIỆN CẦN để được phép đề xuất, vi
 2. Chạy trong ranh giới §1 (chỉ màn `marketing-public`) + precedence §2;
 3. Output ghi về §3 — không file trạng thái/nguồn sự thật mới trong repo.
 
-Không có công cụ ngoài → tự làm theo 04 (đủ cho SÀN) — thiếu trần là đánh đổi có ghi nhận
+Không có công cụ ngoài → tự làm theo 04 và 13 — thiếu trần là đánh đổi có ghi nhận
 (docs/adr/002), không phải quên.
