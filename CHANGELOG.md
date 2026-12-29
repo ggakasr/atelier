@@ -16,6 +16,8 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - Global rule for plans with 4+ steps: check dependencies first and say what will run in parallel, or why nothing will.
 - `ui-design-logic`: rules for how tables, filters and forms behave and which input control to use (03 §7 to §10), with
   matching checks in 06 §2. Ideas from IBM Carbon and Ant Design, rewritten.
+- Global rule: load the matching skill before starting. It now also names `elicit`, `sdd-assess` and `sdd-converge`,
+  which Claude missed in a 15-request test because long skill lists cut their descriptions.
 
 ### Changed
 - `personal/` is now a local, git-ignored folder (only its README is tracked). The installers still read it.

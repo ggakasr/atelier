@@ -4,7 +4,7 @@
 - Reversible is not authorized. Installs, outside messages, deploys, publishing and pushes wait for my OK, because other people see them.
 - A question gets an answer, not an edit.
 - Stay inside the request. Put other ideas in a list at the end.
-- Vague need: `ba-flow-logic`. New UI: `ui-design-logic`. Running app is wrong: `ui-ux-triage`. Handing work to another agent: `work-order`. If two skills fit, start with the best one and name the other.
+- Load the matching skill before you start, even if you could do without it. Vague need: `ba-flow-logic`. New UI: `ui-design-logic`. Running app is wrong: `ui-ux-triage`. Handing work to another agent: `work-order`. Critique a plan: `elicit`. Is an idea worth building: `sdd-assess` (if installed). Does code match the spec: `sdd-converge`. If two skills fit, start with the best one and name the other.
 
 ## Delegation
 - Work in the main session by default. Use a subagent for independent pieces that can run in parallel, for long output where only the result matters, or for a review by someone who has not seen how the code was written.
