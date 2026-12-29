@@ -95,6 +95,16 @@ Task mới cả app: đủ ma trận màn hình × viewport.
       trong 1 màn (00-rules.md, luật thứ bậc)
 - [ ] Thao tác > 100ms không đổi trạng thái gì (bấm xong màn đứng im); chờ > 1s không skeleton/progress;
       hành động thuận nghịch bắt user chờ spinner thay vì cập nhật ngay (04 §7)
+- [ ] Table có chọn hàng loạt: tick 1 hàng không hiện thanh action + số đang chọn; checkbox header thiếu
+      trạng thái "một phần"; action từng hàng vẫn bấm được khi đang chọn; không rõ đang sort cột nào (03 §7)
+- [ ] Tick hàng đầu tiên làm các hàng xê dịch vì thanh action chen vào — chụp trước/sau khi tick và so vị trí
+      hàng (03 §7)
+- [ ] Filter đang bật mà không nhìn thấy (nằm trong drawer/menu đóng, không có số); nhiều nhóm mà không có
+      "Xoá tất cả"; các nhóm filter trộn lọc tức thì với nút "Áp dụng"; ô tìm kiếm
+      phải bấm "Áp dụng" mới chạy; đã đổi filter mà chưa áp dụng nhưng màn không báo gì (03 §8)
+- [ ] Form: báo lỗi khi user còn đang gõ dở; nút gửi của form dài bị disable mà không nói vì sao; bấm gửi 2 lần
+      tạo 2 bản ghi; lỗi form chỉ hiện bằng toast tự tắt (03 §9 — phải BẤM THỬ, ảnh tĩnh không thấy)
+- [ ] Sai control: switch nằm trong form có nút Lưu; select cho 2–5 lựa chọn đơn; radio cho > 5 (03 §10)
 
 **MINOR — ghi nhận, sửa nếu còn thời gian:**
 - [ ] Transition giật/thiếu cho overlay; focus ring thiếu trên vài element

@@ -102,3 +102,71 @@ Hai câu hình học đi kèm (2 nguồn lỗi xô layout hay gặp nhất):
 
 [STACK] shadcn đã ship đủ bộ trạng thái này — dùng shadcn là đã đạt; chỉ phải tự lo khi custom
 component (chart/map/canvas). *(nguồn ý tưởng HM-states sàn-5 + IMP-all-states · ép bởi 06 §2 BLOCK)*
+
+## 7. Hành vi của table nghiệp vụ [DEF]
+
+§1 chọn table, 02 §1 và §6 lo chiều cao hàng và căn cột; mục này là table PHẢN ỨNG thế nào.
+Chỉ vẽ phần có AC hoặc nhu cầu thật (G3): không có việc làm hàng loạt thì không có cột checkbox.
+
+- **Thứ tự từ trên xuống**: filter → toolbar → table → phân trang ở đáy
+- **Chọn hàng loạt**: tick 1 hàng là thanh action hàng loạt hiện ra, kèm số hàng đang chọn
+  và nút bỏ chọn. Vẫn ≤ 3 button, thứ 4+ vào ⋯ (§5). Bỏ tick hết thì thanh tự biến mất
+- **Thanh đó hiện ra KHÔNG được đẩy hàng nào xê dịch** — hàng nhảy là cú click kế tiếp trúng nhầm đơn.
+  Desktop: thay chỗ toolbar (cùng chiều cao) hoặc dính đáy màn hình; mobile: dính đáy
+- **Checkbox ở header có 3 trạng thái**: chưa chọn / chọn một phần / chọn hết
+- **Đang chọn hàng loạt thì khoá action của từng hàng** — hai đường làm cùng một việc là bấm nhầm
+- **Action trên hàng**: 1–2 action → icon hiện thẳng (kèm tooltip, §5); từ 3 → menu ⋯
+- **Sort**: bấm header, 3 trạng thái (không / tăng / giảm). Chỉ cột ĐANG sort hiện mũi tên thường trực;
+  cột khác hiện khi hover hoặc focus, và cả header là `<button>` nên touch vẫn bấm được
+- **Phân trang là mặc định**; đủ 1 trang thì ẩn thanh phân trang
+- *(nguồn ý tưởng Carbon data-table + Ant data-list · kiểm ở 06 §2 MAJOR)*
+
+## 8. Filter — áp dụng lúc nào, xoá thế nào [DEF]
+
+| Tình huống | Cách áp dụng |
+|---|---|
+| Chọn 1 giá trị trong 1 nhóm, dữ liệu về nhanh | **Tức thì**: chọn là kết quả đổi, không nút |
+| Hay chọn nhiều nhóm cùng lúc, hoặc dữ liệu về chậm | **Gom lại**: 1 nút "Áp dụng" |
+
+- Các nhóm filter trong 1 màn chỉ dùng 1 cách. Trộn hai cách là user không biết kết quả đã đổi chưa
+- **Ô tìm kiếm KHÔNG tính là filter ở luật trên**: gõ là tìm (chờ ngừng gõ ~300ms), không bắt bấm "Áp dụng"
+- **Dùng "Áp dụng" thì lựa chọn CHƯA áp dụng phải nhìn thấy được**: có thay đổi chờ thì nút đổi sang
+  viền + chữ accent kèm số thay đổi ("Áp dụng (2)") — KHÔNG tô đặc, vì 1 màn chỉ 1 primary (§5); không có
+  thay đổi chờ thì nút như thường. Chip chỉ hiện filter ĐÃ áp dụng
+- Mỗi nhóm nhiều lựa chọn có nút xoá của nhóm; từ 2 nhóm trở lên có thêm "Xoá tất cả".
+  Xoá = về trạng thái mặc định ban đầu
+- Filter nằm trong drawer/sheet/menu đang ĐÓNG thì nút mở phải hiện số filter đang bật, và xoá được
+  mà không cần mở lại. Đây là ngoại lệ có lý do của "không kèm số đếm" (G3): thiếu nó user tưởng
+  mất dữ liệu. Filter đang hiện thẳng thì KHÔNG kèm số
+- Nhớ filter lần trước (01 §4) thì filter được nhớ cũng phải nhìn thấy được như trên
+- *(nguồn ý tưởng Carbon filtering · kiểm ở 06 §2 MAJOR)*
+
+## 9. Hành vi của form [DEF]
+
+- **Báo lỗi khi RỜI ô (blur)**, không báo khi user còn đang gõ dở. Lỗi nằm dưới chính ô đó
+  (chỗ đã giữ sẵn, §6) và ở lại tới khi sửa xong
+- **Lỗi chỉ server biết** (trùng mã, hết hạn mức): 1 thông báo trong form + lỗi tại từng ô liên quan.
+  Không dùng toast tự tắt cho lỗi form
+- **Bắt buộc / không bắt buộc: chỉ đánh dấu loại ÍT HƠN.** Đa số bắt buộc → ghi "(không bắt buộc)" ở ô còn lại;
+  đa số không bắt buộc → ghi "(bắt buộc)". Chọn 1 kiểu cho cả app
+- **Nút gửi**: form dài KHÔNG disable vì thiếu dữ liệu — ô lỗi có thể nằm ngoài màn hình, user không biết
+  vì sao nút chết; cho bấm rồi chỉ ra lỗi. Form ngắn thấy hết trong 1 màn thì được disable tới khi đủ
+- **Đang gửi thì luôn disable** + spinner trong nút (§5) để không tạo trùng
+- *(nguồn ý tưởng Carbon forms · kiểm ở 06 §2 MAJOR)*
+
+## 10. Chọn control nhập liệu [DEF]
+
+Máy suy ra được thì điền sẵn, đừng hỏi (G4). Phải hỏi thì tra bảng:
+
+| User phải chọn | Control |
+|---|---|
+| Bật/tắt, có hiệu lực NGAY | **Switch** — nhãn nói rõ cái được bật; không kèm nút Lưu |
+| Bật/tắt hoặc đồng ý, có hiệu lực khi GỬI form | **Checkbox** đơn |
+| 1 trong 2–5 lựa chọn | **Radio** — thấy hết để so sánh |
+| 1 trong > 5 lựa chọn | **Select** — xếp theo thứ tự có nghĩa |
+| Nhiều trong ≤ 5 lựa chọn | **Nhóm checkbox** |
+| Nhiều trong > 5 lựa chọn | **Multi-select** |
+
+- Switch trong form có nút Lưu là sai: user không biết nó đã lưu chưa → đổi sang checkbox
+- Các cài đặt phụ thuộc nhau → 1 nút Lưu cho cả nhóm, không áp dụng tức thì từng cái
+- *(nguồn ý tưởng Ant data-entry + research-form, Carbon filtering · kiểm ở 06 §2 MAJOR)*

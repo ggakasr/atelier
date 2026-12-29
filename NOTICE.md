@@ -60,6 +60,13 @@ ai-simple's own NOTICE says that some of its rules are rewritten ideas, not copi
 | `HM-*` | Hallmark, github.com/Nutlope/hallmark | MIT | Universal anti-AI-slop UI gates (ui-design-logic 06 §2 and 02/03/04) |
 | `IMP-*` | Impeccable, github.com/pbakaus/impeccable | Apache-2.0 | Undeclared-token gate, semantic HTML, browser surfaces, audience-based screen type, transform/opacity-only motion (ui-design-logic 01 §7, 04) |
 
+### Ideas that atelier added to `ui-design-logic` (no text copied)
+
+| Project | License | What it inspired |
+|---|---|---|
+| IBM Carbon Design System, github.com/carbon-design-system/carbon-website | Apache-2.0 | Table, filter and form behaviour (03 §7 to §10, 06 §2) |
+| Ant Design, github.com/ant-design/ant-design | MIT | List layout, pagination and choice of input control (03 §7, §10, 06 §2) |
+
 ## 2. BMAD-METHOD (ideas only, no text copied)
 
 - Source: BMAD-METHOD by BMad Code, LLC, reference commit `bda3c59` (2026-10-06).

@@ -31,7 +31,7 @@ Hai file riêng, hai oracle riêng cho `ui-ux-triage`. Không có ba-spec (task 
 
 - `references/01-information-architecture.md` — object model, flow map, budget page/tab/button, template DESIGN-SPEC
 - `references/02-layout-and-density.md` — grid, density budget, thang progressive disclosure, quy tắc collapse/expand
-- `references/03-component-decision-rules.md` — bảng tra: table vs list vs card vs map; badge vs tag; modal vs drawer vs page; quy tắc title/text/số
+- `references/03-component-decision-rules.md` — bảng tra: table vs list vs card vs map; badge vs tag; modal vs drawer vs page; quy tắc title/text/số; hành vi table (chọn hàng loạt, sort, phân trang), filter, form; chọn control nhập liệu
 - `references/04-visual-tokens.md` — token đầy đủ, thuật toán hoà màu logo, shadcn theming
 - `references/05-platform-adaptation.md` — 3 design con, biến đổi nav theo thiết bị, iOS vs Android vs desktop, chuột vs chạm
 - `references/06-qa-acceptance.md` — checklist nghiệm thu, quy trình screenshot loop, phân cấp lỗi
