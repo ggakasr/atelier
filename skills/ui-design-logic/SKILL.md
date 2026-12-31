@@ -1,6 +1,6 @@
 ---
 name: ui-design-logic
-description: "Top-down user-centred UI/UX design: produces a design-spec (screen map, state matrix, IA/density budget, components), builds the UI, ends with screenshot QA. Use when designing or building any web/app UI, e.g. 'make it pretty', 'thêm màn hình', 'màn này xấu/rối', redesign keeping function. Not for running-app defects (ui-ux-triage), fuzzy business needs (ba-flow-logic), tiny text edits; screens with sensitive data or auth/payment need security-logic first."
+description: "Top-down user-centred UI/UX design: produces a design-spec (screen map, state matrix, IA/density budget, components), builds the UI, ends with screenshot QA. Use when designing, building, improving or auditing the look of any web/app/game UI, e.g. 'make it pretty', 'thêm màn hình', 'màn này xấu/rối', 'audit giao diện', redesign keeping function. Not for running-app defects (ui-ux-triage), fuzzy business needs (ba-flow-logic), tiny text edits; screens with sensitive data or auth/payment need security-logic first."
 ---
 
 # UI Design Logic
@@ -35,10 +35,12 @@ Phần lớn công sửa UI thật không đến từ màu hay token mà từ 8 
 1. IA + hành vi → THANG USER (loại × 3 câu — TIẾP NỐI từ ba-spec nếu có, không dựng lại) → object model, flow map, screen map + BUDGET, entry/step-tiếp/trạng thái/action→expectation → viết DESIGN-SPEC.md
 2. Layout       → grid, density budget từng màn hình, quy tắc collapse/expand
 3. Components   → tra decision table: component nào, text viết sao (14)
-4. Hướng + token → app mới/làm lại: chốt Hướng hình (13 §2) trước; rồi màu (hoà logo), font, spacing — stack khoá React+Tailwind+shadcn
+4. Hướng + token → đổi hình lớn: DỪNG cho user chọn hướng hình bằng ảnh (13 §2) trước; rồi màu (hoà logo), font, spacing — stack khoá React+Tailwind+shadcn
 5. Platforms    → desktop/tablet/mobile = 3 design con; iOS theo HIG, Android theo Material
 6. QA loop      → chạy preview, screenshot từng màn hình ở 3 kích thước, check, sửa, lặp. Trước khi báo xong soi từng screenshot theo §0b: phần tử nào không truy được nguồn (G3)? chỗ nào bắt user làm việc máy làm được (G4)? lộ id/enum/mã lỗi (G11)? Back đóng lớp trên cùng và giữ chữ đang gõ (G13)? có đổi gì ngoài yêu cầu (G10)?
 ```
+
+**Đợt mới, đọc lại**: mỗi yêu cầu mới về hình ("vẫn xấu", "làm hết đi") chạy lại từ bước 0, dù skill đã nạp trước đó.
 
 **DESIGN-SPEC.md là chốt chặn**: chưa có spec (bước 1) thì CHƯA được viết code UI.
 Spec nhỏ cho task nhỏ — thêm 1 màn hình thì spec là 10 dòng, nhưng phải có,

@@ -11,13 +11,15 @@ skill này bắt buộc vòng lặp đó. **Cấm tuyên bố "xong" khi chưa s
    + dark mode ở viewport chính (nếu app có dark mode)
    + SPOT-CHECK 320×568 (không cần đủ ma trận): chỉ soi scroll ngang, label wrap 2 dòng,
    heading tràn — 3 lỗi chỉ lộ ở bề rộng hẹp nhất
-3. Tự chấm theo checklist mục 2 — nhìn ảnh thật, không nhìn code mà đoán. Hai phép thử nhanh trên
+3. Tự chấm theo checklist mục 2 — nhìn ảnh thật, không nhìn code mà đoán. Ba phép thử nhanh trên
    MỖI ảnh viewport chính, làm TRƯỚC checklist:
    - **Squint test**: làm mờ ảnh (blur ~8px hoặc thu nhỏ còn 25%) — còn nhận ra primary và step tiếp
      theo là khối nổi nhất? Có ≥ 2 khối tranh nhau nổi = thứ bậc hỏng (00-rules.md, luật thứ bậc)
    - **Trunk test** (Krug): che hết chữ giải thích, chỉ nhìn màn như vừa được thả vào giữa app — trả lời
      được ngay: đây là app gì · đang ở màn nào · việc chính làm được ở đây là gì · về trang chủ bằng đâu ·
      đang ở mục nav nào (mục active có đánh dấu)?
+   - **Thử nút chính**: chỉ đọc nhãn nút và màn quanh nó, đoán xem bấm xong thấy gì. Không đoán được, hoặc đoán
+     khác cột action → expectation, là MAJOR: đổi nhãn theo 14 §2, đừng thêm câu giải thích
 4. Có lỗi BLOCK/MAJOR → sửa → screenshot lại vùng đã sửa → chấm lại
 5. Lặp đến khi hết BLOCK/MAJOR (thường 2–3 vòng). MINOR còn lại: liệt kê cho user quyết
 ```
@@ -143,7 +145,11 @@ hình học — rẻ mà hiệu quả nhất) → text/title → màu. Kinh nghi
 1. DESIGN-SPEC.md tồn tại và khớp với cái đã build (screen map, density, quyết định đã chốt)
 2. Ma trận screenshot đủ, không còn BLOCK/MAJOR
 3. MINOR còn lại được liệt kê tường minh
-4. Báo cáo cuối kèm screenshot before/after nếu là task sửa
+4. Báo cáo cuối có mục **Bằng chứng**, đủ 4 dòng để user thấy bước nào bị bỏ; bước không làm thì ghi "chưa làm" kèm lý do:
+   - Design-spec: đường dẫn
+   - Hướng hình: user chọn hướng nào, hoặc vì sao không cần dừng (13 §2)
+   - Ảnh: đường dẫn, các cỡ màn đã chụp, before/after nếu là task sửa
+   - Phép thử: kết quả squint, trunk và nút chính của từng màn chính
 
 ## 5. Thử với người thật (tuỳ chọn, khuyến nghị cho flow mới hoặc flow tiền/đăng ký)
 

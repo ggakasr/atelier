@@ -34,6 +34,7 @@ ttl_days: 90
 
 ## Hướng hình (app mới hoặc làm lại; thêm màn vào app đã có thì ghi "theo app hiện tại")
 <!-- Cách điền: references/13-visual-direction.md §2; chữ trên màn: references/14-ui-copy.md -->
+- Đã duyệt: {{user chọn hướng nào, ngày, lời nguyên văn; hoặc vì sao không cần dừng}}
 - Luận điểm: {{màn chính làm đúng một việc gì, cho ai}}
 - Tính cách: {{2–3 từ cụ thể, không "hiện đại/sạch/cao cấp"}} · Chất liệu: {{thứ có thật trong nghề của user}}
 - Token: {{4–6 màu có vai + contrast · chữ · bo góc}} · Điểm nhấn: {{MỘT chi tiết chỉ sản phẩm này có, vì sao}}

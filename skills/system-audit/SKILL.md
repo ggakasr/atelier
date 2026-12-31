@@ -1,6 +1,6 @@
 ---
 name: system-audit
-description: "Evidence-based audit and QA of a whole RUNNING system: architecture, code, data coverage, UI/UX, functional tests, performance, security. Scores it with a rubric, writes one report, fixes only safe items. Use for system audit, full audit, audit hệ thống, đánh giá toàn diện, kiểm thử toàn bộ, QA toàn diện, đủ để dùng thực tế chưa. Not for one broken screen (ui-ux-triage), a diff (review-lenses), security only (security-logic), code vs spec (sdd-converge)."
+description: "Evidence-based audit and QA of a whole RUNNING system: architecture, code, data coverage, UI/UX, functional tests, performance, security. Scores it with a rubric, writes one report, fixes only safe items. Use for system audit, full audit, audit hệ thống, đánh giá toàn diện, kiểm thử toàn bộ, QA toàn diện, đủ để dùng thực tế chưa. Not for an interface-only audit, even app-wide (ui-design-logic), one broken screen (ui-ux-triage), a diff (review-lenses), security only (security-logic), code vs spec (sdd-converge)."
 ---
 
 # System Audit

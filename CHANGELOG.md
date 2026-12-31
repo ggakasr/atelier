@@ -26,6 +26,11 @@ Format follows Keep a Changelog. Versions follow the `VERSION` file.
 - `security-logic` 04: read an outside repo, skill or plugin before using it, grade it green, yellow or red at a pinned
   commit, and do not treat stars or install counts as evidence. `global/CLAUDE.md` points to it.
 - Two eval cases for `ui-design-logic`, which had none. Review cases can now give a decoy its own `match`.
+- `ui-design-logic`: a stop before any big visual change (2–3 looks shown as images, then wait; "do them all" is not a pick),
+  a check that people can predict what the main button does, a proof section in the final report, more pattern galleries,
+  and plain CSS counting in `ui-fingerprint.js`.
+- Global rule: `ui-design-logic` also covers improving, restyling and auditing an existing UI, and is loaded again for each
+  new round of visual work. `system-audit` now points interface-only audits to it.
 
 ### Changed
 - `personal/` is now a local, git-ignored folder (only its README is tracked). The installers still read it.

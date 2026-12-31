@@ -36,6 +36,10 @@ những app họ đã quen. Chế tương tác mới là bắt họ học lại.
   ("onboarding", "checkout", "filter"). Cần tài khoản (bản đầy đủ trả phí). Agent CHỈ mở khi user đã
   đăng nhập sẵn trong trình duyệt của họ; không tự tạo tài khoản, không tải ảnh về dùng trong sản phẩm —
   chỉ đọc để rút cấu trúc, ghi kết quả vào cột Mẫu tham chiếu.
+- **Nguồn khác, chọn theo loại màn** (gợi ý điểm bắt đầu; chưa kiểm giá và điều khoản, quy tắc truy cập như Mobbin):
+  - App, dashboard, công cụ nội bộ: Refero (tìm theo component: sidebar, bảng giá, bộ lọc), SaaSFrame.
+  - Landing (`marketing-public`): Land-book, Lapa Ninja.
+- **Không lấy bố cục app từ Dribbble**: nhiều bản vẽ ý tưởng chưa từng chạy với dữ liệu thật. Awwwards chỉ hợp landing.
 - Không có Mobbin: mở trực tiếp app/web tham chiếu (bản công khai), hoặc dựa catalogue §2 + Material 3 /
   Apple HIG pattern pages.
 - Ảnh/screenshot tham chiếu là dữ liệu bản quyền của bên khác: dùng để học cấu trúc, không nhúng vào

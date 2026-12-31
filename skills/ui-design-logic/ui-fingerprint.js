@@ -5,7 +5,8 @@
 //   node ui-fingerprint.js [folder] [--json]      |      node ui-fingerprint.js --self-test
 //
 // A report, not a gate: it exits 0 whatever it finds (2 = bad arguments). It only reads files. The patterns are
-// text matches on .tsx/.jsx/.vue/.svelte/.html, mostly Tailwind classes; plain CSS files are not read, and 0 does not mean good.
+// text matches on .tsx/.jsx/.vue/.svelte/.html, mostly Tailwind classes, and 0 does not mean good. Plain CSS (.css/.scss/.less files and
+// <style> blocks) is counted apart; values set through var(--…) and the `font:` shorthand are not.
 // Limits come from references/04-visual-tokens.md. Adapted from ai-simple v1.42.0 lib/ui-fingerprint.js (MIT, see NOTICE.md).
 'use strict';
 const fs = require('fs');
@@ -13,6 +14,7 @@ const path = require('path');
 
 const SKIP = /^(node_modules|\.git|dist|build|out|\.next|\.nuxt|android|ios|_generated|coverage|test-reports|\.vercel)$/; // plus vendor/ at the root
 const UI_EXT = /\.(tsx|jsx|vue|svelte|html)$/;
+const CSS_EXT = /(?<!\.min)\.(css|scss|less)$/;
 const NOT_UI = /\.(test|spec|stories)\./;
 // Số GIÁ TRỊ KHÁC NHAU đang dùng, càng ít càng nhất quán. Mốc theo 04: 8 bậc chữ (§3), 4 bo góc = control, card, modal,
 // pill (§4), 2 mức bóng = card, overlay (§4), 3 độ đậm 400/500/600 (§3), 0 khoảng cách tự đặt (§5).
@@ -23,6 +25,8 @@ const VARIETY = [
   ['doDam', /\bfont-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)(?![-\w])/g, 3, 'độ đậm'],
   ['khoangTuDat', /(?<![-\w])-?(?:p[xytblrse]?|m[xytblrse]?|gap(?:-[xy])?|space-[xy])-\[(?!env\(|var\()[^\]]+\]/g, 0, 'khoảng cách tự đặt ngoài thang'],
 ];
+// CSS thuần: thuộc tính → [khoá, mốc ở 04, tên]. Màu không có mốc vì gồm cả nơi khai token.
+const CSS_VARIETY = [['font-size', 8, 'cỡ chữ'], ['border-radius', 4, 'bo góc'], ['box-shadow', 2, 'kiểu nổi khối'], ['font-weight', 3, 'độ đậm'], ['mau', null, 'màu viết thẳng']];
 const NEUTRAL = new Set(['slate', 'gray', 'zinc', 'neutral', 'stone']);
 const FAMILY = /(?<![-\w])(?:bg|text|border(?:-[trblxyse])?|ring|from|to|via|fill|stroke|shadow|divide|outline|decoration|accent|caret|placeholder)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/g;
 
@@ -38,6 +42,15 @@ const PATTERNS = [
   ['emoji', /(?![©®™\u2190-\u21FF])\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*/gu, 'emoji làm icon/trang trí — 04 §3'],
   ['mau-roi', /-\[[^\]\s]*#[0-9a-fA-F]{3,8}[^\]\s]*\]|style=\{\{[^}]*#[0-9a-fA-F]{3,8}|style="[^"]*(?<!url\()#[0-9a-fA-F]{3,8}\b/g, 'màu hex rời ngoài token — 07 §5'],
 ];
+
+function cssValues(text, sets) {
+  const t = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/url\([^)]*\)/g, '');
+  for (const m of t.matchAll(/([-\w]+)\s*:\s*([^;{}]+)(?=[;}])/g)) {
+    const v = m[2].replace(/!important/, '').trim().toLowerCase().replace(/\s+/g, ' ');
+    for (const c of v.match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl|oklch|oklab)a?\([^()]*\)/g) || []) sets.mau.add(c);
+    if (sets[m[1]] && !/var\(|^(?:inherit|initial|unset|revert|none|0)$/.test(v)) sets[m[1]].add({ normal: '400', bold: '700' }[v] || v);
+  }
+}
 
 function walk(dir, out, skipped, top = true) {
   let ents;
@@ -57,10 +70,14 @@ function measure(root) {
   const counts = Object.fromEntries(PATTERNS.map(([k]) => [k, 0]));
   const fam = new Set();
   const vari = Object.fromEntries(VARIETY.map(([k]) => [k, new Set()]));
+  const css = files.filter((f) => CSS_EXT.test(f));
+  const cssSets = Object.fromEntries(CSS_VARIETY.map(([k]) => [k, new Set()]));
+  for (const f of css) { try { cssValues(fs.readFileSync(f, 'utf8'), cssSets); } catch { skipped.push(f); } }
   let loc = 0;
   for (const f of ui) {
     let t; try { t = fs.readFileSync(f, 'utf8'); } catch { skipped.push(f); continue; }
     loc += t.split('\n').length;
+    for (const m of t.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) cssValues(m[1], cssSets);
     for (const [k, re] of PATTERNS) counts[k] += (t.match(re) || []).length;
     for (const m of t.matchAll(FAMILY)) fam.add(m[1]);
     for (const [k, re] of VARIETY) for (const m of t.match(re) || []) vari[k].add(m);
@@ -69,19 +86,28 @@ function measure(root) {
   const chroma = [...fam].filter((x) => !NEUTRAL.has(x)).sort();
   const per = (n) => (loc ? +(1000 * n / loc).toFixed(2) : 0);
   return {
-    root, uiFiles: ui.length, loc, skipped,
+    root, uiFiles: ui.length, cssFiles: css.length, loc, skipped,
     neutralFamilies: neutral, chromaFamilies: chroma,
     perKloc: Object.fromEntries(PATTERNS.map(([k]) => [k, per(counts[k])])),
     counts,
     variety: Object.fromEntries(VARIETY.map(([k]) => [k, [...vari[k]].sort()])),
+    cssVariety: Object.fromEntries(CSS_VARIETY.map(([k]) => [k, [...cssSets[k]].sort()])),
   };
+}
+
+function cssReport(m) {
+  if (!CSS_VARIETY.some(([k]) => m.cssVariety[k].length)) return [];
+  return [`  CSS thuần, ${m.cssFiles} file và khối <style> (số giá trị khác nhau / mốc ở 04):`, ...CSS_VARIETY.map(([k, max, name]) => {
+    const v = m.cssVariety[k];
+    return `    ${name.padEnd(31)} ${String(v.length).padStart(3)}${max ? ` / ${max}${v.length > max ? '  vượt' : ''}` : ''}${v.length && v.length <= 12 ? '  — ' + v.join(' · ') : ''}`;
+  })];
 }
 
 function report(m) {
   const L = [];
   L.push(`── ui-fingerprint ${m.root}`);
   if (m.skipped.length) L.push(`  KHÔNG đọc ${m.skipped.length} mục (liên kết hoặc lỗi đọc): ${m.skipped.slice(0, 3).join(', ')}${m.skipped.length > 3 ? '…' : ''}`);
-  if (m.uiFiles === 0) { L.push('  không thấy file giao diện (.tsx/.jsx/.vue/.svelte/.html) — bỏ qua'); return L.join('\n'); }
+  if (m.uiFiles === 0) { L.push('  không thấy file giao diện (.tsx/.jsx/.vue/.svelte/.html) — bỏ qua', ...cssReport(m)); return L.join('\n'); }
   L.push(`  ${m.uiFiles} file giao diện · ${m.loc} dòng`);
   // Luật 04 §1: 1 neutral ramp + 1 accent + 4 màu semantic (+ 1 palette riêng nếu có chart nhiều series).
   L.push(`  họ màu neutral: ${m.neutralFamilies.length} (luật: 1)${m.neutralFamilies.length ? ' — ' + m.neutralFamilies.join(', ') : ''}`);
@@ -91,6 +117,7 @@ function report(m) {
     const v = (m.variety && m.variety[k]) || [];
     L.push(`    ${name.padEnd(31)} ${String(v.length).padStart(3)} / ${max}${v.length > max ? '  vượt' : ''}${v.length && v.length <= 12 ? '  — ' + v.join(' ') : ''}`);
   }
+  L.push(...cssReport(m));
   L.push('  mẫu / 1000 dòng (0 là sạch):');
   for (const [k, , rule] of PATTERNS) if (m.counts[k]) L.push(`    ${k.padEnd(13)} ${String(m.perKloc[k]).padStart(6)}  (${m.counts[k]} chỗ) — ${rule}`);
   if (PATTERNS.every(([k]) => !m.counts[k])) L.push('    (không mẫu nào xuất hiện)');
@@ -134,6 +161,13 @@ function selfTest() {
   ok('ca biên: thư mục tên *.test.*, hex trong style, viền và bo góc một cạnh, emoji ghép; không đếm chữ thường, drop-shadow, scroll-mt, env()',
     m5.uiFiles === 1 && m5.counts['mau-roi'] === 1 && m5.counts['ho-tim'] === 1 && m5.counts['bo-goc-lon'] === 1 && m5.counts['emoji'] === 3
     && m5.variety.boGoc.join() === 'rounded-t-3xl' && m5.variety.noiKhoi.length === 0 && m5.variety.khoangTuDat.join() === 'ps-[13px]');
+  w('css/a.css', '/* font-size: 99px; */\n#add:hover { font-size: 14px; font-weight: bold; color: #FFF; background: url(#abc) }\n@media (min-width: 600px) { a { font-size: 14px; font-weight: 700; font-size: var(--x); border-radius: 0; box-shadow: 0 1px 2px rgba(0,0,0,.2) } }\n');
+  w('css/b.min.css', 'a{font-size:77px}');
+  w('css/c.html', '<style>p { font-size: 1rem }</style><p>font-size: 55px;</p>');
+  const m6 = measure(path.join(d, 'css'));
+  ok('CSS thuần: đếm file .css và <style>; bỏ chú thích, selector, url(), var(), .min.css; bold = 700',
+    m6.cssFiles === 1 && m6.cssVariety['font-size'].join() === '14px,1rem' && m6.cssVariety['font-weight'].join() === '700'
+    && m6.cssVariety['border-radius'].length === 0 && m6.cssVariety['box-shadow'].length === 1 && m6.cssVariety.mau.join() === '#fff,rgba(0,0,0,.2)' && /CSS thuần/.test(report(m6)));
   ok('báo cáo không in BLOCK/WARN (là báo cáo thuần)', !/BLOCK|WARN/.test(report(m2)));
   fs.rmSync(d, { recursive: true, force: true });
   console.log(rc ? 'ui-fingerprint self-test: CÓ FAIL' : 'ui-fingerprint self-test: ALL PASS');

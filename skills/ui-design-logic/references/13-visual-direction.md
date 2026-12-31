@@ -30,10 +30,15 @@ Ghi mục `## Hướng hình` trong design-spec, mỗi dòng một câu. Suy t�
 **Phép thử đổi tên**: thay tên sản phẩm bằng một sản phẩm khác cùng loại. Hướng vẫn dùng nguyên được thì đó là mặc
 định, không phải lựa chọn. Sửa ít nhất một dòng rồi thử lại.
 
-**Khi user muốn chọn**, hoặc làm app/landing mới: phác 2–3 hướng KHÁC NHAU về bố cục và chất liệu (không phải cùng
+**Chốt duyệt hình, DỪNG ở đây** khi đổi hình lớn: app/landing mới, làm lại bộ mặt cả app hoặc nhiều màn, hoặc thêm một
+phong cách minh hoạ/đồ hoạ mới (kể cả game); và khi user muốn chọn. Phác 2–3 hướng KHÁC NHAU về bố cục và chất liệu (không phải cùng
 bố cục đổi màu), trên cùng một màn chính, cùng dữ liệu thật. Đưa ảnh cạnh nhau, nêu hướng khuyến nghị và lý do.
-Chưa chốt hướng thì chưa dựng các màn còn lại. User đã nói "cứ làm luôn" thì tự chọn hướng khuyến nghị và ghi vào
-`## Assumptions`.
+Kết thúc lượt và đợi user chọn; chưa chốt thì chưa dựng các màn còn lại, cũng không giao cho subagent dựng.
+
+- "Làm hết đi", "do them all", "đồng ý" với một danh sách việc là duyệt VIỆC, chưa phải duyệt HÌNH: vẫn dừng.
+- Chỉ bỏ qua khi user nói rõ không cần hỏi về hình ("không cần hỏi lại", "tự chọn giúp tôi") hoặc đã chọn hướng từ trước:
+  dùng hướng đó hoặc hướng khuyến nghị, ghi vào `## Assumptions`.
+- Sửa lỗi, chỉnh nhỏ, thêm màn theo mẫu đang có: không dừng.
 
 Màn `product`: cá tính nằm ở màu, chữ tiêu đề, giọng, biểu đồ và một hai khoảnh khắc. Điều hướng, nút, form, bảng
 giữ đúng thói quen người dùng; lạ ở đó là lỗi, không phải cá tính.
@@ -70,7 +75,7 @@ gradient, emoji làm icon, số bịa, hero + 3 card, card lồng card) không n
 ## 5. Soát
 
 1. **Đo**: `node <skill-dir>/ui-fingerprint.js <thư mục UI>` trước và sau khi làm lại. Số tăng thì phải nói được lý do.
-   Script chủ yếu đọc class Tailwind, chỉ đếm, không phán đẹp xấu; ra 0 không có nghĩa là đẹp.
+   Script đọc class Tailwind và CSS thuần (cỡ chữ, độ đậm, bo góc, bóng, màu), chỉ đếm, không phán đẹp xấu; ra 0 không có nghĩa là đẹp.
 2. **Nhìn** từng ảnh, trả lời theo thứ tự, sửa câu sai đầu tiên trước: chỉ ra được điểm nhìn chính? tách được ba tầng?
    thẻ cùng loại cùng hình? màu nhấn dưới 10%? khoảng giữa khối lớn hơn hẳn trong khối? dữ liệu như thật?
 3. **Bỏ một món**: tìm một thứ bỏ đi mà không mất gì. Không có thì nói màn đã gọn.
